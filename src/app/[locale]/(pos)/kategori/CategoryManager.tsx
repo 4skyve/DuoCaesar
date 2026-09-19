@@ -93,7 +93,7 @@ export default function CategoryManager({
         setNewName("");
       } catch {
         setError(
-          "Gagal menambahkan kategori."
+          t("addFailed")
         );
       }
     });
@@ -132,7 +132,7 @@ export default function CategoryManager({
         closeEdit();
       } catch {
         setError(
-          "Gagal mengubah kategori."
+          t("updateFailed")
         );
       }
     });
@@ -241,7 +241,7 @@ export default function CategoryManager({
           <div className="border border-neutral-300 rounded-lg bg-white px-6 py-5 flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-neutral-600">
-                Total Kategori
+                {t("totalCategories")}
               </p>
 
               <p className="text-2xl font-semibold text-[#182235] mt-1">
@@ -296,7 +296,7 @@ export default function CategoryManager({
           <div className="border border-neutral-300 rounded-lg bg-white px-6 py-5 flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-neutral-600">
-                Total Produk
+                {t("totalProducts")}
               </p>
 
               <p className="text-2xl font-semibold text-[#182235] mt-1">
@@ -327,12 +327,11 @@ export default function CategoryManager({
         {isAdmin ? (
           <div className="border border-neutral-300 rounded-lg bg-white p-6 max-w-[610px]">
             <h2 className="text-xl font-semibold text-[#182235]">
-              Tambah kategori
+              {t("addCategoryTitle")}
             </h2>
 
             <p className="text-sm text-neutral-500 mt-1 mb-5">
-              Tambahkan kategori baru untuk
-              mengelompokkan produk Anda.
+              {t("addCategoryDesc")}
             </p>
 
             <form
@@ -381,7 +380,7 @@ export default function CategoryManager({
               <path d="M12 8v4M12 16h.01" />
             </svg>
             <p className="text-sm text-amber-700">
-              <span className="font-medium">Mode Hanya Lihat</span> — Kategori hanya dapat dilihat. Hubungi Admin untuk perubahan.
+              <span className="font-medium">{t("readOnlyMode")}</span> — {t("readOnlyCategories")}
             </p>
           </div>
         )}
@@ -401,7 +400,7 @@ export default function CategoryManager({
         <div className="border border-neutral-300 rounded-lg bg-white max-w-[610px] overflow-hidden">
           <div className="px-6 py-4 border-b border-neutral-300">
             <h2 className="text-sm font-semibold tracking-wide text-[#182235]">
-              DAFTAR KATEGORI
+              {t("categoryList")}
             </h2>
           </div>
 
@@ -475,8 +474,8 @@ export default function CategoryManager({
                         className="border border-neutral-300 rounded-md px-3 py-1.5 text-xs text-[#364256] hover:bg-neutral-50 transition"
                       >
                         {isSelected
-                          ? "Tutup produk"
-                          : "Lihat produk"}
+                          ? t("closeProducts")
+                          : t("viewProducts")}
                       </button>
 
                       {/* EDIT — admin only */}
@@ -560,17 +559,12 @@ export default function CategoryManager({
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h2 className="text-sm font-semibold text-[#182235]">
-                    Produk dalam kategori{" "}
-                    {selectedCategory.name}
+                    {t("productsInCategory", { name: selectedCategory.name })}
                   </h2>
 
                   <p className="text-xs text-neutral-500 mt-1">
-                    {
-                      selectedCategory
-                        ._count
-                        .products
-                    }{" "}
-                    produk
+                    {selectedCategory._count.products}{" "}
+                    {t("productsCount")}
                   </p>
                 </div>
 
@@ -595,8 +589,7 @@ export default function CategoryManager({
                 .length === 0 ? (
                 <div className="text-center py-12">
                   <p className="text-sm text-neutral-400">
-                    Belum ada produk dalam
-                    kategori ini.
+                    {t("noProductsInCategory")}
                   </p>
                 </div>
               ) : (
@@ -692,8 +685,7 @@ export default function CategoryManager({
                   type="button"
                   className="w-full border border-dashed border-neutral-300 py-2.5 rounded-md text-sm text-neutral-600 hover:bg-neutral-50 transition"
                 >
-                  + Tambah Produk ke{" "}
-                  {selectedCategory.name}
+                  + {t("addProductTo", { name: selectedCategory.name })}
                 </button>
               </div>
             )}
@@ -711,7 +703,7 @@ export default function CategoryManager({
 
             <div className="px-6 py-5 border-b border-neutral-300 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-[#182235]">
-                Edit kategori
+                {t("editCategoryTitle")}
               </h2>
 
               <button
@@ -727,7 +719,7 @@ export default function CategoryManager({
 
             <div className="px-6 py-7">
               <label className="block text-sm font-medium text-neutral-700 mb-2">
-                Nama kategori
+                {t("categoryNameLabel")}
               </label>
 
               <input
@@ -775,8 +767,8 @@ export default function CategoryManager({
                 className="bg-[#364256] hover:bg-[#293548] text-white rounded-lg px-5 py-2.5 text-sm font-medium disabled:opacity-50"
               >
                 {isPending
-                  ? "Menyimpan..."
-                  : "Simpan perubahan"}
+                  ? t("saving")
+                  : t("saveChanges")}
               </button>
             </div>
           </div>

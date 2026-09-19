@@ -5,6 +5,7 @@ import { updateOwnAvatar, updateOwnProfile } from "@/actions/profile";
 import type { Session } from "@/lib/auth";
 import type { User } from "@prisma/client";
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function ProfileForm({
   locale,
@@ -17,6 +18,8 @@ export default function ProfileForm({
 }) {
   const isAdmin = session.role === "admin";
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations("profil");
+  const tp = useTranslations("pengguna");
 
   const [avatarPreview, setAvatarPreview] = useState(user.avatarUrl ?? "");
   const [avatarSaving, startAvatarTransition] = useTransition();
@@ -32,7 +35,7 @@ export default function ProfileForm({
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 1_500_000) {
-      setError("Ukuran gambar maksimal 1.5MB");
+      setError(t("imageSizeError"));
       return;
     }
     const reader = new FileReader();
@@ -63,8 +66,8 @@ export default function ProfileForm({
       } catch (err) {
         setError(
           err instanceof Error && err.message === "USERNAME_TAKEN"
-            ? "Username sudah dipakai"
-            : "Terjadi kesalahan"
+            ? tp("usernameTaken")
+            : t("genericError")
         );
       }
     });
@@ -89,7 +92,7 @@ export default function ProfileForm({
             disabled={avatarSaving}
             className="text-sm font-medium text-primary-700 border border-neutral-200 rounded-lg px-3 py-1.5 disabled:opacity-50"
           >
-            {avatarSaving ? "Menyimpan..." : "Ganti Foto"}
+            {avatarSaving ? t("saving") : t("changePhoto")}
           </button>
           <input
             ref={fileInputRef}
@@ -100,7 +103,7 @@ export default function ProfileForm({
           />
           {avatarSaved && (
             <p className="inline-flex items-center gap-1 text-xs text-green-600 mt-1">
-              <Check className="w-3.5 h-3.5" /> Foto tersimpan
+              <Check className="w-3.5 h-3.5" /> {t("photoSaved")}
             </p>
           )}
         </div>
@@ -109,7 +112,7 @@ export default function ProfileForm({
       {/* Username & Password admin only, kasir read-only */}
       <form onSubmit={handleSubmit} className="bg-white border border-neutral-200 rounded-xl p-5 space-y-4">
         <div>
-          <label className="text-sm font-medium text-neutral-700 block mb-1.5">Username</label>
+          <label className="text-sm font-medium text-neutral-700 block mb-1.5">{tp("username")}</label>
           <input
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -120,7 +123,7 @@ export default function ProfileForm({
         </div>
         <div>
           <label className="text-sm font-medium text-neutral-700 block mb-1.5">
-            Kata Sandi Baru {isAdmin && <span className="text-neutral-400 font-normal">(kosongkan jika tidak diganti)</span>}
+            {tp("newPassword")} {isAdmin && <span className="text-neutral-400 font-normal">{t("leaveBlankHint")}</span>}
           </label>
           <input
             value={newPassword}
@@ -135,7 +138,7 @@ export default function ProfileForm({
 
         {!isAdmin && (
           <p className="text-xs text-neutral-400 bg-neutral-50 rounded-lg px-3 py-2">
-            Hanya Admin yang dapat mengubah username dan kata sandi. Hubungi Admin jika perlu diganti.
+            {t("adminOnlyHint")}
           </p>
         )}
 
@@ -152,7 +155,7 @@ export default function ProfileForm({
             disabled={isPending}
             className="bg-primary-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg disabled:opacity-50"
           >
-            Simpan Perubahan
+            {t("saveChanges")}
           </button>
         )}
       </form>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { logoutAction } from "@/actions/auth";
 import type { Session } from "@/lib/auth";
+import { useTranslations } from "next-intl";
 
 export default function ProfileMenu({
   locale,
@@ -16,6 +17,7 @@ export default function ProfileMenu({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const t = useTranslations("nav");
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -57,7 +59,7 @@ export default function ProfileMenu({
             onClick={() => setOpen(false)}
             className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50"
           >
-            <img src="/icons/edit-profil.svg" alt="" className="h-4 w-4" /> Profil Saya
+            <img src="/icons/edit-profil.svg" alt="" className="h-4 w-4" /> {t("myProfile")}
           </Link>
           <Link
             href={`/${locale}`}
@@ -65,14 +67,14 @@ export default function ProfileMenu({
             onClick={() => setOpen(false)}
             className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50"
           >
-            <img src="/icons/toko-online.svg" alt="" className="h-4 w-4" /> Lihat Web Katalog
+            <img src="/icons/toko-online.svg" alt="" className="h-4 w-4" /> {t("viewCatalog")}
           </Link>
           <form action={logoutAction.bind(null, locale)}>
             <button
               type="submit"
               className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 border-t border-neutral-100"
             >
-              <img src="/icons/logout.svg" alt="" className="h-4 w-4" /> Logout
+              <img src="/icons/logout.svg" alt="" className="h-4 w-4" /> {t("logout")}
             </button>
           </form>
         </div>

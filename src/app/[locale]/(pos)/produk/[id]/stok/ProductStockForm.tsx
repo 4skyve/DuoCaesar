@@ -67,7 +67,7 @@ export default function ProductStockForm({
     setSuccess(false);
 
     if (qty <= 0) {
-      setError("Jumlah harus lebih dari 0.");
+      setError(t("qtyError"));
       return;
     }
 
@@ -94,7 +94,7 @@ export default function ProductStockForm({
         if (err instanceof Error && err.message === "STOCK_NEGATIVE") {
           setError(t("stockNegativeError"));
         } else {
-          setError("Gagal menyimpan perubahan stok.");
+          setError(t("saveFailed"));
         }
       }
     });
@@ -185,7 +185,7 @@ export default function ProductStockForm({
           disabled={isPending}
           className="bg-primary-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg hover:bg-primary-800 disabled:opacity-50"
         >
-          {isPending ? "Menyimpan..." : t("submit")}
+          {isPending ? t("saving") : t("submit")}
         </button>
       </form>
     </div>

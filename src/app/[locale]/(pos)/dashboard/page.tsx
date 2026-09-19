@@ -16,6 +16,9 @@ export default async function DashboardPage({
 
   const t = await getTranslations({ locale, namespace: "dashboard" });
   const tc = await getTranslations({ locale, namespace: "common" });
+  const tKasir = await getTranslations({ locale, namespace: "kasir" });
+  const tRiwayat = await getTranslations({ locale, namespace: "riwayat" });
+  const tProduk = await getTranslations({ locale, namespace: "produk" });
 
   const isAdmin = session.role === "admin";
   const startOfDay = new Date();
@@ -56,8 +59,8 @@ export default async function DashboardPage({
         {/* HEADER */}
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold text-[#182235]">Dashboard Utama</h1>
-            <p className="text-sm text-neutral-500">Ringkasan operasional harian Anda</p>
+            <h1 className="text-2xl font-bold text-[#182235]">{t("mainTitle")}</h1>
+            <p className="text-sm text-neutral-500">{t("dailySummary")}</p>
           </div>
         </div>
 
@@ -65,7 +68,7 @@ export default async function DashboardPage({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white border border-neutral-200 rounded-2xl p-6 shadow-sm flex items-center justify-between">
             <div className="space-y-2">
-              <p className="text-sm font-medium text-neutral-500">Penjualan Hari Ini</p>
+              <p className="text-sm font-medium text-neutral-500">{t("salesToday")}</p>
               <h3 className="text-3xl font-bold text-[#182235]">
                 {tc("currencyPrefix")} {(salesAgg._sum.total ?? 0).toLocaleString("id-ID")}
               </h3>
@@ -80,8 +83,8 @@ export default async function DashboardPage({
 
           <div className="bg-white border border-neutral-200 rounded-2xl p-6 shadow-sm flex items-center justify-between">
             <div className="space-y-2">
-              <p className="text-sm font-medium text-neutral-500">Total Transaksi</p>
-              <h3 className="text-3xl font-bold text-[#182235]">{transactionsToday} Transaksi</h3>
+              <p className="text-sm font-medium text-neutral-500">{t("transactionsToday")}</p>
+              <h3 className="text-3xl font-bold text-[#182235]">{transactionsToday}</h3>
               <div className="flex items-center gap-1 text-neutral-500 text-xs">
               
               </div>
@@ -98,20 +101,20 @@ export default async function DashboardPage({
           <div className="bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
             <div className="p-5 border-b border-neutral-100 flex justify-between items-center">
               <h3 className="font-bold text-[#182235] flex items-center gap-2">
-                <ClipboardList className="w-4 h-4 text-red-500" /> Stok Rendah
+                <ClipboardList className="w-4 h-4 text-red-500" /> {t("lowStock")}
               </h3>
               <Link href={`/${locale}/laporan?tab=stok`} className="text-xs font-medium text-neutral-500 hover:text-primary-700">
-                Lihat Semua
+                {t("viewAll")}
               </Link>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-neutral-400 text-xs uppercase tracking-wider bg-neutral-50/50">
-                    <th className="px-5 py-3 font-medium">Nama Produk</th>
-                    <th className="px-5 py-3 font-medium">Kategori</th>
-                    <th className="px-5 py-3 font-medium">Sisa</th>
-                    <th className="px-5 py-3 font-medium">Batas</th>
+                    <th className="px-5 py-3 font-medium">{t("productName")}</th>
+                    <th className="px-5 py-3 font-medium">{tProduk("category")}</th>
+                    <th className="px-5 py-3 font-medium">{tRiwayat("totalRevenue")}</th>
+                    <th className="px-5 py-3 font-medium">{t("threshold")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -132,19 +135,19 @@ export default async function DashboardPage({
           <div className="bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
             <div className="p-5 border-b border-neutral-100 flex justify-between items-center">
               <h3 className="font-bold text-[#182235] flex items-center gap-2">
-                <Receipt className="w-4 h-4 text-orange-500" /> Produk Kedaluwarsa
+                <Receipt className="w-4 h-4 text-orange-500" /> {t("expiring")}
               </h3>
               <Link href={`/${locale}/laporan?tab=kedaluwarsa`} className="text-xs font-medium text-neutral-500 hover:text-primary-700">
-                Lihat Semua
+                {t("viewAll")}
               </Link>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-neutral-400 text-xs uppercase tracking-wider bg-neutral-50/50">
-                    <th className="px-5 py-3 font-medium">Nama Produk</th>
-                    <th className="px-5 py-3 font-medium">Tanggal Exp</th>
-                    <th className="px-5 py-3 font-medium">Status</th>
+                    <th className="px-5 py-3 font-medium">{t("productName")}</th>
+                    <th className="px-5 py-3 font-medium">{t("expiryDate")}</th>
+                    <th className="px-5 py-3 font-medium">{tc("status")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -158,7 +161,7 @@ export default async function DashboardPage({
                         </td>
                         <td className="px-5 py-4">
                           <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-tight ${isExpired ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-600'}`}>
-                            {isExpired ? 'Kedaluwarsa' : 'Hampir Habis'}
+                            {isExpired ? t("expiring") : t("nearExpiry")}
                           </span>
                         </td>
                       </tr>
@@ -173,20 +176,20 @@ export default async function DashboardPage({
         {/* BOTTOM SECTION - TRANSAKSI TERBARU */}
         <div className="bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
           <div className="p-5 border-b border-neutral-100 flex justify-between items-center">
-            <h3 className="text-lg font-bold text-[#182235]">Transaksi Terbaru</h3>
+            <h3 className="text-lg font-bold text-[#182235]">{t("recentTransactions")}</h3>
             <Link href={`/${locale}/riwayat`} className="bg-[#182235] text-white text-xs font-semibold px-5 py-2 rounded-lg hover:bg-[#253044] transition-colors">
-              Lihat semua
+              {t("viewAll")}
             </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-neutral-400 text-xs uppercase tracking-wider bg-neutral-50/50 border-b border-neutral-100">
-                  <th className="px-6 py-4 font-medium">Waktu</th>
-                  <th className="px-6 py-4 font-medium">ID Transaksi</th>
-                  <th className="px-6 py-4 font-medium">Metode Bayar</th>
-                  <th className="px-6 py-4 font-medium">Total</th>
-                  <th className="px-6 py-4 font-medium">Status</th>
+                  <th className="px-6 py-4 font-medium">{t("time")}</th>
+                  <th className="px-6 py-4 font-medium">{t("transactionId")}</th>
+                  <th className="px-6 py-4 font-medium">{tRiwayat("paymentMethod")}</th>
+                  <th className="px-6 py-4 font-medium">{tc("total")}</th>
+                  <th className="px-6 py-4 font-medium">{tc("status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
@@ -202,7 +205,7 @@ export default async function DashboardPage({
                     </td>
                     <td className="px-6 py-4">
                       <span className="text-emerald-500 text-[10px] font-bold uppercase tracking-widest">
-                        {tx.status === 'completed' ? 'SUKSES' : tx.status.toUpperCase()}
+                        {tx.status === 'completed' ? tRiwayat("status_completed").toUpperCase() : tx.status.toUpperCase()}
                       </span>
                     </td>
                   </tr>
@@ -277,10 +280,10 @@ export default async function DashboardPage({
         <table className="w-full text-sm min-w-[360px]">
           <thead>
             <tr className="border-b border-neutral-100 text-left text-neutral-400 text-xs">
-              <th className="pb-2 font-medium">No. Transaksi</th>
-              <th className="pb-2 font-medium">Metode</th>
-              <th className="pb-2 font-medium text-right">Total</th>
-              <th className="pb-2 font-medium text-right">Waktu</th>
+              <th className="pb-2 font-medium">{tRiwayat("transactionNumber")}</th>
+              <th className="pb-2 font-medium">{t("method")}</th>
+              <th className="pb-2 font-medium text-right">{tc("total")}</th>
+              <th className="pb-2 font-medium text-right">{t("time")}</th>
             </tr>
           </thead>
           <tbody>
@@ -298,7 +301,7 @@ export default async function DashboardPage({
                 </td>
                 <td className="py-2.5">
                   <span className="inline-flex items-center rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-600 capitalize">
-                    {tx.paymentMethod === "cash" ? "Tunai" : "Transfer"}
+                    {tx.paymentMethod === "cash" ? tKasir("cash") : tKasir("transfer")}
                   </span>
                 </td>
                 <td className="py-2.5 text-right font-medium whitespace-nowrap">

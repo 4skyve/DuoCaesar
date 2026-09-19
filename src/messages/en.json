@@ -16,7 +16,11 @@
     "active": "Active",
     "inactive": "Inactive",
     "total": "Total",
-    "currencyPrefix": "Rp"
+    "currencyPrefix": "Rp",
+    "saving": "Saving...",
+    "viewAll": "View All",
+    "close": "Close",
+    "saveChanges": "Save Changes"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -28,7 +32,9 @@
     "pengguna": "Users",
     "pengaturan": "Settings",
     "support": "Support",
-    "logout": "Log out"
+    "logout": "Log out",
+    "myProfile": "My Profile",
+    "viewCatalog": "View Catalog Website"
   },
   "auth": {
     "loginTitle": "Sign in to Caesar Cashier",
@@ -48,7 +54,26 @@
     "transactionsToday": "Today's Transactions",
     "lowStock": "Low Stock",
     "expiring": "Expiring Products",
-    "recentTransactions": "Recent Transactions"
+    "recentTransactions": "Recent Transactions",
+    "topSelling": "Top Selling",
+    "lowInterest": "Low Interest",
+    "mainTitle": "Main Dashboard",
+    "dailySummary": "Your daily operations summary",
+    "viewAll": "View All",
+    "productName": "Product Name",
+    "threshold": "Threshold",
+    "expiryDate": "Expiry Date",
+    "nearExpiry": "Near Expiry",
+    "time": "Time",
+    "transactionId": "Transaction ID",
+    "method": "Method",
+    "noTransactions": "No transactions yet.",
+    "welcomeMessage": "Welcome, {username}",
+    "activityToday": "Your transaction activity today",
+    "yourTransactionsToday": "Your Transactions Today",
+    "yourTotalTransactions": "Your Total Transactions",
+    "recentActivity": "Recent Activity",
+    "transactionNumber": "Transaction No."
   },
   "kasir": {
     "title": "Cashier",
@@ -67,8 +92,20 @@
     "noImage": "No image",
     "add": "Add",
     "transactionSaved": "Transaction saved",
-    "printReceipt": "Print Receipt"
-  },
+    "printReceipt": "Print Receipt",
+    "receiptTitle": "Receipt",
+    "dataNotFound": "Data not found",
+    "telephonePrefix": "Phone:",
+    "cashierLabel": "Cashier:",
+    "paymentLabel": "Payment",
+    "print": "Print",
+    "items": "items",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "transactionError": "An error occurred while saving the transaction",
+    "gridView": "Grid view",
+    "listView": "List view"
+    },
   "produk": {
     "title": "Products",
     "addProduct": "Add Product",
@@ -108,7 +145,23 @@
     "productsCount": "products",
     "cannotDelete": "Cannot delete, this category still has products",
     "readOnlyMode": "Read-Only Mode",
-    "readOnlyCategories": "Categories are view-only. Contact Admin for changes."
+    "readOnlyCategories": "Categories are view-only. Contact Admin for changes.",
+    "totalCategories": "Total Categories",
+    "totalProducts": "Total Products",
+    "addCategoryTitle": "Add Category",
+    "addCategoryDesc": "Add a new category to group your products.",
+    "categoryList": "CATEGORY LIST",
+    "viewProducts": "View Products",
+    "closeProducts": "Close Products",
+    "addFailed": "Failed to add category.",
+    "updateFailed": "Failed to update category.",
+    "productsInCategory": "Products in category {name}",
+    "noProductsInCategory": "No products in this category yet.",
+    "editCategoryTitle": "Edit Category",
+    "categoryNameLabel": "Category Name",
+    "saving": "Saving...",
+    "saveChanges": "Save Changes",
+    "addProductTo": "+ Add Product to {name}"
   },
   "pengguna": {
     "title": "Users",
@@ -144,7 +197,10 @@
     "type_transaction": "Transaction",
     "type_return": "Return",
     "type_cancellation": "Cancellation",
-    "type_adjustment": "Adjustment"
+    "type_adjustment": "Adjustment",
+    "qtyError": "Quantity must be greater than 0.",
+    "saveFailed": "Failed to save stock changes.",
+    "saving": "Saving..."
   },
   "laporan": {
     "title": "Reports",
@@ -213,7 +269,8 @@
     "viewAll": "View All",
     "viewAllCategories": "View All Categories",
     "viewAllProducts": "View All Products",
-    "all": "All"
+    "all": "All",
+    "tagline": "Complete Snacks, Friendly Prices"
   },
   "portalFooter": {
     "about": "Trusted partner for wholesale snack stock and your store's needs.",
@@ -268,7 +325,33 @@
     "ctaSubtitle": "Contact us now via WhatsApp for product information, pricing, and orders!",
     "ctaButton": "Chat WhatsApp Now",
     "bestSeller": "Best Seller",
-    "laris": "Best Seller"
+    "laris": "Best Seller",
+    "heroLine1": "Complete Wholesale",
+    "heroLine2": "Snacks for",
+    "heroLine3": "Your Business Needs",
+    "landingSubtitle": "The most complete snack selection from various favorite brands with the best wholesale prices and always ready stock.",
+    "heroExplore": "Explore Products",
+    "heroContact": "Contact Us",
+    "heroBadge1": "Wide Selection",
+    "heroBadge2": "Best Wholesale Prices",
+    "heroBadge3": "Stock Always Available",
+    "moreCategories": "More",
+    "aboutBadge": "ABOUT US",
+    "aboutTitle": "Best Partner For Your Snack Needs",
+    "aboutDesc": "SnackGrosir is here to provide various quality snack choices from renowned brands at affordable wholesale prices. We serve stores, resellers, and event needs with fast and friendly service.",
+    "aboutCta": "Learn More About Us \u2192",
+    "perPack": "/ Pack",
+    "stockCount": "Stock: {n} Pack",
+    "why1Title": "Complete Products",
+    "why1Desc": "Thousands of snack choices from various favorite brands.",
+    "why2Title": "Best Wholesale Price",
+    "why2Desc": "Competitive prices specifically for wholesale purchases.",
+    "why3Title": "Guaranteed Stock",
+    "why3Desc": "Stock is always updated and ready to meet your needs.",
+    "why4Title": "Fast Service",
+    "why4Desc": "Fast and direct service process.",
+    "why5Title": "Friendly Service",
+    "why5Desc": "We're ready to help you anytime."
   },
   "katalog": {
     "title": "Product Catalog",
@@ -299,7 +382,8 @@
     "stockStatus": "Stock Status",
     "outOfStock": "Out of Stock",
     "limited": "Limited",
-    "readyStock": "Ready Stock"
+    "readyStock": "Ready Stock",
+    "relatedProducts": "Related Products"
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -337,5 +421,16 @@
     "ctaTitle": "Want to Place an Order?",
     "ctaSubtitle": "Contact our sales team via WhatsApp for the latest catalog and best price offers.",
     "ctaButton": "Chat WhatsApp Now"
+  },
+  "profil": {
+    "title": "My Profile",
+    "changePhoto": "Change Photo",
+    "photoSaved": "Photo saved",
+    "imageSizeError": "Image size max 1.5MB",
+    "genericError": "An error occurred",
+    "leaveBlankHint": "(leave blank to keep unchanged)",
+    "adminOnlyHint": "Only Admin can change username and password. Contact Admin if changes are needed.",
+    "savedSuccess": "Profile updated successfully",
+    "saveChanges": "Save Changes"
   }
 }

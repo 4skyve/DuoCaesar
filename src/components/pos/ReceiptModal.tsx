@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getReceiptData } from "@/actions/receipt";
 import { X, Printer } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 type ReceiptData = Awaited<ReturnType<typeof getReceiptData>>;
 
@@ -15,6 +16,8 @@ export default function ReceiptModal({
 }) {
   const [data, setData] = useState<ReceiptData | null>(null);
   const [loading, setLoading] = useState(true);
+  const t = useTranslations("kasir");
+  const tc = useTranslations("common");
 
   useEffect(() => {
     let active = true;
@@ -40,18 +43,18 @@ export default function ReceiptModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-100 print-hide">
-          <span className="text-sm font-bold text-primary-900">Nota / Struk</span>
+          <span className="text-sm font-bold text-primary-900">{t("receiptTitle")}</span>
           <button
             onClick={onClose}
             className="text-neutral-400 hover:text-neutral-700 p-1 rounded-lg hover:bg-neutral-100 transition-colors"
-            aria-label="Tutup"
+            aria-label={tc("close")}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {loading && <p className="text-center text-sm text-neutral-400 py-10">Memuat...</p>}
-        {!loading && !data && <p className="text-center text-sm text-red-500 py-10">Data tidak ditemukan</p>}
+        {loading && <p className="text-center text-sm text-neutral-400 py-10">{tc("loading")}</p>}
+        {!loading && !data && <p className="text-center text-sm text-red-500 py-10">{t("dataNotFound")}</p>}
 
         {data && (
           <>
@@ -59,13 +62,13 @@ export default function ReceiptModal({
               <div className="text-center">
                 <div className="font-bold text-sm">{data.setting.storeName}</div>
                 {data.setting.storeAddress && <div>{data.setting.storeAddress}</div>}
-                {data.setting.storePhone && <div>Telp: {data.setting.storePhone}</div>}
+                {data.setting.storePhone && <div>{t("telephonePrefix")} {data.setting.storePhone}</div>}
               </div>
 
               <div className="border-t border-dashed border-neutral-400 my-2" />
 
               <div>No: {data.transaction.transactionNumber}</div>
-              <div>Kasir: {data.transaction.user?.username ?? "-"}</div>
+              <div>{t("cashierLabel")} {data.transaction.user?.username ?? "-"}</div>
               <div>{new Date(data.transaction.createdAt).toLocaleString("id-ID")}</div>
 
               <div className="border-t border-dashed border-neutral-400 my-2" />
@@ -87,7 +90,7 @@ export default function ReceiptModal({
                 <span>Rp{data.transaction.total.toLocaleString("id-ID")}</span>
               </div>
               <div className="flex justify-between mt-1">
-                <span>Bayar</span>
+                <span>{t("paymentLabel")}</span>
                 <span className="uppercase">{data.transaction.paymentMethod}</span>
               </div>
 
@@ -105,7 +108,7 @@ export default function ReceiptModal({
                 className="flex items-center justify-center gap-2 w-full bg-primary-700 hover:bg-primary-800 active:scale-98 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm transition-all duration-150"
               >
                 <Printer className="w-4 h-4" />
-                <span>Cetak</span>
+                <span>{t("print")}</span>
               </button>
             </div>
           </>

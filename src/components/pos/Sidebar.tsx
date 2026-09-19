@@ -13,6 +13,7 @@ export default function Sidebar({
   role: Session["role"];
 }) {
   const t = useTranslations("nav");
+  const tc = useTranslations("common");
   const pathname = usePathname();
 
   const adminMenu = [
@@ -48,7 +49,7 @@ export default function Sidebar({
             <div className="font-bold text-primary-800 leading-tight text-[15px]">Cashier - </div>
             <div className="font-bold text-primary-800 leading-tight text-[15px] -mt-0.5">Duo Caesar</div>
             <div className="text-[11px] text-neutral-400 leading-tight mt-0.5">
-              Wholesale Cashier
+              {tc("tagline")}
             </div>
           </div>
         </div>

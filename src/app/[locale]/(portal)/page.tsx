@@ -56,11 +56,21 @@ function IconSmile({ className }: { className?: string }) {
 
 function IconGrid({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <rect x="3" y="3" width="7" height="7" rx="1" />
-      <rect x="14" y="3" width="7" height="7" rx="1" />
-      <rect x="3" y="14" width="7" height="7" rx="1" />
-      <rect x="14" y="14" width="7" height="7" rx="1" />
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <rect x="3" y="3" width="8" height="8" rx="2" />
+      <rect x="13" y="3" width="8" height="8" rx="2" />
+      <rect x="3" y="13" width="8" height="8" rx="2" />
+      <rect x="13" y="13" width="8" height="8" rx="2" />
+    </svg>
+  );
+}
+
+function IconDots({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <circle cx="5" cy="12" r="2" />
+      <circle cx="12" cy="12" r="2" />
+      <circle cx="19" cy="12" r="2" />
     </svg>
   );
 }
@@ -160,7 +170,7 @@ export default async function LandingPage({
     },
   ];
 
-  // Gambar kategori: ambil random dari salah satu produk yang ada di kategori tsb 
+  // Gambar kategori: ambil random dari salah satu produk yang ada di kategori tsb
   const categoryImageMap = new Map<string, string>();
   for (const category of categories) {
     const categoryProducts = products.filter(
@@ -173,24 +183,26 @@ export default async function LandingPage({
     }
   }
 
+  const visibleCategories = categories.slice(0, 6);
+
   return (
     <div className="bg-[#EEF3FF]">
 
       {/* HERO */}
-      <section className="relative overflow-hidden rounded-b-[28px] bg-[#1F416B] text-white sm:rounded-b-[36px]">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-8 px-5 py-10 sm:gap-10 sm:py-14 md:grid-cols-2 md:px-6 md:py-20 lg:px-0">
+      <section className="relative overflow-hidden bg-[#1F416B] pb-6 text-white">
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-8 px-5 py-8 sm:gap-8 sm:py-10 md:grid-cols-2 md:gap-10 md:px-6 md:py-12 lg:px-0">
 
           {/* Hero Text */}
           <div>
             <AnimateOnScroll y={16}>
               <TypewriterHeading
                 lines={["Grosir Snack", "Lengkap Untuk", "Usaha & Kebutuhan Anda"]}
-                className="max-w-[560px] text-[clamp(1.75rem,5.5vw,3rem)] font-bold leading-[1.15] tracking-tight"
+                className="max-w-[560px] text-[clamp(1.6rem,4.8vw,2.75rem)] font-bold leading-[1.15] tracking-tight"
               />
             </AnimateOnScroll>
 
             <AnimateOnScroll delay={90} y={14}>
-              <p className="mt-4 max-w-[500px] text-[13px] leading-6 text-white/75 sm:mt-5 sm:text-sm md:text-[15px]">
+              <p className="mt-3 max-w-[500px] text-[13px] leading-6 text-white/75 sm:mt-4 sm:text-sm md:text-[14px]">
                 Pilihan snack terlengkap dari berbagai merek favorit
                 dengan harga grosir terbaik dan stok selalu siap.
               </p>
@@ -198,7 +210,7 @@ export default async function LandingPage({
 
             {/* Buttons */}
             <AnimateOnScroll delay={180} y={12}>
-              <div className="mt-6 flex flex-wrap gap-3 sm:mt-7">
+              <div className="mt-5 flex flex-wrap gap-3 sm:mt-6">
                 <Link
                   href={`/${locale}/katalog`}
                   className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#1F416B] transition hover:scale-105 hover:bg-white/90 active:scale-95 sm:px-6 sm:py-3 sm:text-sm"
@@ -217,7 +229,7 @@ export default async function LandingPage({
 
             {/* Features */}
             <AnimateOnScroll delay={270} y={10}>
-              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-white/75 sm:mt-7 sm:gap-x-6 sm:gap-y-3 sm:text-xs">
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-white/75 sm:mt-6 sm:gap-x-6 sm:gap-y-3 sm:text-xs">
                 <span className="flex items-center gap-1.5">
                   <IconPackage className="h-3.5 w-3.5" /> Banyak pilihan
                 </span>
@@ -237,7 +249,7 @@ export default async function LandingPage({
               <ClickableImage
                 src={heroImage}
                 alt="Snack grosir"
-                className="aspect-[4/3] transition-transform duration-500 group-hover:scale-105"
+                className="aspect-[16/10] transition-transform duration-500 group-hover:scale-105 md:aspect-[4/3]"
               />
             </div>
           </AnimateOnScroll>
@@ -245,79 +257,95 @@ export default async function LandingPage({
       </section>
 
 
-      {/* CATEGORY*/}
-      <section className="relative z-10 mx-auto -mt-6 max-w-[1120px] px-5 sm:-mt-7 md:px-6 lg:px-0">
-        <AnimateOnScroll>
-          <div className="rounded-2xl bg-white p-4 shadow-[0_12px_30px_rgba(0,0,0,0.12)] sm:p-5 md:p-6">
+      {/* CATEGORY */}
+      <div className="relative">
+        <div className="absolute inset-x-0 top-0 h-1/2 rounded-b-[28px] bg-[#1F416B] sm:rounded-b-[36px]" />
 
-            <div className="mb-4 flex items-center justify-between sm:mb-5">
-              <AnimateOnScroll y={10}>
-                <h2 className="text-base font-bold text-[#182235] sm:text-lg md:text-xl">
-                  Pilih Berdasarkan Kategori
-                </h2>
-              </AnimateOnScroll>
+        <section className="relative z-10 mx-auto max-w-[1120px] px-5 md:px-6 lg:px-0">
+          <AnimateOnScroll>
+            <div className="rounded-2xl bg-white px-5 py-5 shadow-[0_12px_30px_rgba(0,0,0,0.12)] sm:px-6 sm:py-6">
 
-              <AnimateOnScroll delay={80} y={10}>
-                <Link
-                  href={`/${locale}/katalog`}
-                  className="hidden text-xs font-semibold text-[#1F416B] transition hover:underline md:block"
-                >
-                  {tNav("viewAllCategories")}
-                </Link>
-              </AnimateOnScroll>
-            </div>
+              <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
+                <AnimateOnScroll y={10}>
+                  <h2 className="text-base font-bold text-[#182235] sm:text-lg md:text-xl">
+                    Pilih Berdasarkan Kategori
+                  </h2>
+                </AnimateOnScroll>
 
-            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-6">
-
-              {/* Semua kategori */}
-              <AnimateOnScroll y={14}>
-                <Link
-                  href={`/${locale}/katalog`}
-                  className="flex min-h-[74px] w-full flex-col items-center justify-center rounded-xl border border-blue-100 bg-[#EFF5FF] p-2.5 text-center transition hover:shadow-sm sm:min-h-[82px] sm:p-3"
-                >
-                  <div className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-[#DCEAFF] text-[#1F416B] sm:mb-2 sm:h-8 sm:w-8">
-                    <IconGrid className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </div>
-
-                  <span className="text-[11px] font-semibold text-[#253044] sm:text-xs text-center leading-tight">
-                    {tNav("all")}
-                    <br />
-                    {t("categoryTitle")}
-                  </span>
-                </Link>
-              </AnimateOnScroll>
-
-              {/* Categories */}
-              {categories.slice(0, 5).map((category, index) => (
-                <AnimateOnScroll key={category.id} delay={(index + 1) * 70} y={14}>
+                <AnimateOnScroll delay={80} y={10}>
                   <Link
-                    href={`/${locale}/katalog?category=${category.id}`}
-                    className="flex min-h-[74px] w-full flex-col items-center justify-center rounded-xl border border-neutral-100 bg-white p-2 text-center transition hover:border-blue-100 hover:shadow-sm sm:min-h-[82px]"
+                    href={`/${locale}/katalog`}
+                    className="hidden shrink-0 text-xs font-semibold text-[#1F416B] transition hover:underline md:block"
                   >
-                    <div className="group mb-1.5 h-7 w-12 overflow-hidden rounded-md bg-neutral-100 sm:mb-2 sm:h-8 sm:w-14">
-                      <ClickableImage
-                        src={categoryImageMap.get(category.id) || categoryImages[index % categoryImages.length]}
-                        alt={category.name}
-                        className="h-full w-full transition-transform duration-300 group-hover:scale-110"
-                      />
+                    {tNav("viewAllCategories")} →
+                  </Link>
+                </AnimateOnScroll>
+              </div>
+
+              <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-4 md:grid-cols-8">
+
+                {/* Semua kategori */}
+                <AnimateOnScroll y={14}>
+                  <Link
+                    href={`/${locale}/katalog`}
+                    className="group flex w-full flex-col items-center gap-2 text-center"
+                  >
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF1FE] text-[#1F416B] transition group-hover:bg-[#DCE5FF] sm:h-16 sm:w-16">
+                      <IconGrid className="h-5 w-5 sm:h-6 sm:w-6" />
                     </div>
 
-                    <span className="text-[11px] font-semibold text-[#253044] sm:text-xs">
-                      {category.name}
+                    <span className="text-[11px] font-semibold leading-tight text-[#253044] sm:text-xs">
+                      {tNav("all")}
                     </span>
                   </Link>
                 </AnimateOnScroll>
-              ))}
 
+                {/* Categories */}
+                {visibleCategories.map((category, index) => (
+                  <AnimateOnScroll key={category.id} delay={(index + 1) * 70} y={14}>
+                    <Link
+                      href={`/${locale}/katalog?category=${category.id}`}
+                      className="group flex w-full flex-col items-center gap-2 text-center"
+                    >
+                      <div className="h-14 w-14 overflow-hidden rounded-2xl bg-[#EEF1FE] sm:h-16 sm:w-16">
+                        <ClickableImage
+                          src={categoryImageMap.get(category.id) || categoryImages[index % categoryImages.length]}
+                          alt={category.name}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                        />
+                      </div>
+
+                      <span className="line-clamp-1 text-[11px] font-semibold leading-tight text-[#253044] sm:text-xs">
+                        {category.name}
+                      </span>
+                    </Link>
+                  </AnimateOnScroll>
+                ))}
+
+                {/* Lainnya */}
+                <AnimateOnScroll delay={(visibleCategories.length + 1) * 70} y={14}>
+                  <Link
+                    href={`/${locale}/katalog`}
+                    className="group flex w-full flex-col items-center gap-2 text-center"
+                  >
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF1FE] text-[#8891A3] transition group-hover:bg-[#DCE5FF] group-hover:text-[#1F416B] sm:h-16 sm:w-16">
+                      <IconDots className="h-5 w-5 sm:h-6 sm:w-6" />
+                    </div>
+
+                    <span className="text-[11px] font-semibold leading-tight text-[#253044] sm:text-xs">
+                      Lainnya
+                    </span>
+                  </Link>
+                </AnimateOnScroll>
+
+              </div>
             </div>
-          </div>
-        </AnimateOnScroll>
-      </section>
+          </AnimateOnScroll>
+        </section>
+      </div>
 
 
-      {/* =====================================================
-          TENTANG KAMI
-      ===================================================== */}
+      {/*  TENTANG KAMI*/}
       <section className="mx-auto max-w-[1200px] px-5 py-12 sm:py-16 md:px-6 md:py-20 lg:px-0">
         <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-2 md:gap-16 lg:gap-20">
 
