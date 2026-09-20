@@ -2,8 +2,9 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getTopSellingProducts, getLowInterestProducts } from "@/actions/product";
+import DateFilter from "../riwayat/DateFilter";
 
-const PER_PAGE = 4;
+const PER_PAGE = 10;
 
 function parseRange(from?: string, to?: string) {
   const now = new Date();
@@ -103,9 +104,11 @@ export default async function LaporanPage({
       finalTo = now.toISOString().slice(0, 10);
     } else if (period === "week") {
       const startOfWeek = new Date(now);
-      startOfWeek.setDate(now.getDate() - now.getDay());
+      startOfWeek.setDate(now.getDate() - now.getDay()); // Minggu
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6); // Sabtu (7 hari penuh)
       finalFrom = startOfWeek.toISOString().slice(0, 10);
-      finalTo = now.toISOString().slice(0, 10);
+      finalTo = endOfWeek.toISOString().slice(0, 10);
     } else if (period === "month") {
       const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
       finalFrom = startOfMonth.toISOString().slice(0, 10);
@@ -202,9 +205,11 @@ export default async function LaporanPage({
     );
   });
 
+  const activeDailySales = dailySales.filter(row => row.revenue > 0);
+
   /*PAGINATION*/
 
-  const totalEntries = dailySales.length;
+  const totalEntries = activeDailySales.length;
 
   const totalPages = Math.max(
     1,
@@ -216,7 +221,7 @@ export default async function LaporanPage({
     totalPages
   );
 
-  const pageRows = dailySales
+  const pageRows = activeDailySales
     .slice(
       (safePage - 1) * PER_PAGE,
       safePage * PER_PAGE
@@ -425,11 +430,12 @@ export default async function LaporanPage({
         </p>
       </div>
 
-      {/* TAB + FILTER */}
+        {/* TAB + FILTER */}
 
-      <div className="bg-white border border-neutral-300 rounded-xl overflow-hidden">
-        {/* TABS */}
-        <div className="border-b border-neutral-300">
+        <div className="bg-white border border-neutral-300 rounded-xl overflow-visible">
+          {/* TABS */}
+          <div className="border-b border-neutral-300">
+
           <div className="flex">
             <Link
               href={buildQuery({
@@ -489,89 +495,67 @@ export default async function LaporanPage({
           </div>
         </div>
 
-        {/* FILTER */}
-        <div className="px-4 py-3.5">
-          <form
-            method="get"
-            className="flex flex-wrap items-center gap-3"
-          >
-            <input
-              type="hidden"
-              name="tab"
-              value={tab}
-            />
+                {/* FILTER */}
+                <div className="px-4 py-3.5 flex items-center justify-between flex-wrap gap-3 relative z-30 overflow-visible">
+                  <form
+                    method="get"
+                    className="flex flex-wrap items-center gap-3"
+                  >
+                    <input
+                      type="hidden"
+                      name="tab"
+                      value={tab}
+                    />
 
-            {tab === "penjualan" && (
-                <>
-                <span className="text-sm font-semibold text-neutral-600 shrink-0">
-                  Periode:
-                </span>
+                    {tab === "penjualan" && (
+                        <>
+                        <span className="text-sm font-semibold text-neutral-600 shrink-0">
+                          Periode:
+                        </span>
 
-                <div className="flex flex-wrap gap-2 flex-1">
-                  <button
-                    type="submit"
-                    name="period"
-                    value="today"
-                    className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'today' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
-                  >
-                    Hari Ini
-                  </button>
-                  <button
-                    type="submit"
-                    name="period"
-                    value="week"
-                    className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'week' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
-                  >
-                    Minggu Ini
-                  </button>
-                  <button
-                    type="submit"
-                    name="period"
-                    value="month"
-                    className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'month' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
-                  >
-                    Bulan Ini
-                  </button>
-                  <button
-                    type="submit"
-                    name="period"
-                    value="year"
-                    className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'year' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
-                  >
-                    Tahun Ini
-                  </button>
+                        <div className="flex flex-wrap gap-2 flex-1">
+                          <button
+                            type="submit"
+                            name="period"
+                            value="today"
+                            className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'today' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
+                          >
+                            Hari Ini
+                          </button>
+                          <button
+                            type="submit"
+                            name="period"
+                            value="week"
+                            className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'week' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
+                          >
+                            Minggu Ini
+                          </button>
+                          <button
+                            type="submit"
+                            name="period"
+                            value="month"
+                            className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'month' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
+                          >
+                            Bulan Ini
+                          </button>
+                          <button
+                            type="submit"
+                            name="period"
+                            value="year"
+                            className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'year' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
+                          >
+                            Tahun Ini
+                          </button>
+                        </div>
+                        </>
+                    )}
+                  </form>
+
+                  {tab === "penjualan" && (
+                    <DateFilter startDate={fromValue} endDate={toValue} />
+                  )}
                 </div>
 
-                <div className="h-10 flex items-center border border-neutral-300 rounded-lg overflow-hidden bg-white w-full sm:w-auto">
-                    <div className="flex items-center px-3">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-neutral-500 mr-2 shrink-0">
-                        <rect x="3" y="4" width="18" height="18" rx="2" />
-                        <line x1="16" y1="2" x2="16" y2="6" />
-                        <line x1="8" y1="2" x2="8" y2="6" />
-                        <line x1="3" y1="10" x2="21" y2="10" />
-                        </svg>
-                        <input type="date" name="from" defaultValue={fromValue} className="text-sm text-neutral-700 outline-none bg-transparent w-full" />
-                    </div>
-                    <span className="text-neutral-400 shrink-0">-</span>
-                    <div className="px-3">
-                        <input type="date" name="to" defaultValue={toValue} className="text-sm text-neutral-700 outline-none bg-transparent w-full" />
-                    </div>
-                    <span className="px-3 text-neutral-400 shrink-0">▾</span>
-                </div>
-
-                <button
-                    type="submit"
-                    className="h-10 bg-primary-700 text-white text-sm font-semibold px-4 rounded-lg hover:bg-primary-800 flex items-center gap-2 w-full sm:w-auto justify-center"
-                >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" />
-                    </svg>
-                    Terapkan
-                </button>
-                </>
-            )}
-          </form>
-        </div>
       </div>
 
       {/* PENJUALAN */}

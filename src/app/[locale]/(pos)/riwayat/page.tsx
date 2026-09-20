@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
+import DateFilter from "./DateFilter";
 import RiwayatRowActions from "./RiwayatRowActions";
 import RiwayatSortSelect from "./RiwayatSortSelect";
 import KasirFilterSelect from "./KasirFilterSelect";
@@ -19,11 +20,13 @@ export default async function RiwayatPage({
     sort?: string;
     kasirId?: string;
     payment?: string;
+    startDate?: string;
+    endDate?: string;
     q?: string;
   }>;
 }) {
   const { locale } = await params;
-  const { page, sort, kasirId, payment, q } = await searchParams;
+  const { page, sort, kasirId, payment, startDate, endDate, q } = await searchParams;
 
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
@@ -34,7 +37,7 @@ export default async function RiwayatPage({
   const tc = await getTranslations({ locale, namespace: "common" });
 
   const currentPage = Math.max(1, Number(page) || 1);
-  const perPage = 4;
+  const perPage = 15;
 
   const currentSort = ["newest", "oldest", "total-high", "total-low"].includes(
     sort ?? ""
@@ -72,38 +75,47 @@ export default async function RiwayatPage({
   const validPayment = payment === "cash" || payment === "transfer" ? payment : undefined;
   const paymentFilter: Prisma.TransactionWhereInput = validPayment ? { paymentMethod: validPayment as any } : {};
 
-  const whereClause: Prisma.TransactionWhereInput = { ...baseFilter, ...searchFilter, ...paymentFilter };
+  const dateFilter: Prisma.TransactionWhereInput = {};
+  if (startDate || endDate) {
+    dateFilter.createdAt = {
+      ...(startDate ? { gte: new Date(startDate) } : {}),
+      ...(endDate ? { lte: new Date(endDate + "T23:59:59") } : {}),
+    };
+  }
 
-  const [totalCount, totalRevenue, cashRevenue, transferRevenue, transactions, allKasirs] =
-    await Promise.all([
-      prisma.transaction.count({ where: whereClause }),
-      isAdmin
-        ? prisma.transaction.aggregate({
-          _sum: { total: true },
-          where: whereClause,
-        })
-        : Promise.resolve({ _sum: { total: 0 } }),
-      prisma.transaction.aggregate({
-        _sum: { total: true },
-        where: { ...baseFilter, ...searchFilter, paymentMethod: "cash" },
-      }),
-      prisma.transaction.aggregate({
-        _sum: { total: true },
-        where: { ...baseFilter, ...searchFilter, paymentMethod: "transfer" },
-      }),
-      prisma.transaction.findMany({
-        where: whereClause,
-        orderBy,
-        skip: (currentPage - 1) * perPage,
-        take: perPage,
-      }),
-      isAdmin
-        ? prisma.user.findMany({
-          select: { id: true, username: true, role: true },
-          orderBy: { username: "asc" },
-        })
-        : Promise.resolve([]),
-    ]);
+  const whereClause: Prisma.TransactionWhereInput = { ...baseFilter, ...searchFilter, ...paymentFilter, ...dateFilter };
+
+      const [totalCount, totalRevenue, cashRevenue, transferRevenue, transactions, allKasirs] =
+        await Promise.all([
+          prisma.transaction.count({ where: whereClause }),
+          isAdmin
+            ? prisma.transaction.aggregate({
+              _sum: { total: true },
+              where: whereClause,
+            })
+            : Promise.resolve({ _sum: { total: 0 } }),
+          prisma.transaction.aggregate({
+            _sum: { total: true },
+            where: { ...baseFilter, ...searchFilter, paymentMethod: "cash" },
+          }),
+          prisma.transaction.aggregate({
+            _sum: { total: true },
+            where: { ...baseFilter, ...searchFilter, paymentMethod: "transfer" },
+          }),
+          prisma.transaction.findMany({
+            where: whereClause,
+            orderBy,
+            include: { user: { select: { username: true } } }, // <-- Tambah include user
+            skip: (currentPage - 1) * perPage,
+            take: perPage,
+          }),
+          isAdmin
+            ? prisma.user.findMany({
+              select: { id: true, username: true, role: true },
+              orderBy: { username: "asc" },
+            })
+            : Promise.resolve([]),
+        ]);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / perPage));
   const revenue = Number(totalRevenue?._sum?.total ?? 0);
@@ -115,17 +127,23 @@ export default async function RiwayatPage({
     sort: sortValue = currentSort,
     kasirId: kid = kasirId,
     payment: payVal = payment,
+    startDate: sd = startDate,
+    endDate: ed = endDate,
   }: {
     page?: number;
     sort?: string;
     kasirId?: string;
     payment?: string;
+    startDate?: string;
+    endDate?: string;
   } = {}) {
     const p = new URLSearchParams();
     if (sortValue !== "newest") p.set("sort", sortValue);
     if (pageNumber > 1) p.set("page", String(pageNumber));
     if (kid) p.set("kasirId", kid);
     if (payVal) p.set("payment", payVal);
+    if (sd) p.set("startDate", sd);
+    if (ed) p.set("endDate", ed);
     const query = p.toString();
     return query ? `?${query}` : "";
   }
@@ -149,18 +167,14 @@ export default async function RiwayatPage({
 
         {isAdmin && (
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="px-4 py-2 rounded-lg border border-neutral-200 bg-white text-sm text-neutral-600 hover:bg-neutral-50"
-            >
-              Filter Tanggal
-            </button>
-            <button
-              type="button"
-              className="px-4 py-2 rounded-lg bg-primary-700 text-white text-sm hover:bg-primary-800"
-            >
-              Export
-            </button>
+            <DateFilter startDate={startDate} endDate={endDate} />
+            <div className="relative group">
+              <button type="button" className="px-4 py-2 rounded-lg bg-primary-700 text-white text-sm hover:bg-primary-800 transition">Export</button>
+              <div className="absolute right-0 mt-2 w-32 bg-white border border-neutral-100 shadow-xl rounded-xl overflow-hidden hidden group-hover:block z-20 animate-scale-in">
+                <a href={`/api/export/pdf${buildQuery()}`} className="block px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50">PDF</a>
+                <a href={`/api/export/excel${buildQuery()}`} className="block px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50">Excel</a>
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -292,7 +306,7 @@ export default async function RiwayatPage({
                       {/* KASIR, admin only */}
                       {isAdmin && (
                         <td className="px-5 py-4 text-neutral-600">
-                          -
+                          {tx.user?.username ?? "-"}
                         </td>
                       )}
 
@@ -334,6 +348,7 @@ export default async function RiwayatPage({
                             transactionId={tx.id}
                             status={tx.status}
                             isAdmin={isAdmin}
+                            createdAt={tx.createdAt}
                           />
                         </div>
                       </td>

@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { X } from "lucide-react";
+import { X, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   createCategory,
   updateCategory,
@@ -38,6 +39,7 @@ export default function CategoryManager({
 }) {
   const t = useTranslations("kategori");
   const tc = useTranslations("common");
+  const router = useRouter();
 
   const [newName, setNewName] = useState("");
 
@@ -196,7 +198,7 @@ export default function CategoryManager({
       {/* MAIN CONTENT*/}
 
       <div
-        className={`space-y-6 transition-all ${selectedCategory
+        className={`space-y-6 transition-all max-w-5xl ${selectedCategory
             ? "pr-[380px]"
             : ""
           }`}
@@ -204,7 +206,7 @@ export default function CategoryManager({
         {/* HEADER */}
 
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg border border-neutral-300 bg-[#f3f5ff] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl border border-neutral-200 bg-white shadow-sm flex items-center justify-center">
             <svg
               width="24"
               height="24"
@@ -223,7 +225,7 @@ export default function CategoryManager({
           </div>
 
           <div>
-            <h1 className="text-2xl font-semibold text-[#182235]">
+            <h1 className="text-2xl font-bold text-[#182235]">
               {t("title")}
             </h1>
 
@@ -235,24 +237,24 @@ export default function CategoryManager({
 
         {/* STATISTICS */}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-[610px]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* TOTAL KATEGORI */}
 
-          <div className="border border-neutral-300 rounded-lg bg-white px-6 py-5 flex items-center justify-between">
+          <div className="border border-neutral-200 rounded-xl bg-white px-6 py-6 flex items-center justify-between shadow-sm">
             <div>
-              <p className="text-sm font-medium text-neutral-600">
+              <p className="text-sm font-semibold text-neutral-600">
                 {t("totalCategories")}
               </p>
 
-              <p className="text-2xl font-semibold text-[#182235] mt-1">
+              <p className="text-3xl font-bold text-[#182235] mt-1">
                 {categories.length}
               </p>
             </div>
 
-            <div className="w-10 h-10 rounded-full bg-[#f0f3ff] flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-[#f0f3ff] flex items-center justify-center">
               <svg
-                width="21"
-                height="21"
+                width="24"
+                height="24"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -293,21 +295,21 @@ export default function CategoryManager({
 
           {/* TOTAL PRODUK */}
 
-          <div className="border border-neutral-300 rounded-lg bg-white px-6 py-5 flex items-center justify-between">
+          <div className="border border-neutral-200 rounded-xl bg-white px-6 py-6 flex items-center justify-between shadow-sm">
             <div>
-              <p className="text-sm font-medium text-neutral-600">
+              <p className="text-sm font-semibold text-neutral-600">
                 {t("totalProducts")}
               </p>
 
-              <p className="text-2xl font-semibold text-[#182235] mt-1">
+              <p className="text-3xl font-bold text-[#182235] mt-1">
                 {totalProducts}
               </p>
             </div>
 
-            <div className="w-10 h-10 rounded-full bg-[#f0f3ff] flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-[#f0f3ff] flex items-center justify-center">
               <svg
-                width="21"
-                height="21"
+                width="24"
+                height="24"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -325,8 +327,8 @@ export default function CategoryManager({
         {/* TAMBAH KATEGORI — admin only*/}
 
         {isAdmin ? (
-          <div className="border border-neutral-300 rounded-lg bg-white p-6 max-w-[610px]">
-            <h2 className="text-xl font-semibold text-[#182235]">
+          <div className="border border-neutral-200 rounded-xl bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-[#182235]">
               {t("addCategoryTitle")}
             </h2>
 
@@ -348,7 +350,7 @@ export default function CategoryManager({
                   "newCategoryPlaceholder"
                 )}
                 disabled={isPending}
-                className="flex-1 border border-neutral-300 rounded-lg px-4 py-2.5 text-sm text-neutral-700 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#263f60]/20"
+                className="flex-1 border border-neutral-300 rounded-lg px-4 py-3 text-sm text-neutral-700 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#263f60]/20"
               />
 
               <button
@@ -357,14 +359,14 @@ export default function CategoryManager({
                   isPending ||
                   !newName.trim()
                 }
-                className="bg-[#364256] hover:bg-[#293548] text-white text-sm font-medium px-6 rounded-lg disabled:opacity-50 transition"
+                className="bg-[#364256] hover:bg-[#293548] text-white text-sm font-bold px-8 rounded-lg disabled:opacity-50 transition flex items-center gap-2"
               >
-                + {tc("add")}
+                <span className="text-lg">+</span> {tc("add")}
               </button>
             </form>
           </div>
         ) : (
-          <div className="flex items-center gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 max-w-[610px]">
+          <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
             <svg
               width="16"
               height="16"
@@ -388,7 +390,7 @@ export default function CategoryManager({
         {/*ERROR*/}
 
         {error && (
-          <div className="max-w-[610px] rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
             <p className="text-sm text-red-600">
               {error}
             </p>
@@ -397,9 +399,9 @@ export default function CategoryManager({
 
         {/* DAFTAR KATEGORI*/}
 
-        <div className="border border-neutral-300 rounded-lg bg-white max-w-[610px] overflow-hidden">
-          <div className="px-6 py-4 border-b border-neutral-300">
-            <h2 className="text-sm font-semibold tracking-wide text-[#182235]">
+        <div className="border border-neutral-200 rounded-xl bg-white overflow-hidden shadow-sm">
+          <div className="px-6 py-4 border-b border-neutral-100 bg-neutral-50/50">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-600">
               {t("categoryList")}
             </h2>
           </div>
@@ -420,35 +422,37 @@ export default function CategoryManager({
                 return (
                   <div
                     key={category.id}
-                    className={`px-4 py-4 border-b last:border-b-0 flex items-center justify-between ${isSelected
+                    className={`px-6 py-4 border-b last:border-b-0 flex items-center justify-between ${isSelected
                         ? "bg-[#fafbff]"
                         : "bg-white"
                       }`}
                   >
                     {/* CATEGORY INFO */}
 
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-md bg-[#e9edff] flex items-center justify-center shrink-0">
-                        <svg
-                          width="21"
-                          height="21"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.7"
-                          className="text-[#4c5668]"
-                        >
-                          <path d="M4 7h16v13H4z" />
-                          <path d="M8 4h8v3H8z" />
-                        </svg>
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div className="w-10 h-10 rounded-lg bg-[#e9edff] flex items-center justify-center shrink-0">
+                        {category.name.toLowerCase().includes("minum") ? (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-[#4c5668]">
+                            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z" />
+                            <line x1="6" y1="2" x2="6" y2="4" />
+                            <line x1="10" y1="2" x2="10" y2="4" />
+                            <line x1="14" y1="2" x2="14" y2="4" />
+                          </svg>
+                        ) : (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-[#4c5668]">
+                            <path d="M2 16h20M2 20h20M7 16v-4.5a2.5 2.5 0 0 1 5 0V16M12 16v-4.5a2.5 2.5 0 0 1 5 0V16" />
+                            <path d="M3 16c0-4.5 3-7 9-7s9 2.5 9 7" />
+                          </svg>
+                        )}
                       </div>
 
                       <div className="min-w-0">
-                        <div className="text-sm font-semibold text-[#182235]">
+                        <div className="text-sm font-bold text-[#182235]">
                           {category.name}
                         </div>
 
-                        <div className="inline-flex mt-1 px-2 py-0.5 rounded-full bg-[#eef1ff] text-xs text-[#4b5870]">
+                        <div className="inline-flex mt-1 px-2 py-0.5 rounded-full bg-[#eef1ff] text-[11px] font-medium text-[#4b5870]">
                           {
                             category
                               ._count
@@ -463,7 +467,7 @@ export default function CategoryManager({
 
                     {/* ACTION */}
 
-                    <div className="flex items-center gap-3 shrink-0 ml-3">
+                    <div className="flex items-center gap-3 shrink-0">
                       <button
                         type="button"
                         onClick={() =>
@@ -471,7 +475,10 @@ export default function CategoryManager({
                             category
                           )
                         }
-                        className="border border-neutral-300 rounded-md px-3 py-1.5 text-xs text-[#364256] hover:bg-neutral-50 transition"
+                        className={`rounded-lg px-4 py-2 text-xs font-semibold transition border ${isSelected
+                            ? "bg-white text-[#364256] border-neutral-300"
+                            : "bg-white text-[#364256] border-neutral-200 hover:border-neutral-300"
+                          }`}
                       >
                         {isSelected
                           ? t("closeProducts")
@@ -490,12 +497,12 @@ export default function CategoryManager({
                           disabled={
                             isPending
                           }
-                          className="text-neutral-600 hover:text-[#263f60] disabled:opacity-50"
+                          className="p-2 text-neutral-400 hover:text-[#263f60] transition"
                           title="Edit kategori"
                         >
                           <svg
-                            width="19"
-                            height="19"
+                            width="18"
+                            height="18"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -519,7 +526,7 @@ export default function CategoryManager({
                           disabled={
                             isPending
                           }
-                          className="text-red-500 hover:text-red-600 disabled:opacity-50"
+                          className="p-2 text-neutral-400 hover:text-red-500 transition"
                           title="Hapus kategori"
                         >
                           <svg
@@ -533,8 +540,6 @@ export default function CategoryManager({
                             <path d="M3 6h18" />
                             <path d="M8 6V4h8v2" />
                             <path d="M19 6l-1 15H6L5 6" />
-                            <path d="M10 11v6" />
-                            <path d="M14 11v6" />
                           </svg>
                         </button>
                       )}
@@ -550,19 +555,19 @@ export default function CategoryManager({
       {/* PANEL PRODUK*/}
 
       {selectedCategory && (
-        <div className="fixed top-[72px] right-0 bottom-0 w-[360px] bg-white border-l border-neutral-300 shadow-lg z-40">
+        <div className="fixed top-[72px] right-0 bottom-0 w-[420px] bg-white border-l border-neutral-200 shadow-xl z-40">
           <div className="h-full flex flex-col">
 
             {/* HEADER PANEL */}
 
-            <div className="px-4 py-5 border-b border-neutral-300">
+            <div className="px-6 py-6 border-b border-neutral-100">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#182235]">
+                  <h2 className="text-base font-bold text-[#182235]">
                     {t("productsInCategory", { name: selectedCategory.name })}
                   </h2>
 
-                  <p className="text-xs text-neutral-500 mt-1">
+                  <p className="text-sm text-neutral-500 mt-1">
                     {selectedCategory._count.products}{" "}
                     {t("productsCount")}
                   </p>
@@ -575,7 +580,7 @@ export default function CategoryManager({
                       null
                     )
                   }
-                  className="p-1 rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors"
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -584,7 +589,7 @@ export default function CategoryManager({
 
             {/* PRODUCT LIST */}
 
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="flex-1 overflow-y-auto px-6 py-4">
               {selectedCategory.products
                 .length === 0 ? (
                 <div className="text-center py-12">
@@ -593,16 +598,16 @@ export default function CategoryManager({
                   </p>
                 </div>
               ) : (
-                <div className="space-y-5">
+                <div className="space-y-6">
                   {selectedCategory.products.map(
                     (product) => (
                       <div
                         key={product.id}
-                        className="flex gap-3"
+                        className="flex gap-4 items-center"
                       >
                         {/* IMAGE */}
 
-                        <div className="w-12 h-12 rounded-md border border-neutral-300 bg-neutral-50 overflow-hidden shrink-0">
+                        <div className="w-14 h-14 rounded-xl border border-neutral-100 bg-neutral-50 overflow-hidden shrink-0">
                           {product.imageUrl ? (
                             <img
                               src={
@@ -616,8 +621,8 @@ export default function CategoryManager({
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
                               <svg
-                                width="22"
-                                height="22"
+                                width="24"
+                                height="24"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -645,19 +650,19 @@ export default function CategoryManager({
                         {/* PRODUCT INFO */}
 
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-[#182235] truncate">
+                          <p className="text-sm font-bold text-[#182235] truncate">
                             {
                               product.name
                             }
                           </p>
 
-                          <p className="text-xs text-neutral-500">
+                          {/* <p className="text-xs text-neutral-500 mt-0.5">
                             SKU:{" "}
                             {product.barcode ??
                               "-"}
-                          </p>
+                          </p> */}
 
-                          <p className="text-xs font-semibold text-[#182235] mt-1">
+                          <p className="text-sm font-bold text-[#1F416B] mt-1">
                             {formatRupiah(
                               product.price
                             )}
@@ -666,7 +671,7 @@ export default function CategoryManager({
 
                         {/* STOCK */}
 
-                        <div className="self-end px-2 py-1 rounded bg-[#eef1ff] text-xs text-[#4b5870]">
+                        <div className="px-3 py-1.5 rounded-lg bg-[#f0f3ff] text-xs font-bold text-[#4b5870]">
                           {product.stock}{" "}
                           pcs
                         </div>
@@ -680,12 +685,13 @@ export default function CategoryManager({
             {/* ADD PRODUCT — admin only */}
 
             {isAdmin && (
-              <div className="p-4 border-t border-neutral-300">
+              <div className="p-6 border-t border-neutral-100 bg-neutral-50/50">
                 <button
                   type="button"
-                  className="w-full border border-dashed border-neutral-300 py-2.5 rounded-md text-sm text-neutral-600 hover:bg-neutral-50 transition"
+                  onClick={() => router.push(`/${locale}/produk/baru?categoryId=${selectedCategory.id}`)}
+                  className="w-full flex items-center justify-center gap-2 border border-dashed border-neutral-300 py-3 rounded-xl text-sm font-semibold text-neutral-600 hover:bg-white hover:border-neutral-400 transition"
                 >
-                  + {t("addProductTo", { name: selectedCategory.name })}
+                  <Plus className="w-4 h-4" /> {t("addProductTo", { name: selectedCategory.name })}
                 </button>
               </div>
             )}

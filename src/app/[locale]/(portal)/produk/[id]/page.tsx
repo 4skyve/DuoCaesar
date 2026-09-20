@@ -76,7 +76,7 @@ export default async function ProductDetailPage({
   });
 
   return (
-    <div className="mx-auto max-w-[1200px] px-5 py-8 sm:py-10 md:px-6 md:py-11 lg:px-0">
+    <div className="max-w-[1200px] mx-auto px-6 py-12">
 
       {/* Breadcrumb row */}
       <AnimateOnScroll y={10}>
@@ -107,10 +107,10 @@ export default async function ProductDetailPage({
       </AnimateOnScroll>
 
       {/* Main product section */}
-      <div className="mt-5 grid grid-cols-1 gap-6 sm:mt-6 lg:grid-cols-2 lg:gap-10">
+      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 items-start">
 
         <AnimateOnScroll delay={80} y={16}>
-          <div className="relative mx-auto aspect-square w-full max-w-[240px] overflow-hidden rounded-2xl border border-neutral-200 bg-white sm:max-w-[280px] lg:max-w-[320px]">
+          <div className="relative aspect-square w-full max-w-[480px] overflow-hidden rounded-3xl border border-neutral-100 bg-white shadow-sm">
             {isOut && (
               <span className="absolute right-3 top-3 rounded-full bg-neutral-800 px-3 py-1 text-xs font-semibold text-white shadow-sm">
                 {tc("outOfStock") ?? "Habis"}
@@ -176,7 +176,7 @@ export default async function ProductDetailPage({
       </div>
 
       {/* Deskripsi + Informasi Produk */}
-      <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 lg:grid-cols-[1fr_320px] lg:gap-6">
+      <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 lg:grid-cols-[1fr_380px] lg:gap-8">
 
         <AnimateOnScroll delay={100} y={16}>
           <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">

@@ -10,9 +10,11 @@ type ReceiptData = Awaited<ReturnType<typeof getReceiptData>>;
 export default function ReceiptModal({
   transactionId,
   onClose,
+  showOnlyItems = false,
 }: {
   transactionId: string;
   onClose: () => void;
+  showOnlyItems?: boolean;
 }) {
   const [data, setData] = useState<ReceiptData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,20 +60,21 @@ export default function ReceiptModal({
 
         {data && (
           <>
-            <div id="receipt-print-area" className="font-mono text-[12px] leading-relaxed p-5">
-              <div className="text-center">
-                <div className="font-bold text-sm">{data.setting.storeName}</div>
-                {data.setting.storeAddress && <div>{data.setting.storeAddress}</div>}
-                {data.setting.storePhone && <div>{t("telephonePrefix")} {data.setting.storePhone}</div>}
-              </div>
-
-              <div className="border-t border-dashed border-neutral-400 my-2" />
-
-              <div>No: {data.transaction.transactionNumber}</div>
-              <div>{t("cashierLabel")} {data.transaction.user?.username ?? "-"}</div>
-              <div>{new Date(data.transaction.createdAt).toLocaleString("id-ID")}</div>
-
-              <div className="border-t border-dashed border-neutral-400 my-2" />
+            <div id="receipt-print-area" className={`${showOnlyItems ? "" : "font-mono text-[12px] leading-relaxed"} p-5`}>
+              {!showOnlyItems && (
+                <>
+                  <div className="text-center">
+                    <div className="font-bold text-sm">{data.setting.storeName}</div>
+                    {data.setting.storeAddress && <div>{data.setting.storeAddress}</div>}
+                    {data.setting.storePhone && <div>{t("telephonePrefix")} {data.setting.storePhone}</div>}
+                  </div>
+                  <div className="border-t border-dashed border-neutral-400 my-2" />
+                  <div>No: {data.transaction.transactionNumber}</div>
+                  <div>{t("cashierLabel")} {data.transaction.user?.username ?? "-"}</div>
+                  <div>{new Date(data.transaction.createdAt).toLocaleString("id-ID")}</div>
+                  <div className="border-t border-dashed border-neutral-400 my-2" />
+                </>
+              )}
 
               {data.transaction.items.map((item) => (
                 <div key={item.id} className="mb-1">
@@ -85,32 +88,38 @@ export default function ReceiptModal({
 
               <div className="border-t border-dashed border-neutral-400 my-2" />
 
-              <div className="flex justify-between font-bold text-sm">
-                <span>TOTAL</span>
-                <span>Rp{data.transaction.total.toLocaleString("id-ID")}</span>
-              </div>
-              <div className="flex justify-between mt-1">
-                <span>{t("paymentLabel")}</span>
-                <span className="uppercase">{data.transaction.paymentMethod}</span>
-              </div>
-
-              {data.setting.receiptHeader && (
+              {!showOnlyItems && (
                 <>
-                  <div className="border-t border-dashed border-neutral-400 my-2" />
-                  <div className="text-center italic">{data.setting.receiptHeader}</div>
+                  <div className="flex justify-between font-bold text-sm">
+                    <span>TOTAL</span>
+                    <span>Rp{data.transaction.total.toLocaleString("id-ID")}</span>
+                  </div>
+                  <div className="flex justify-between mt-1">
+                    <span>{t("paymentLabel")}</span>
+                    <span className="uppercase">{data.transaction.paymentMethod}</span>
+                  </div>
+
+                  {data.setting.receiptHeader && (
+                    <>
+                      <div className="border-t border-dashed border-neutral-400 my-2" />
+                      <div className="text-center italic">{data.setting.receiptHeader}</div>
+                    </>
+                  )}
                 </>
               )}
             </div>
 
-            <div className="px-5 pb-5 print-hide">
-              <button
-                onClick={() => window.print()}
-                className="flex items-center justify-center gap-2 w-full bg-primary-700 hover:bg-primary-800 active:scale-98 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm transition-all duration-150"
-              >
-                <Printer className="w-4 h-4" />
-                <span>{t("print")}</span>
-              </button>
-            </div>
+            {!showOnlyItems && (
+              <div className="px-5 pb-5 print-hide">
+                <button
+                  onClick={() => window.print()}
+                  className="flex items-center justify-center gap-2 w-full bg-primary-700 hover:bg-primary-800 active:scale-98 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm transition-all duration-150"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>{t("print")}</span>
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
