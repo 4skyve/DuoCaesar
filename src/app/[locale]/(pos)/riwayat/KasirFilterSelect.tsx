@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 type Kasir = { id: string; username: string; role: string };
 
@@ -13,6 +14,7 @@ export default function KasirFilterSelect({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("riwayat");
 
   function handleChange(val: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -33,7 +35,7 @@ export default function KasirFilterSelect({
         onChange={(e) => handleChange(e.target.value)}
         className="appearance-none rounded-lg border border-neutral-200 bg-white pl-3 pr-8 py-1.5 text-sm text-neutral-700 focus:outline-none focus:ring-2 focus:ring-primary-700/20"
       >
-        <option value="">Semua</option>
+        <option value="">{t("all")}</option>
         {allKasirs.map((u) => (
           <option key={u.id} value={u.id}>
             {u.username}{" "}

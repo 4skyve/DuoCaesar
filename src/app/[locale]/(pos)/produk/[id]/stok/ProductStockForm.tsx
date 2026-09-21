@@ -137,7 +137,14 @@ export default function ProductStockForm({
               type="number"
               min={1}
               value={qty}
-              onChange={(e) => setQty(Number(e.target.value))}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                if (tab === "out" && val > currentStock) {
+                  setQty(currentStock);
+                } else {
+                  setQty(val);
+                }
+              }}
               className="w-full border border-neutral-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-700/10"
             />
           </div>

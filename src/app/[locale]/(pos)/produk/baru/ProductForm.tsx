@@ -78,7 +78,7 @@ export default function ProductForm({
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 1_500_000) {
-      alert("Ukuran gambar maksimal 1.5MB");
+      alert(t("imageUrlNote"));
       return;
     }
     const reader = new FileReader();
@@ -104,7 +104,7 @@ export default function ProductForm({
         setAddCategoryModalOpen(false);
         setCategorySearch("");
       } catch {
-        setCategoryError("Gagal menambahkan kategori.");
+        setCategoryError(t("addFailed"));
       }
     });
   }
@@ -113,7 +113,7 @@ export default function ProductForm({
     e.preventDefault();
 
     if (!selectedCategoryId) {
-      alert("Kategori wajib dipilih");
+      alert(t("selectCategory"));
       return;
     }
 
@@ -146,7 +146,7 @@ export default function ProductForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* GAMBAR */}
-      <Section title="Foto Produk" icon={<IconImage />}>
+      <Section title={t("photoProduct")} icon={<IconImage />}>
         <div className="flex items-center gap-4">
           <div className="h-24 w-24 rounded-xl bg-neutral-50 border-2 border-dashed border-neutral-200 overflow-hidden shrink-0 flex items-center justify-center text-neutral-300 text-3xl">
             {imageUrl ? (
@@ -186,7 +186,7 @@ export default function ProductForm({
                     : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                 }`}
               >
-                Upload File
+                {t("chooseFile")}
               </button>
             </div>
 
@@ -227,7 +227,7 @@ export default function ProductForm({
                   className="hidden"
                 />
                 <p className="text-xs text-neutral-400">
-                  Maksimal 1.5MB (JPG, PNG, WebP)
+                  {t("imageUrlNote")}
                 </p>
               </>
             )}
@@ -236,7 +236,7 @@ export default function ProductForm({
       </Section>
 
       {/* DATA PRODUK */}
-      <Section title="Data Produk" icon={<IconTag />}>
+      <Section title={t("productData")} icon={<IconTag />}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label={t("name")}>
             <input
@@ -275,7 +275,7 @@ export default function ProductForm({
                   <div className="flex-1 overflow-y-auto p-1">
                     {filteredCategories.length === 0 ? (
                       <div className="px-3 py-4 text-center text-sm text-neutral-500">
-                        {categorySearch ? "Tidak ditemukan" : "Belum ada kategori"}
+                        {categorySearch ? t("notFound") : t("noCategory")}
                       </div>
                     ) : (
                       filteredCategories.map((category) => (
@@ -305,7 +305,7 @@ export default function ProductForm({
                       }}
                       className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#263f60] hover:bg-[#f0f3ff] transition-colors font-medium"
                     >
-                      + Tambah kategori baru
+                      {t("addCategoryNew")}
                     </button>
                   </div>
                 </div>
@@ -338,7 +338,7 @@ export default function ProductForm({
       </Section>
 
       {/* HARGA & STOK */}
-      <Section title="Harga & Stok" icon={<IconPrice />}>
+      <Section title={t("priceAndStock")} icon={<IconPrice />}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label={t("price")}>
             <div className="relative">
@@ -384,7 +384,7 @@ export default function ProductForm({
       </Section>
 
       {/* DESKRIPSI */}
-      <Section title="Deskripsi" icon={<IconNote />}>
+      <Section title={t("description")} icon={<IconNote />}>
         <textarea
           name="description"
           rows={3}
@@ -436,7 +436,7 @@ export default function ProductForm({
         <div className="fixed inset-0 z-[100] bg-black/40 flex items-center justify-center px-4">
           <div className="w-full max-w-[420px] bg-white rounded-xl shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-100">
-              <h3 className="font-semibold text-neutral-800">Tambah Kategori Baru</h3>
+              <h3 className="font-semibold text-neutral-800">{t("addCategoryTitle")}</h3>
               <button 
                 type="button"
                 onClick={() => setAddCategoryModalOpen(false)}
@@ -449,11 +449,11 @@ export default function ProductForm({
             <div className="p-6">
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-neutral-700">Nama Kategori</label>
+                  <label className="text-sm font-medium text-neutral-700">{t("categoryName")}</label>
                   <input
                     type="text"
                     autoFocus
-                    placeholder="Contoh: Snack, Minuman..."
+                    placeholder={t("categoryPlaceholder")}
                     value={newCategoryName}
                     onChange={(e) => setNewCategoryName(e.target.value)}
                     onKeyDown={(e) => {
@@ -476,7 +476,7 @@ export default function ProductForm({
                 disabled={isPending}
                 className="flex-1 px-4 py-2.5 border border-neutral-200 text-sm font-medium text-neutral-600 rounded-lg hover:bg-white transition-colors disabled:opacity-50"
               >
-                Batal
+                {tc("cancel")}
               </button>
               <button
                 type="button"
@@ -484,7 +484,7 @@ export default function ProductForm({
                 disabled={isPending || !newCategoryName.trim()}
                 className="flex-1 px-4 py-2.5 bg-[#263f60] text-white text-sm font-medium rounded-lg hover:bg-[#1a2c44] transition-colors disabled:opacity-50"
               >
-                {isPending ? "Menyimpan..." : "Simpan"}
+                {isPending ? tc("saving") : tc("save")}
               </button>
             </div>
           </div>

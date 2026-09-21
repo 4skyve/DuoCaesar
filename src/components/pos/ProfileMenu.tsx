@@ -18,6 +18,8 @@ export default function ProfileMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const t = useTranslations("nav");
+  const tc = useTranslations("common");
+  const roleLabel = session.role === "admin" ? tc("roleAdmin") : tc("roleKasir");
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -41,7 +43,7 @@ export default function ProfileMenu({
         {avatar}
         <div className="text-sm leading-tight hidden sm:block text-left">
           <div className="font-medium text-primary-800">{session.username}</div>
-          <div className="text-neutral-400 text-xs capitalize">{session.role}</div>
+          <div className="text-neutral-400 text-xs capitalize">{roleLabel}</div>
         </div>
       </button>
 
@@ -51,7 +53,7 @@ export default function ProfileMenu({
             {avatar}
             <div>
               <div className="text-sm font-medium text-primary-800">{session.username}</div>
-              <div className="text-xs text-neutral-400 capitalize">{session.role}</div>
+              <div className="text-xs text-neutral-400 capitalize">{roleLabel}</div>
             </div>
           </div>
           <Link

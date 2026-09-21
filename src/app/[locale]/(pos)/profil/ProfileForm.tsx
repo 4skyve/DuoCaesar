@@ -93,6 +93,7 @@ export default function ProfileForm({
             className="text-sm font-medium text-primary-700 border border-neutral-200 rounded-lg px-3 py-1.5 disabled:opacity-50"
           >
             {avatarSaving ? t("saving") : t("changePhoto")}
+
           </button>
           <input
             ref={fileInputRef}
@@ -145,7 +146,7 @@ export default function ProfileForm({
         {error && <p className="text-sm text-red-600">{error}</p>}
         {saved && (
           <p className="inline-flex items-center gap-1.5 text-sm text-green-600">
-            <Check className="w-4 h-4" /> Profil berhasil diperbarui
+            <Check className="w-4 h-4" /> {t("savedSuccess")}
           </p>
         )}
 

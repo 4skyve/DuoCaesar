@@ -436,63 +436,63 @@ export default async function LaporanPage({
           {/* TABS */}
           <div className="border-b border-neutral-300">
 
-          <div className="flex">
-            <Link
-              href={buildQuery({
-                tab: "penjualan",
-                page: 1,
-              })}
-              className={`px-5 py-4 text-sm font-semibold border-b-2 ${
-                tab === "penjualan"
-                  ? "text-primary-800 border-primary-800"
-                  : "text-neutral-500 border-transparent"
-              }`}
-            >
-              Penjualan
-            </Link>
+            <div className="flex">
+              <Link
+                href={buildQuery({
+                  tab: "penjualan",
+                  page: 1,
+                })}
+                className={`px-5 py-4 text-sm font-semibold border-b-2 ${
+                  tab === "penjualan"
+                    ? "text-primary-800 border-primary-800"
+                    : "text-neutral-500 border-transparent"
+                }`}
+              >
+                {t("tabPenjualan")}
+              </Link>
 
-            <Link
-              href={buildQuery({
-                tab: "stok",
-                page: 1,
-              })}
-              className={`px-5 py-4 text-sm font-semibold border-b-2 ${
-                tab === "stok"
-                  ? "text-primary-800 border-primary-800"
-                  : "text-neutral-500 border-transparent"
-              }`}
-            >
-              Stok Rendah
-            </Link>
+              <Link
+                href={buildQuery({
+                  tab: "stok",
+                  page: 1,
+                })}
+                className={`px-5 py-4 text-sm font-semibold border-b-2 ${
+                  tab === "stok"
+                    ? "text-primary-800 border-primary-800"
+                    : "text-neutral-500 border-transparent"
+                }`}
+              >
+                {t("tabStok")}
+              </Link>
 
-            <Link
-              href={buildQuery({
-                tab: "kedaluwarsa",
-                page: 1,
-              })}
-              className={`px-5 py-4 text-sm font-semibold border-b-2 ${
-                tab === "kedaluwarsa"
-                  ? "text-primary-800 border-primary-800"
-                  : "text-neutral-500 border-transparent"
-              }`}
-            >
-              Kedaluwarsa
-            </Link>
+              <Link
+                href={buildQuery({
+                  tab: "kedaluwarsa",
+                  page: 1,
+                })}
+                className={`px-5 py-4 text-sm font-semibold border-b-2 ${
+                  tab === "kedaluwarsa"
+                    ? "text-primary-800 border-primary-800"
+                    : "text-neutral-500 border-transparent"
+                }`}
+              >
+                {t("tabExpired")}
+              </Link>
 
-            <Link
-              href={buildQuery({
-                tab: "terlaris",
-                page: 1,
-              })}
-              className={`px-5 py-4 text-sm font-semibold border-b-2 ${
-                tab === "terlaris"
-                  ? "text-primary-800 border-primary-800"
-                  : "text-neutral-500 border-transparent"
-              }`}
-            >
-              Terlaris & Kurang Diminati
-            </Link>
-          </div>
+              <Link
+                href={buildQuery({
+                  tab: "terlaris",
+                  page: 1,
+                })}
+                className={`px-5 py-4 text-sm font-semibold border-b-2 ${
+                  tab === "terlaris"
+                    ? "text-primary-800 border-primary-800"
+                    : "text-neutral-500 border-transparent"
+                }`}
+              >
+                {t("tabTopSelling")}
+              </Link>
+            </div>
         </div>
 
                 {/* FILTER */}
@@ -509,44 +509,45 @@ export default async function LaporanPage({
 
                     {tab === "penjualan" && (
                         <>
-                        <span className="text-sm font-semibold text-neutral-600 shrink-0">
-                          Periode:
-                        </span>
+                  <span className="text-sm font-semibold text-neutral-600 shrink-0">
+                    {t("period")}:
+                  </span>
 
-                        <div className="flex flex-wrap gap-2 flex-1">
-                          <button
-                            type="submit"
-                            name="period"
-                            value="today"
-                            className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'today' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
-                          >
-                            Hari Ini
-                          </button>
-                          <button
-                            type="submit"
-                            name="period"
-                            value="week"
-                            className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'week' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
-                          >
-                            Minggu Ini
-                          </button>
-                          <button
-                            type="submit"
-                            name="period"
-                            value="month"
-                            className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'month' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
-                          >
-                            Bulan Ini
-                          </button>
-                          <button
-                            type="submit"
-                            name="period"
-                            value="year"
-                            className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'year' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
-                          >
-                            Tahun Ini
-                          </button>
-                        </div>
+                  <div className="flex flex-wrap gap-2 flex-1">
+                    <button
+                      type="submit"
+                      name="period"
+                      value="today"
+                      className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'today' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
+                    >
+                      {t("periodToday")}
+                    </button>
+                    <button
+                      type="submit"
+                      name="period"
+                      value="week"
+                      className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'week' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
+                    >
+                      {t("periodWeek")}
+                    </button>
+                    <button
+                      type="submit"
+                      name="period"
+                      value="month"
+                      className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'month' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
+                    >
+                      {t("periodMonth")}
+                    </button>
+                    <button
+                      type="submit"
+                      name="period"
+                      value="year"
+                      className={`px-3 py-2 text-xs font-medium rounded-lg border ${activePeriod === 'year' ? 'bg-[#1F416B] text-white border-[#1F416B]' : 'border-neutral-300 bg-white hover:bg-neutral-50'} transition`}
+                    >
+                      {t("periodYear")}
+                    </button>
+                  </div>
+
                         </>
                     )}
                   </form>
@@ -565,28 +566,28 @@ export default async function LaporanPage({
           {/* RINGKASAN */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-white border border-neutral-200 rounded-xl p-5">
-              <div className="text-xs text-neutral-400 mb-1">Total Pendapatan</div>
+              <div className="text-xs text-neutral-400 mb-1">{t("totalRevenueCard")}</div>
               <div className="text-2xl font-bold text-primary-800">
                 {tc("currencyPrefix")} {totalRevenue.toLocaleString("id-ID")}
               </div>
             </div>
 
             <div className="bg-white border border-neutral-200 rounded-xl p-5">
-              <div className="text-xs text-neutral-400 mb-1">Total Transaksi</div>
+              <div className="text-xs text-neutral-400 mb-1">{t("totalTransactionsCard")}</div>
               <div className="text-2xl font-bold text-primary-800">
                 {totalTransactions}
               </div>
             </div>
 
             <div className="bg-white border border-neutral-200 rounded-xl p-5">
-              <div className="text-xs text-neutral-400 mb-1">Total Item Terjual</div>
+              <div className="text-xs text-neutral-400 mb-1">{t("totalItemsCard")}</div>
               <div className="text-2xl font-bold text-primary-800">
                 {totalItems} pcs
               </div>
             </div>
 
             <div className="bg-white border border-neutral-200 rounded-xl p-5">
-              <div className="text-xs text-neutral-400 mb-1">Rata-rata Transaksi</div>
+              <div className="text-xs text-neutral-400 mb-1">{t("avgTransactionCard")}</div>
               <div className="text-2xl font-bold text-primary-800">
                 {tc("currencyPrefix")} {Math.round(avgTransaction).toLocaleString("id-ID")}
               </div>
@@ -596,7 +597,7 @@ export default async function LaporanPage({
           {/* TREN PENJUALAN - GRAFIK AREA SMOOTH (AREA CHART) */}
           <div className="bg-white border border-neutral-300 rounded-xl p-5">
             <h2 className="text-lg font-bold text-primary-800 mb-5">
-              Tren Penjualan
+              {t("salesTrend")}
             </h2>
 
             <div className="h-[300px] w-full border border-dashed border-neutral-200 rounded-lg bg-white p-4 flex flex-col justify-between overflow-hidden">
@@ -746,7 +747,7 @@ export default async function LaporanPage({
             {/* TITLE */}
             <div className="px-5 py-5 flex items-center justify-between">
               <h2 className="text-lg font-bold text-primary-800">
-                Rincian Penjualan
+                {t("salesDetail")}
               </h2>
 
               <div className="flex items-center gap-2">
@@ -768,7 +769,7 @@ export default async function LaporanPage({
                     <path d="M9 15l3 3 3-3" />
                   </svg>
 
-                  Export PDF
+                  {t("exportPdf")}
                 </button>
 
                 <button
@@ -795,7 +796,7 @@ export default async function LaporanPage({
                     <path d="M8 16h5" />
                   </svg>
 
-                  Export Excel
+                  Excel
                 </button>
               </div>
             </div>
@@ -806,19 +807,19 @@ export default async function LaporanPage({
                 <thead>
                   <tr className="bg-primary-50 border-y border-neutral-300">
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Tanggal
+                      {t("tableDate")}
                     </th>
 
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Total Transaksi
+                      {t("tableTotalTransactions")}
                     </th>
 
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Item Terjual
+                      {t("tableItemsSold")}
                     </th>
 
                     <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Total Pendapatan
+                      {t("tableTotalRevenue")}
                     </th>
                   </tr>
                 </thead>
@@ -830,7 +831,7 @@ export default async function LaporanPage({
                         colSpan={4}
                         className="px-5 py-12 text-center text-neutral-400"
                       >
-                        Belum ada data penjualan.
+                        {t("noSalesData")}
                       </td>
                     </tr>
                   ) : (
@@ -874,7 +875,7 @@ export default async function LaporanPage({
                         colSpan={3}
                         className="px-5 py-3.5 font-semibold text-primary-800"
                       >
-                        Total (Halaman ini)
+                        {t("totalThisPage")}
                       </td>
 
                       <td className="px-5 py-3.5 text-right font-bold text-primary-800">
@@ -896,7 +897,7 @@ export default async function LaporanPage({
             {/* PAGINATION */}
             <div className="px-5 py-3.5 flex items-center justify-between">
               <p className="text-xs text-neutral-500">
-                Menampilkan{" "}
+                {t("showing")}{" "}
                 {totalEntries === 0
                   ? 0
                   : (safePage - 1) * PER_PAGE + 1}
@@ -905,7 +906,7 @@ export default async function LaporanPage({
                   safePage * PER_PAGE,
                   totalEntries
                 )}{" "}
-                dari {totalEntries} entri
+                {t("fromText")} {totalEntries} {t("entries")}
               </p>
 
               <div className="flex items-center gap-1">
@@ -972,11 +973,11 @@ export default async function LaporanPage({
         <div className="bg-white border border-neutral-300 rounded-xl overflow-hidden">
           <div className="px-5 py-5">
             <h2 className="text-lg font-bold text-primary-800">
-              Stok Rendah
+              {t("lowStockTitle")}
             </h2>
 
             <p className="text-sm text-neutral-500 mt-1">
-              Daftar produk aktif dengan stok 5 atau kurang.
+              {t("lowStockDesc")}
             </p>
           </div>
 
@@ -985,19 +986,19 @@ export default async function LaporanPage({
               <thead>
                 <tr className="bg-primary-50 border-y border-neutral-300">
                   <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                    Produk
+                    {t("colProduct")}
                   </th>
 
                   <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                    Barcode
+                    {t("colBarcode")}
                   </th>
 
                   <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                    Stok
+                    {t("colStock")}
                   </th>
 
                   <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                    Status
+                    {t("colStatus")}
                   </th>
                 </tr>
               </thead>
@@ -1009,7 +1010,7 @@ export default async function LaporanPage({
                       colSpan={4}
                       className="px-5 py-12 text-center text-neutral-400"
                     >
-                      Tidak ada stok rendah.
+                      {t("noLowStock")}
                     </td>
                   </tr>
                 ) : (
@@ -1032,7 +1033,7 @@ export default async function LaporanPage({
 
                       <td className="px-5 py-3.5 text-right">
                         <span className="inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-600">
-                          Stok Rendah
+                          {t("tabStok")}
                         </span>
                       </td>
                     </tr>
@@ -1044,9 +1045,7 @@ export default async function LaporanPage({
         </div>
       )}
 
-      {/* =====================================================
-          KEDALUWARSA
-          ===================================================== */}
+      {/* KEDALUWARSA */}
 
       {tab === "kedaluwarsa" && (
         <div className="space-y-5">
@@ -1054,11 +1053,11 @@ export default async function LaporanPage({
           <div className="bg-white border border-neutral-300 rounded-xl overflow-hidden">
             <div className="px-5 py-5">
               <h2 className="text-lg font-bold text-primary-800">
-                Produk Kedaluwarsa
+                {t("expiredTitle")}
               </h2>
 
               <p className="text-sm text-neutral-500 mt-1">
-                Produk yang sudah melewati tanggal kedaluwarsa.
+                {t("expiredDesc")}
               </p>
             </div>
 
@@ -1067,15 +1066,15 @@ export default async function LaporanPage({
                 <thead>
                   <tr className="bg-primary-50 border-y border-neutral-300">
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Produk
+                      {t("colProduct")}
                     </th>
 
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Tanggal Kedaluwarsa
+                      {t("colExpiryDate")}
                     </th>
 
                     <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Status
+                      {t("colStatus")}
                     </th>
                   </tr>
                 </thead>
@@ -1087,7 +1086,7 @@ export default async function LaporanPage({
                         colSpan={3}
                         className="px-5 py-12 text-center text-neutral-400"
                       >
-                        Tidak ada produk kedaluwarsa.
+                        {t("noExpired")}
                       </td>
                     </tr>
                   ) : (
@@ -1108,7 +1107,7 @@ export default async function LaporanPage({
 
                         <td className="px-5 py-3.5 text-right">
                           <span className="inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-600">
-                            Kedaluwarsa
+                            {t("tabExpired")}
                           </span>
                         </td>
                       </tr>
@@ -1123,11 +1122,11 @@ export default async function LaporanPage({
           <div className="bg-white border border-neutral-300 rounded-xl overflow-hidden">
             <div className="px-5 py-5">
               <h2 className="text-lg font-bold text-primary-800">
-                Segera Kedaluwarsa
+                {t("expiringSoonTitle")}
               </h2>
 
               <p className="text-sm text-neutral-500 mt-1">
-                Produk yang akan kedaluwarsa dalam 7 hari.
+                {t("expiringSoonDesc")}
               </p>
             </div>
 
@@ -1136,15 +1135,15 @@ export default async function LaporanPage({
                 <thead>
                   <tr className="bg-primary-50 border-y border-neutral-300">
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Produk
+                      {t("colProduct")}
                     </th>
 
                     <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Tanggal Kedaluwarsa
+                      {t("colExpiryDate")}
                     </th>
 
                     <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Status
+                      {t("colStatus")}
                     </th>
                   </tr>
                 </thead>
@@ -1156,7 +1155,7 @@ export default async function LaporanPage({
                         colSpan={3}
                         className="px-5 py-12 text-center text-neutral-400"
                       >
-                        Tidak ada produk yang segera kedaluwarsa.
+                        {t("noExpiringSoon")}
                       </td>
                     </tr>
                   ) : (
@@ -1177,7 +1176,7 @@ export default async function LaporanPage({
 
                         <td className="px-5 py-3.5 text-right">
                           <span className="inline-flex rounded-full bg-secondary-50 px-3 py-1 text-xs font-medium text-secondary-600">
-                            Segera Kedaluwarsa
+                            {t("expiringSoonTitle")}
                           </span>
                         </td>
                       </tr>
@@ -1189,6 +1188,7 @@ export default async function LaporanPage({
           </div>
         </div>
       )}
+
       {/* TERLARIS & KURANG DIMINATI*/}
 
       {tab === "terlaris" && (
@@ -1197,11 +1197,11 @@ export default async function LaporanPage({
           <div className="bg-white border border-neutral-300 rounded-xl overflow-hidden">
             <div className="px-5 py-5">
               <h2 className="text-lg font-bold text-primary-800">
-                Produk Terlaris
+                {t("topSellingTitle")}
               </h2>
 
               <p className="text-sm text-neutral-500 mt-1">
-                Top 10 produk dengan total penjualan terbanyak.
+                {t("topSellingDesc")}
               </p>
             </div>
 
@@ -1210,15 +1210,15 @@ export default async function LaporanPage({
                 <thead>
                   <tr className="bg-primary-50 border-y border-neutral-300">
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Peringkat
+                      {t("colRank")}
                     </th>
 
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Produk
+                      {t("colProduct")}
                     </th>
 
                     <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Total Terjual
+                      {t("colTotalSold")}
                     </th>
                   </tr>
                 </thead>
@@ -1230,7 +1230,7 @@ export default async function LaporanPage({
                         colSpan={3}
                         className="px-5 py-12 text-center text-neutral-400"
                       >
-                        Belum ada data penjualan.
+                        {t("noSalesData")}
                       </td>
                     </tr>
                   ) : (
@@ -1262,11 +1262,11 @@ export default async function LaporanPage({
           <div className="bg-white border border-neutral-300 rounded-xl overflow-hidden">
             <div className="px-5 py-5">
               <h2 className="text-lg font-bold text-primary-800">
-                Produk Kurang Diminati
+                {t("lowInterestTitle")}
               </h2>
 
               <p className="text-sm text-neutral-500 mt-1">
-                Produk dengan penjualan paling sedikit atau nol.
+                {t("lowInterestDesc")}
               </p>
             </div>
 
@@ -1275,11 +1275,11 @@ export default async function LaporanPage({
                 <thead>
                   <tr className="bg-primary-50 border-y border-neutral-300">
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Produk
+                      {t("colProduct")}
                     </th>
 
                     <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      Total Terjual
+                      {t("colTotalSold")}
                     </th>
                   </tr>
                 </thead>
@@ -1291,7 +1291,7 @@ export default async function LaporanPage({
                         colSpan={2}
                         className="px-5 py-12 text-center text-neutral-400"
                       >
-                        Tidak ada data produk.
+                        {t("noProductData")}
                       </td>
                     </tr>
                   ) : (

@@ -38,7 +38,7 @@ export default async function NewProductPage({
         </h1>
 
         <p className="text-sm text-neutral-400 mt-1">
-          Tambahkan produk baru ke katalog.
+          {t("addProductDesc")}
         </p>
       </div>
 

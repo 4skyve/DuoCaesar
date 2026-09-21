@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import {
   createUser,
   updateUser,
@@ -26,6 +27,8 @@ export default function UserForm(
   props: Props
 ) {
   const router = useRouter();
+  const t = useTranslations("pengguna");
+  const tc = useTranslations("common");
 
   const [username, setUsername] = useState(
     props.mode === "edit"
@@ -88,14 +91,14 @@ export default function UserForm(
           err.message === "USERNAME_TAKEN"
         ) {
           setError(
-            "Username sudah digunakan."
+            t("usernameTakenError")
           );
           return;
         }
 
         console.error(err);
         setError(
-          "Terjadi kesalahan. Silakan coba lagi."
+          t("genericError")
         );
       }
     });
@@ -111,7 +114,7 @@ export default function UserForm(
         {/* USERNAME */}
         <div>
           <label className="block text-xs font-medium text-neutral-600 mb-1.5">
-            Username
+            {t("username")}
           </label>
 
           <input
@@ -120,7 +123,7 @@ export default function UserForm(
             onChange={(e) =>
               setUsername(e.target.value)
             }
-            placeholder="Masukkan username"
+            placeholder={t("usernamePlaceholder")}
             required
             className="w-full h-9 border border-neutral-200 rounded-md px-3 text-sm outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-100"
           />
@@ -129,7 +132,7 @@ export default function UserForm(
         {/* PASSWORD */}
         <div>
           <label className="block text-xs font-medium text-neutral-600 mb-1.5">
-            Kata Sandi
+            {t("password")}
           </label>
 
           <input
@@ -138,7 +141,7 @@ export default function UserForm(
             onChange={(e) =>
               setPassword(e.target.value)
             }
-            placeholder="Masukkan kata sandi"
+            placeholder={t("passwordPlaceholder")}
             required={props.mode === "create"}
             minLength={6}
             className="w-full h-9 border border-neutral-200 rounded-md px-3 text-sm outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-100"
@@ -146,7 +149,7 @@ export default function UserForm(
 
           {props.mode === "edit" && (
             <p className="text-[10px] text-neutral-400 mt-1">
-              Kosongkan jika tidak ingin mengubah kata sandi.
+              {t("passwordEmptyHint")}
             </p>
           )}
         </div>
@@ -154,7 +157,7 @@ export default function UserForm(
         {/* ROLE */}
         <div>
           <label className="block text-xs font-medium text-neutral-600 mb-1.5">
-            Role
+            {t("role")}
           </label>
 
           <select
@@ -169,11 +172,11 @@ export default function UserForm(
             className="w-full h-9 border border-neutral-200 rounded-md px-3 text-sm bg-white outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-100"
           >
             <option value="kasir">
-              Kasir
+              {t("kasir")}
             </option>
 
             <option value="admin">
-              Admin
+              {t("admin")}
             </option>
           </select>
         </div>
@@ -196,7 +199,7 @@ export default function UserForm(
           }
           className="border border-neutral-300 bg-white text-neutral-600 text-xs font-medium px-4 py-2 rounded-md hover:bg-neutral-50"
         >
-          Batal
+          {tc("cancel")}
         </button>
 
         <button
@@ -205,8 +208,8 @@ export default function UserForm(
           className="bg-primary-700 text-white text-xs font-medium px-4 py-2 rounded-md hover:bg-primary-800 disabled:opacity-50"
         >
           {isPending
-            ? "Menyimpan..."
-            : "Simpan"}
+            ? tc("saving")
+            : tc("save")}
         </button>
       </div>
     </form>

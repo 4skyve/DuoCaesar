@@ -96,11 +96,11 @@ export default async function RiwayatPage({
             : Promise.resolve({ _sum: { total: 0 } }),
           prisma.transaction.aggregate({
             _sum: { total: true },
-            where: { ...baseFilter, ...searchFilter, paymentMethod: "cash" },
+            where: { ...baseFilter, ...searchFilter, ...dateFilter, paymentMethod: "cash" },
           }),
           prisma.transaction.aggregate({
             _sum: { total: true },
-            where: { ...baseFilter, ...searchFilter, paymentMethod: "transfer" },
+            where: { ...baseFilter, ...searchFilter, ...dateFilter, paymentMethod: "transfer" },
           }),
           prisma.transaction.findMany({
             where: whereClause,
@@ -182,25 +182,25 @@ export default async function RiwayatPage({
       {/* STAT CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-xl border border-neutral-200 bg-white p-5">
-          <p className="text-sm text-neutral-500">Total Transaksi</p>
+          <p className="text-sm text-neutral-500">{t("totalTransactions")}</p>
           <p className="text-2xl font-bold text-primary-800 mt-1">
             {totalCount}
           </p>
         </div>
         <div className="rounded-xl border border-neutral-200 bg-white p-5">
-          <p className="text-sm text-neutral-500">Total Pendapatan</p>
+          <p className="text-sm text-neutral-500">{t("totalRevenue")}</p>
           <p className="text-2xl font-bold text-primary-800 mt-1">
             {tc("currencyPrefix")} {revenue.toLocaleString("id-ID")}
           </p>
         </div>
         <div className="rounded-xl border border-neutral-200 bg-white p-5">
-          <p className="text-sm text-neutral-500">Masuk Tunai</p>
+          <p className="text-sm text-neutral-500">{t("paymentMethodCash")}</p>
           <p className="text-2xl font-bold text-green-600 mt-1">
             {tc("currencyPrefix")} {cashSum.toLocaleString("id-ID")}
           </p>
         </div>
         <div className="rounded-xl border border-neutral-200 bg-white p-5">
-          <p className="text-sm text-neutral-500">Masuk Transfer</p>
+          <p className="text-sm text-neutral-500">{t("paymentMethodTransfer")}</p>
           <p className="text-2xl font-bold text-blue-600 mt-1">
             {tc("currencyPrefix")} {transferSum.toLocaleString("id-ID")}
           </p>
@@ -211,18 +211,19 @@ export default async function RiwayatPage({
       <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden">
         <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h2 className="font-semibold text-primary-800">
-              {isAdmin && selectedKasirName
-                ? `Transaksi — ${selectedKasirName}`
-                : isAdmin
-                  ? "Daftar Transaksi"
-                  : "Transaksi Saya"}
-            </h2>
-            <p className="text-xs text-neutral-400 mt-1">
-              {isAdmin
-                ? "Semua transaksi yang tersimpan di database"
-                : "Hanya transaksi yang Anda buat"}
-            </p>
+              <h2 className="font-semibold text-primary-800">
+                {isAdmin && selectedKasirName
+                  ? `${t("list")} — ${selectedKasirName}`
+                  : isAdmin
+                    ? t("list")
+                    : t("listMy")}
+              </h2>
+              <p className="text-xs text-neutral-400 mt-1">
+                {isAdmin
+                  ? t("subtitleAdmin")
+                  : t("subtitleKasir")}
+              </p>
+
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
@@ -230,7 +231,7 @@ export default async function RiwayatPage({
             {isAdmin && (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-neutral-500 whitespace-nowrap">
-                  Kasir:
+                  {t("cashier")}:
                 </span>
                 <KasirFilterSelect
                   allKasirs={allKasirs}
@@ -241,7 +242,7 @@ export default async function RiwayatPage({
 
             <div className="flex items-center gap-2">
               <span className="text-xs text-neutral-500 whitespace-nowrap">
-                Pembayaran:
+                {t("payment")}:
               </span>
               <PaymentFilterSelect value={payment} />
             </div>
@@ -254,14 +255,14 @@ export default async function RiwayatPage({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-neutral-100 text-left text-neutral-500">
-                <th className="px-5 py-3 font-medium">No. Transaksi</th>
+                <th className="px-5 py-3 font-medium">{t("tableNo")}</th>
                 {isAdmin && (
-                  <th className="px-5 py-3 font-medium">Kasir</th>
+                  <th className="px-5 py-3 font-medium">{t("tableCashier")}</th>
                 )}
-                <th className="px-5 py-3 font-medium">Total</th>
-                <th className="px-5 py-3 font-medium">Pembayaran</th>
-                <th className="px-5 py-3 font-medium">Tanggal</th>
-                <th className="px-5 py-3 font-medium text-center">Aksi</th>
+                <th className="px-5 py-3 font-medium">{t("tableTotal")}</th>
+                <th className="px-5 py-3 font-medium">{t("tablePayment")}</th>
+                <th className="px-5 py-3 font-medium">{t("tableDate")}</th>
+                <th className="px-5 py-3 font-medium text-center">{t("tableAction")}</th>
               </tr>
             </thead>
 
@@ -272,7 +273,7 @@ export default async function RiwayatPage({
                     colSpan={isAdmin ? 6 : 5}
                     className="px-5 py-12 text-center text-neutral-400"
                   >
-                    Belum ada transaksi.
+                    {t("empty")}
                   </td>
                 </tr>
               ) : (
@@ -364,7 +365,7 @@ export default async function RiwayatPage({
         {totalPages > 1 && (
           <div className="px-5 py-4 border-t border-neutral-100 flex items-center justify-between">
             <p className="text-xs text-neutral-400">
-              Halaman {currentPage} dari {totalPages}
+              {t("page")} {currentPage} {t("of")} {totalPages}
             </p>
 
             <div className="flex items-center gap-2">
@@ -374,11 +375,11 @@ export default async function RiwayatPage({
                   href={buildQuery({ page: currentPage - 1 })}
                   className="px-3 py-1.5 rounded-lg border border-neutral-200 text-sm text-neutral-600 hover:bg-neutral-50"
                 >
-                  Sebelumnya
+                  {t("prev")}
                 </Link>
               ) : (
                 <span className="px-3 py-1.5 rounded-lg border border-neutral-100 text-sm text-neutral-300">
-                  Sebelumnya
+                  {t("prev")}
                 </span>
               )}
 
@@ -404,11 +405,11 @@ export default async function RiwayatPage({
                   href={buildQuery({ page: currentPage + 1 })}
                   className="px-3 py-1.5 rounded-lg border border-neutral-200 text-sm text-neutral-600 hover:bg-neutral-50"
                 >
-                  Berikutnya
+                  {t("next")}
                 </Link>
               ) : (
                 <span className="px-3 py-1.5 rounded-lg border border-neutral-100 text-sm text-neutral-300">
-                  Berikutnya
+                  {t("next")}
                 </span>
               )}
             </div>

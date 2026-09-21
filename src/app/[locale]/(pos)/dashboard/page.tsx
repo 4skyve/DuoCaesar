@@ -234,10 +234,10 @@ export default async function DashboardPage({
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold text-primary-800">
-          Selamat Datang, {session.username}
+          {t("welcomeMessage", { username: session.username })}
         </h1>
         <p className="text-sm text-neutral-400">
-          Aktivitas transaksi Anda hari ini
+          {t("activityToday")}
         </p>
       </div>
 
@@ -246,7 +246,7 @@ export default async function DashboardPage({
         <div className="bg-white border border-neutral-200 rounded-xl p-5 flex items-start justify-between">
           <div>
             <div className="text-xs text-neutral-400 mb-1">
-              Transaksi Anda Hari Ini
+              {t("yourTransactionsToday")}
             </div>
             <div className="text-2xl font-bold text-primary-800">
               {ownTransactionsToday}
@@ -260,7 +260,7 @@ export default async function DashboardPage({
         <div className="bg-white border border-neutral-200 rounded-xl p-5 flex items-start justify-between">
           <div>
             <div className="text-xs text-neutral-400 mb-1">
-              Total Transaksi Anda
+              {t("yourTotalTransactions")}
             </div>
             <div className="text-2xl font-bold text-primary-800">
               {recentOwn.length < 10 ? recentOwn.length : "10+"}
@@ -275,7 +275,7 @@ export default async function DashboardPage({
       {/* Tabel aktivitas terkini */}
       <div className="bg-white border border-neutral-200 rounded-xl p-5 overflow-x-auto">
         <h3 className="font-semibold text-primary-800 mb-3 text-sm">
-          Aktivitas Terkini
+          {t("recentActivity")}
         </h3>
         <table className="w-full text-sm min-w-[360px]">
           <thead>
@@ -290,7 +290,7 @@ export default async function DashboardPage({
             {recentOwn.length === 0 && (
               <tr>
                 <td colSpan={4} className="py-6 text-center text-neutral-400">
-                  Belum ada transaksi.
+                  {t("noTransactions")}
                 </td>
               </tr>
             )}

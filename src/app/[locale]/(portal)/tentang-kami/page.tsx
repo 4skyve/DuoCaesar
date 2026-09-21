@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
 import { ClickableImage } from "@/components/portal/clickable-image";
 
@@ -8,6 +9,7 @@ export default async function TentangKamiPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "about" });
 
   const heroImage =
     "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1800&q=85";
@@ -54,12 +56,11 @@ export default async function TentangKamiPage({
             <div className="mx-auto max-w-[760px] text-white">
 
               <h1 className="text-[clamp(1.5rem,5vw,2.75rem)] font-bold leading-[1.2] tracking-tight">
-                Tentang Duo Caesar 
+                {t("heroTitle")}
               </h1>
 
               <p className="mx-auto mt-3 max-w-[600px] text-[13px] leading-6 text-white/90 sm:mt-4 sm:text-sm md:text-base">
-                Mitra terpercaya Anda untuk kebutuhan grosir makanan ringan
-                premium dan kebutuhan bisnis.
+                {t("heroDesc")}
               </p>
 
             </div>
@@ -78,26 +79,19 @@ export default async function TentangKamiPage({
             <div>
 
               <p className="text-xs font-bold tracking-wide text-[#1F416B]">
-                PROFIL 
+                {t("profileBadge")}
               </p>
 
               <h2 className="mt-2 max-w-[500px] text-2xl font-bold leading-tight text-[#0E2F55] sm:text-3xl md:text-[34px]">
-                Distributor Snack Terpercaya
-                <br />
-                untuk Bisnis Anda
+                {t("profileTitle")}
               </h2>
 
               <p className="mt-4 max-w-[540px] text-[13px] leading-6 text-[#5F6878] sm:mt-5 sm:text-sm">
-                Duo Caesar bukan sekadar pemasok, kami adalah mitra
-                pertumbuhan Anda. Kami hadir sebagai toko snack grosir yang
-                menyediakan beragam produk makanan ringan untuk memenuhi
-                kebutuhan usaha dengan mudah dan efisien.
+                {t("profileDesc1")}
               </p>
 
               <p className="mt-3 max-w-[540px] text-[13px] leading-6 text-[#5F6878] sm:text-sm">
-                Kami berkomitmen memberikan proses pemesanan dan distribusi
-                yang praktis, transparan, serta dapat diandalkan untuk
-                mendukung perkembangan bisnis pelanggan.
+                {t("profileDesc2")}
               </p>
 
             </div>
@@ -131,7 +125,7 @@ export default async function TentangKamiPage({
           <div className="mb-5 flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-[#1F416B]" />
             <p className="text-xs font-bold uppercase tracking-wide text-[#1F416B]">
-              Di Balik Layar
+              {t("galleryTitle")}
             </p>
           </div>
         </AnimateOnScroll>
@@ -184,15 +178,11 @@ export default async function TentangKamiPage({
               </div>
 
               <h2 className="relative text-lg font-bold text-[#182235] sm:text-xl md:text-[22px]">
-                Misi Kami
+                {t("misiTitle")}
               </h2>
 
               <p className="relative mt-3 max-w-[760px] text-[13px] leading-6 text-[#687182] sm:mt-4 sm:text-sm">
-                Misi kami adalah mendukung pertumbuhan usaha toko ritel,
-                reseller, dan berbagai kebutuhan bisnis lainnya dengan
-                menyediakan pasokan merek-merek terpercaya secara konsisten.
-                Kami berupaya menjembatani produsen berkualitas dengan pasar
-                yang membutuhkan melalui sistem distribusi yang efisien.
+                {t("misiDesc")}
               </p>
 
             </div>
@@ -208,16 +198,12 @@ export default async function TentangKamiPage({
               <div className="absolute right-5 top-5 h-1.5 w-1.5 rounded-full bg-[#F4C9B8]" />
 
               <h2 className="relative text-lg font-bold sm:text-xl md:text-[22px]">
-                Nilai Inti
+                {t("valueTitle")}
               </h2>
 
               <div className="relative mt-4 space-y-3 sm:mt-5 sm:space-y-4">
 
-                {[
-                  "Keandalan",
-                  "Kualitas Terpercaya",
-                  "Transparansi",
-                ].map((item) => (
+                {(t.raw("valueItems") as string[]).map((item) => (
                   <div
                     key={item}
                     className="flex items-center gap-2.5 text-[13px] text-white/90 transition-transform duration-200 hover:translate-x-1 sm:text-sm"
@@ -260,19 +246,18 @@ export default async function TentangKamiPage({
 
             <div className="relative z-10">
               <h2 className="text-xl font-bold sm:text-2xl md:text-[30px]">
-                Temukan Produk Favorit Anda
+                {t("ctaTitle")}
               </h2>
 
               <p className="mx-auto mt-3 max-w-[600px] text-[13px] leading-6 text-white/80 sm:mt-4 sm:text-sm">
-                Jelajahi katalog lengkap kami dan temukan berbagai penawaran
-                menarik untuk mengembangkan bisnis Anda hari ini.
+                {t("ctaDesc")}
               </p>
 
               <Link
                 href={`/${locale}/katalog`}
                 className="mt-6 inline-flex rounded-lg bg-[#E8F0FF] px-6 py-3 text-xs font-semibold text-[#1F416B] transition-all duration-200 hover:-translate-y-0.5 hover:scale-105 hover:bg-white active:scale-95 active:translate-y-0 sm:text-sm"
               >
-                Lihat Produk
+                {t("ctaButton")}
               </Link>
             </div>
 

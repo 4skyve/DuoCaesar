@@ -83,12 +83,16 @@ function IconHeart({ className }: { className?: string }) {
   );
 }
 
-function IconChat({ className }: { className?: string }) {
+function IconWhatsApp({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M12 2C6.5 2 2 5.9 2 10.7c0 2.4 1.1 4.6 3 6.2-.2 1.3-.7 2.6-1.6 3.7 1.6-.1 3.1-.6 4.4-1.4 1.3.5 2.7.7 4.2.7 5.5 0 10-3.9 10-8.7S17.5 2 12 2Z" />
+    <svg viewBox="0 0 448 512" fill="currentColor" className={className}>
+      <path d="M380.9 97.1C339 55.1 283.2 32.3 223.9 32.3c-134.4 0-243.6 109.3-243.6 243.6 0 44.2 12.1 87.6 35.3 125.6L0 512l111.4-29.2c36.2 19.8 77 30.2 118.8 30.2 134.4 0 243.6-109.3 243.6-243.6 0-63.4-24.8-123.1-66.9-165.5zM223.9 438.5c-37.1 0-73.3-9.9-105.1-28.6l-7.5-4.5-78.5 20.6 20.9-76.3-4.9-7.7c-20.7-33-31.6-70.6-31.6-109.2 0-117.8 95.8-213.6 213.6-213.6 57.1 0 110.8 22.2 151.1 62.6 40.4 40.4 62.6 94.1 62.6 151.1 0 117.8-95.8 213.6-213.6 213.6zm102.5-155.8c-5.6-2.8-33.1-16.3-38.3-18.1-5.2-1.8-9-2.8-12.8 2.8-3.8 5.6-14.7 18.1-18 21.8-3.3 3.7-6.5 4.2-12.1 1.4-5.6-2.8-23.7-8.7-45.2-27.9-16.7-14.9-28-33.3-31.3-38.9-3.3-5.6-.4-8.6 2.5-11.4 2.6-2.5 5.6-6.5 8.4-9.7 2.8-3.2 3.8-5.5 5.7-9.2 1.9-3.7 1-6.9-.5-9.7-1.5-2.8-12.8-30.8-17.5-42.2-4.6-11.1-9.2-9.6-12.8-9.8-3.3-.2-7.1-.2-10.9-.2-3.8 0-10 1.4-15.2 7.3-5.2 5.9-19.9 19.4-19.9 47.3 0 27.9 20.2 54.8 23 58.7 2.8 3.9 39.7 60.7 96.2 85.1 13.4 5.8 23.9 9.3 32.1 11.9 13.5 4.3 25.8 3.7 35.5 2.2 10.9-1.6 33.1-13.5 37.7-26.6 4.6-13.1 4.6-24.3 3.2-26.6-1.4-2.3-5.1-3.7-10.7-6.5z" />
     </svg>
   );
+}
+
+function IconChat({ className }: { className?: string }) {
+  return <IconWhatsApp className={className} />;
 }
 
 export default async function LandingPage({
@@ -145,28 +149,28 @@ export default async function LandingPage({
   const whyUsItems = [
     {
       icon: IconPackage,
-      title: "Produk Lengkap",
-      desc: "Ribuan pilihan snack dari berbagai merek favorit.",
+      title: t("why1Title"),
+      desc: t("why1Desc"),
     },
     {
       icon: IconPercent,
-      title: "Harga Grosir Terbaik",
-      desc: "Harga kompetitif khusus untuk pembelian grosir.",
+      title: t("why2Title"),
+      desc: t("why2Desc"),
     },
     {
       icon: IconBoxes,
-      title: "Stok Terjamin",
-      desc: "Stok selalu update dan siap memenuhi kebutuhan Anda.",
+      title: t("why3Title"),
+      desc: t("why3Desc"),
     },
     {
       icon: IconZap,
-      title: "Pelayanan Cepat",
-      desc: "Proses pelayanan cepat dan langsung dilayani.",
+      title: t("why4Title"),
+      desc: t("why4Desc"),
     },
     {
       icon: IconSmile,
-      title: "Pelayanan Ramah",
-      desc: "Kami siap membantu Anda kapan saja.",
+      title: t("why5Title"),
+      desc: t("why5Desc"),
     },
   ];
 
@@ -196,15 +200,14 @@ export default async function LandingPage({
           <div>
             <AnimateOnScroll y={16}>
               <TypewriterHeading
-                lines={["Grosir Snack", "Lengkap Untuk", "Usaha & Kebutuhan Anda"]}
+                lines={[t("heroTitle")]}
                 className="max-w-[560px] text-[clamp(1.6rem,4.8vw,2.75rem)] font-bold leading-[1.15] tracking-tight"
               />
             </AnimateOnScroll>
 
             <AnimateOnScroll delay={90} y={14}>
               <p className="mt-3 max-w-[500px] text-[13px] leading-6 text-white/75 sm:mt-4 sm:text-sm md:text-[14px]">
-                Pilihan snack terlengkap dari berbagai merek favorit
-                dengan harga grosir terbaik dan stok selalu siap.
+                {t("landingSubtitle")}
               </p>
             </AnimateOnScroll>
 
@@ -215,14 +218,14 @@ export default async function LandingPage({
                   href={`/${locale}/katalog`}
                   className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#1F416B] transition hover:scale-105 hover:bg-white/90 active:scale-95 sm:px-6 sm:py-3 sm:text-sm"
                 >
-                  Jelajahi Produk
+                  {t("heroExplore")}
                 </Link>
 
                 <Link
                   href={`/${locale}/kontak`}
                   className="rounded-full border border-white/50 px-5 py-2.5 text-xs font-semibold text-white transition hover:scale-105 hover:bg-white/10 active:scale-95 sm:px-6 sm:py-3 sm:text-sm"
                 >
-                  Hubungi Kami
+                  {t("heroContact")}
                 </Link>
               </div>
             </AnimateOnScroll>
@@ -231,13 +234,13 @@ export default async function LandingPage({
             <AnimateOnScroll delay={270} y={10}>
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-white/75 sm:mt-6 sm:gap-x-6 sm:gap-y-3 sm:text-xs">
                 <span className="flex items-center gap-1.5">
-                  <IconPackage className="h-3.5 w-3.5" /> Banyak pilihan
+                  <IconPackage className="h-3.5 w-3.5" /> {t("heroBadge1")}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <IconPercent className="h-3.5 w-3.5" /> Harga Grosir Terbaik
+                  <IconPercent className="h-3.5 w-3.5" /> {t("heroBadge2")}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <IconBoxes className="h-3.5 w-3.5" /> Stok Selalu Tersedia
+                  <IconBoxes className="h-3.5 w-3.5" /> {t("heroBadge3")}
                 </span>
               </div>
             </AnimateOnScroll>
@@ -268,7 +271,7 @@ export default async function LandingPage({
               <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
                 <AnimateOnScroll y={10}>
                   <h2 className="text-base font-bold text-[#182235] sm:text-lg md:text-xl">
-                    Pilih Berdasarkan Kategori
+                    {t("categoryTitle")}
                   </h2>
                 </AnimateOnScroll>
 
@@ -333,7 +336,7 @@ export default async function LandingPage({
                     </div>
 
                     <span className="text-[11px] font-semibold leading-tight text-[#253044] sm:text-xs">
-                      Lainnya
+                      {t("moreCategories")}
                     </span>
                   </Link>
                 </AnimateOnScroll>
@@ -364,24 +367,19 @@ export default async function LandingPage({
           <div className="order-1 md:order-2">
             <AnimateOnScroll delay={60} y={12}>
               <p className="text-xs font-bold tracking-wide text-[#1F416B]">
-                TENTANG KAMI
+                {t("aboutBadge")}
               </p>
             </AnimateOnScroll>
 
             <AnimateOnScroll delay={130} y={16}>
               <h2 className="mt-2 max-w-[470px] text-2xl font-bold leading-tight text-[#182235] sm:text-3xl md:text-[34px]">
-                Partner Terbaik Untuk
-                <br />
-                Kebutuhan Snack Anda
+                {t("aboutTitle")}
               </h2>
             </AnimateOnScroll>
 
             <AnimateOnScroll delay={200} y={14}>
               <p className="mt-3 max-w-[500px] text-[13px] leading-6 text-[#667085] sm:mt-4 sm:text-sm">
-                SnackGrosir hadir untuk menyediakan berbagai pilihan snack
-                berkualitas dari merek terkenal dengan harga grosir yang
-                terjangkau. Kami melayani toko, reseller, dan kebutuhan acara
-                dengan pelayanan cepat dan ramah.
+                {t("aboutDesc")}
               </p>
             </AnimateOnScroll>
 
@@ -390,7 +388,7 @@ export default async function LandingPage({
                 href={`/${locale}/tentang-kami`}
                 className="mt-5 inline-flex rounded-full bg-[#1F416B] px-5 py-3 text-xs font-semibold text-white transition hover:scale-105 hover:bg-[#173555] active:scale-95"
               >
-                Selengkapnya Tentang Kami →
+                {t("aboutCta")}
               </Link>
             </AnimateOnScroll>
           </div>
@@ -406,11 +404,11 @@ export default async function LandingPage({
           <AnimateOnScroll>
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-bold text-[#182235] sm:text-xl">
-                Produk Terlaris
+                {t("featuredTitle")}
               </h2>
 
               <span className="flex items-center gap-1 rounded-full bg-blue-50 px-2 py-1 text-[9px] font-semibold text-[#1F416B]">
-                <IconHeart className="h-2.5 w-2.5" /> Paling Banyak Dibeli
+                <IconHeart className="h-2.5 w-2.5" /> {t("bestSeller")}
               </span>
             </div>
           </AnimateOnScroll>
@@ -434,7 +432,7 @@ export default async function LandingPage({
                 {/* Image */}
                 <div className="group relative aspect-[1.35/1] overflow-hidden bg-neutral-100">
                   <span className="absolute left-2 top-2 z-10 rounded-full bg-[#1F416B] px-2 py-1 text-[8px] font-semibold text-white">
-                    TERLARIS
+                    {t("laris")}
                   </span>
 
                   <ClickableImage
@@ -460,12 +458,12 @@ export default async function LandingPage({
                     </span>
 
                     <span className="ml-1 text-[10px] text-neutral-400">
-                      / Pack
+                      {t("perPack")}
                     </span>
                   </div>
 
                   <p className="mt-1 text-[10px] font-medium text-emerald-600">
-                    Stok: {product.stock} Pack
+                    {t("stockCount", { n: product.stock })}
                   </p>
 
                 </div>
@@ -479,33 +477,39 @@ export default async function LandingPage({
 
       {/* CTA*/}
       <section className="mx-auto max-w-[1200px] px-5 pb-12 sm:pb-16 md:px-6 lg:px-0">
-        <div className="rounded-2xl bg-[#1F416B] px-6 py-9 text-white sm:py-10 md:px-8 md:py-12">
+        <div className="relative flex flex-col items-center overflow-hidden rounded-2xl bg-[#1F416B] px-6 py-9 text-center text-white sm:py-10 md:px-8 md:py-12">
+          <div aria-hidden className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[#4C7AB5]/40 blur-2xl" />
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 hidden w-24 opacity-20 md:block" style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "14px 14px" }} />
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-24 opacity-20 md:block" style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "14px 14px" }} />
 
-          <AnimateOnScroll y={14}>
-            <h2 className="text-xl font-bold sm:text-2xl md:text-[25px]">
-              {t("ctaTitle")}
-            </h2>
-          </AnimateOnScroll>
+          <div className="relative">
+            <AnimateOnScroll y={14}>
+              <h2 className="text-xl font-bold sm:text-2xl md:text-[25px]">
+                {t("ctaTitle")}
+              </h2>
+            </AnimateOnScroll>
 
-          <AnimateOnScroll delay={90} y={12}>
-            <p className="mt-3 max-w-[470px] text-xs leading-5 text-white/70">
-              {t("ctaSubtitle")}
-            </p>
-          </AnimateOnScroll>
+            <AnimateOnScroll delay={90} y={12}>
+              <p className="mx-auto mt-3 max-w-[470px] text-xs leading-5 text-white/70">
+                {t("ctaSubtitle")}
+              </p>
+            </AnimateOnScroll>
 
-          <AnimateOnScroll delay={180} y={10}>
-            <a
-              href="https://wa.me/6281234567890"
-              className="mt-6 inline-flex items-center rounded-full bg-white px-5 py-3 text-xs font-bold text-[#182235] transition hover:scale-105 hover:bg-neutral-100 active:scale-95"
-            >
-              <span className="relative mr-2 flex h-5 w-5 items-center justify-center rounded-full bg-green-500 text-white">
-                <IconChat className="h-3 w-3" />
-                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-ping rounded-full bg-green-400" />
-                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-green-500" />
-              </span>
-              {t("ctaButton")}
-            </a>
-          </AnimateOnScroll>
+            <AnimateOnScroll delay={180} y={10}>
+              <a
+                href="https://wa.me/6281234567890"
+                className="mt-6 inline-flex items-center rounded-full bg-white px-5 py-3 text-xs font-bold text-[#182235] transition hover:scale-105 hover:bg-neutral-100 active:scale-95"
+              >
+                <span className="relative mr-2 flex h-5 w-5 items-center justify-center rounded-full bg-green-500 text-white">
+                  <IconChat className="h-3 w-3" />
+                  <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-ping rounded-full bg-green-400" />
+                  <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-green-500" />
+                </span>
+                {t("ctaButton")}
+              </a>
+            </AnimateOnScroll>
+          </div>
 
         </div>
       </section>
@@ -516,7 +520,7 @@ export default async function LandingPage({
 
         <AnimateOnScroll>
           <h2 className="text-lg font-bold text-[#182235] sm:text-xl">
-            Kenapa Memilih Kami?
+            {t("whyTitle")}
           </h2>
         </AnimateOnScroll>
 

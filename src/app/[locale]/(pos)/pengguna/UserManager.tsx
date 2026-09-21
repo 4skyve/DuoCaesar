@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import {
   createUser,
   updateUser,
@@ -29,6 +30,8 @@ export default function UserManager({
   currentUserId: string;
 }) {
   const router = useRouter();
+  const t = useTranslations("pengguna");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const [formMode, setFormMode] =
@@ -90,7 +93,7 @@ export default function UserManager({
     setError(null);
 
     if (!username.trim()) {
-      setError("Username wajib diisi.");
+      setError(t("usernameRequired"));
       return;
     }
 
@@ -99,7 +102,7 @@ export default function UserManager({
       password.length < 6
     ) {
       setError(
-        "Kata sandi minimal 6 karakter."
+        t("passwordMin")
       );
       return;
     }
@@ -137,14 +140,14 @@ export default function UserManager({
           err.message === "USERNAME_TAKEN"
         ) {
           setError(
-            "Username sudah digunakan."
+            t("usernameTakenError")
           );
           return;
         }
 
         console.error(err);
         setError(
-          "Terjadi kesalahan. Silakan coba lagi."
+          t("genericError")
         );
       }
     });
@@ -168,7 +171,7 @@ export default function UserManager({
       } catch (error) {
         console.error(error);
         alert(
-          "Akun yang sedang digunakan tidak dapat dinonaktifkan."
+          t("cannotDeactivateSelf")
         );
       }
     });
@@ -181,7 +184,7 @@ export default function UserManager({
     if (id === currentUserId) return;
 
     const confirmed = window.confirm(
-      `Hapus akun "${name}"?`
+      t("confirmDelete", { name })
     );
 
     if (!confirmed) return;
@@ -192,17 +195,13 @@ export default function UserManager({
         router.refresh();
       } catch (error) {
         console.error(error);
-        alert("Gagal menghapus akun.");
+        alert(t("deleteFailed"));
       }
     });
   }
 
   return (
     <div className="space-y-5">
-
-      {/* ================================================= */}
-      {/* SUMMARY + HEADER ACTION */}
-      {/* ================================================= */}
 
       <div className="flex items-start justify-between gap-3 flex-wrap">
 
@@ -222,7 +221,7 @@ export default function UserManager({
                 {totalUsers}
               </p>
               <p className="text-[11px] text-neutral-400 mt-1">
-                Total Pengguna
+                {t("totalUsers")}
               </p>
             </div>
           </div>
@@ -238,7 +237,7 @@ export default function UserManager({
                 {totalAdmin}
               </p>
               <p className="text-[11px] text-neutral-400 mt-1">
-                Admin
+                {t("admin")}
               </p>
             </div>
           </div>
@@ -255,7 +254,7 @@ export default function UserManager({
                 {totalActive}
               </p>
               <p className="text-[11px] text-neutral-400 mt-1">
-                Aktif
+                {t("active")}
               </p>
             </div>
           </div>
@@ -270,20 +269,15 @@ export default function UserManager({
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          Tambah Kasir
+          {t("addCashier")}
         </button>
       </div>
-
-      {/* ================================================= */}
-      {/* FORM TAMBAH / EDIT */}
-      {/* ================================================= */}
 
       {formMode && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary-900/15 backdrop-blur-[1px] px-4">
 
           <div className="w-full max-w-[520px] bg-white border border-neutral-200 rounded-xl shadow-lg overflow-hidden">
 
-            {/* MODAL HEADER */}
             <div className="flex items-center gap-3 px-5 py-4 border-b border-neutral-100">
               <div className="h-9 w-9 rounded-lg bg-primary-50 text-primary-700 flex items-center justify-center shrink-0">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -295,23 +289,21 @@ export default function UserManager({
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-primary-800">
-                  {formMode === "create" ? "Tambah Pengguna" : "Edit Pengguna"}
+                  {formMode === "create" ? t("addUser") : t("editUser")}
                 </h3>
                 <p className="text-[11px] text-neutral-400">
-                  {formMode === "create" ? "Buat akun kasir atau admin baru" : "Perbarui detail akun"}
+                  {formMode === "create" ? t("createDesc") : t("editDesc")}
                 </p>
               </div>
             </div>
 
-            {/* FORM */}
             <form onSubmit={handleSubmit}>
 
               <div className="px-5 py-5 space-y-4">
 
-                {/* USERNAME */}
                 <div>
                   <label className="block text-xs font-medium text-neutral-600 mb-1.5">
-                    Username
+                    {t("username")}
                   </label>
 
                   <input
@@ -322,17 +314,16 @@ export default function UserManager({
                         e.target.value
                       )
                     }
-                    placeholder="Masukkan username"
+                    placeholder={t("usernamePlaceholder")}
                     autoFocus
                     required
                     className="w-full h-10 border border-neutral-300 rounded-lg px-3 text-sm text-neutral-700 placeholder:text-neutral-400 outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-700/10"
                   />
                 </div>
 
-                {/* PASSWORD */}
                 <div>
                   <label className="block text-xs font-medium text-neutral-600 mb-1.5">
-                    Kata Sandi
+                    {t("password")}
                   </label>
 
                   <input
@@ -345,8 +336,8 @@ export default function UserManager({
                     }
                     placeholder={
                       formMode === "edit"
-                        ? "Kosongkan jika tidak diubah"
-                        : "Masukkan kata sandi"
+                        ? t("passwordEmptyHint")
+                        : t("passwordPlaceholder")
                     }
                     required={
                       formMode === "create"
@@ -356,10 +347,9 @@ export default function UserManager({
                   />
                 </div>
 
-                {/* ROLE */}
                 <div>
                   <label className="block text-xs font-medium text-neutral-600 mb-1.5">
-                    Role
+                    {t("role")}
                   </label>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -371,7 +361,7 @@ export default function UserManager({
                           : "border-neutral-300 text-neutral-600 hover:bg-neutral-50"
                         }`}
                     >
-                      Kasir
+                      {t("kasir")}
                     </button>
 
                     <button
@@ -382,7 +372,7 @@ export default function UserManager({
                           : "border-neutral-300 text-neutral-600 hover:bg-neutral-50"
                         }`}
                     >
-                      Admin
+                      {t("admin")}
                     </button>
                   </div>
                 </div>
@@ -394,7 +384,6 @@ export default function UserManager({
                 )}
               </div>
 
-              {/* BUTTON AREA */}
               <div className="border-t border-neutral-200 bg-primary-50/60 px-5 py-3 flex justify-end gap-2">
 
                 <button
@@ -403,7 +392,7 @@ export default function UserManager({
                   disabled={isPending}
                   className="h-9 px-4 border border-neutral-300 bg-white text-neutral-600 text-sm font-medium rounded-lg hover:bg-neutral-50 disabled:opacity-50"
                 >
-                  Batal
+                  {tc("cancel")}
                 </button>
 
                 <button
@@ -412,8 +401,8 @@ export default function UserManager({
                   className="h-9 px-4 bg-primary-700 text-white text-sm font-medium rounded-lg hover:bg-primary-800 disabled:opacity-50"
                 >
                   {isPending
-                    ? "Menyimpan..."
-                    : "Simpan"}
+                    ? tc("saving")
+                    : tc("save")}
                 </button>
 
               </div>
@@ -421,8 +410,6 @@ export default function UserManager({
           </div>
         </div>
       )}
-
-      {/* USER TABLE */}
 
       <div className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
 
@@ -432,19 +419,19 @@ export default function UserManager({
             <tr>
 
               <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-                Username
+                {t("username")}
               </th>
 
               <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-                Role
+                {t("role")}
               </th>
 
               <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-                Status
+                {t("status")}
               </th>
 
               <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-                Aksi
+                {t("action")}
               </th>
 
             </tr>
@@ -462,7 +449,6 @@ export default function UserManager({
                   className="border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50/50 transition"
                 >
 
-                  {/* USERNAME */}
                   <td className="px-4 py-3">
 
                     <div className="flex items-center gap-3">
@@ -494,7 +480,7 @@ export default function UserManager({
 
                           {isMe && (
                             <span className="ml-1.5 text-[10px] text-neutral-400 font-normal">
-                              (Anda)
+                              ({t("you")})
                             </span>
                           )}
                         </p>
@@ -504,7 +490,6 @@ export default function UserManager({
 
                   </td>
 
-                  {/* ROLE */}
                   <td className="px-4 py-3">
                     <span
                       className={`inline-block text-[11px] font-medium px-2.5 py-1 rounded-full capitalize ${u.role === "admin"
@@ -512,11 +497,10 @@ export default function UserManager({
                           : "bg-secondary-50 text-secondary-600"
                         }`}
                     >
-                      {u.role}
+                      {u.role === "admin" ? t("admin") : t("kasir")}
                     </span>
                   </td>
 
-                  {/* STATUS */}
                   <td className="px-4 py-3">
 
                     <button
@@ -539,25 +523,23 @@ export default function UserManager({
                         } disabled:opacity-50`}
                     >
                       {u.isActive
-                        ? "Aktif"
-                        : "Nonaktif"}
+                        ? t("active")
+                        : t("inactive")}
                     </button>
 
                   </td>
 
-                  {/* AKSI */}
                   <td className="px-4 py-3">
 
                     <div className="flex items-center justify-end gap-1.5">
 
-                      {/* EDIT */}
                       <button
                         type="button"
                         onClick={() =>
                           openEdit(u)
                         }
                         disabled={isPending}
-                        title="Edit"
+                        title={t("editUser")}
                         className="h-8 w-8 flex items-center justify-center rounded-lg text-neutral-500 hover:text-primary-700 hover:bg-primary-50 transition disabled:opacity-40"
                       >
                         <svg
@@ -575,7 +557,6 @@ export default function UserManager({
                         </svg>
                       </button>
 
-                      {/* DELETE */}
                       <button
                         type="button"
                         disabled={
@@ -589,8 +570,8 @@ export default function UserManager({
                         }
                         title={
                           isMe
-                            ? "Akun sendiri tidak dapat dihapus"
-                            : "Hapus"
+                            ? t("cannotDeleteSelf")
+                            : tc("delete")
                         }
                         className={`h-8 w-8 flex items-center justify-center rounded-lg transition disabled:opacity-40 ${isMe
                             ? "text-neutral-300 cursor-not-allowed"
@@ -629,14 +610,13 @@ export default function UserManager({
 
         {users.length === 0 && (
           <div className="py-10 text-center text-xs text-neutral-400">
-            Belum ada pengguna.
+            {t("emptyUsers")}
           </div>
         )}
 
-        {/* FOOTER */}
         <div className="px-4 py-2.5 border-t border-neutral-100 text-xs text-neutral-500">
-          Menampilkan 1-{users.length} dari{" "}
-          {users.length} pengguna
+          {t("showing")} 1-{users.length} {t("fromText")}{" "}
+          {users.length} {t("usersSuffix")}
         </div>
 
       </div>

@@ -133,15 +133,21 @@ export default function CashierScreen({
   );
 
   function addToCart(id: string) {
-    setCart((c) => ({
-      ...c,
-      [id]: (c[id] ?? 0) + 1,
-    }));
+    const product = products.find((p) => p.id === id);
+    const stock = product?.stock ?? 0;
+    setCart((c) => {
+      const current = c[id] ?? 0;
+      if (current >= stock) return c;
+      return { ...c, [id]: current + 1 };
+    });
   }
 
   function changeQty(id: string, delta: number) {
+    const product = products.find((p) => p.id === id);
+    const stock = product?.stock ?? 0;
     setCart((c) => {
       const next = Math.max(0, (c[id] ?? 0) + delta);
+      if (next > stock) return c;
 
       return {
         ...c,

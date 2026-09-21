@@ -59,12 +59,12 @@ export default function SettingsForm({
             <div className="flex items-center gap-2.5 mb-1">
               <Store className="w-5 h-5 text-primary-700" />
               <h2 className="text-xl font-semibold text-neutral-800">
-                Profil Toko
+                {t("profileTitle")}
               </h2>
             </div>
 
             <p className="text-xs text-neutral-500">
-              Informasi dasar yang akan ditampilkan pada sistem dan struk.
+              {t("profileDesc")}
             </p>
 
             <div className="border-t border-neutral-200 my-4" />
@@ -73,14 +73,14 @@ export default function SettingsForm({
               {/* LOGO */}
               <div>
                 <label className="text-sm font-semibold text-neutral-800 block mb-2">
-                  Logo Toko
+                  {t("logoPreview")}
                 </label>
 
                 <div className="w-full h-[200px] border-2 border-dashed border-neutral-300 rounded-lg bg-neutral-50 flex items-center justify-center overflow-hidden">
                   {form.logoUrl ? (
                     <img
                       src={form.logoUrl}
-                      alt="Logo toko"
+                      alt={t("logoAlt")}
                       className="max-w-full max-h-full object-contain"
                     />
                   ) : (
@@ -90,7 +90,7 @@ export default function SettingsForm({
 
                 <div className="flex gap-2 mt-3">
                   <label className="flex-1 h-10 border border-neutral-300 rounded-lg flex items-center justify-center text-xs font-medium cursor-pointer hover:bg-neutral-50">
-                    Pilih File
+                    {t("chooseFile")}
                     <input
                       type="file"
                       accept="image/*"
@@ -122,7 +122,7 @@ export default function SettingsForm({
                   <input
                     value={form.logoUrl}
                     onChange={(e) => update("logoUrl", e.target.value)}
-                    placeholder="Atau masukkan URL logo..."
+                    placeholder={t("logoUrlPlaceholder")}
                     className="input text-xs"
                   />
                 </div>
@@ -130,7 +130,7 @@ export default function SettingsForm({
 
               {/* INFORMASI TOKO */}
               <div className="space-y-4">
-                <Field label="Nama Toko">
+                <Field label={t("storeName")}>
                   <input
                     value={form.storeName}
                     onChange={(e) =>
@@ -140,7 +140,7 @@ export default function SettingsForm({
                   />
                 </Field>
 
-                <Field label="Nomor Telepon">
+                <Field label={t("storePhone")}>
                   <input
                     value={form.storePhone}
                     onChange={(e) =>
@@ -150,7 +150,7 @@ export default function SettingsForm({
                   />
                 </Field>
 
-                <Field label="Alamat Lengkap">
+                <Field label={t("storeAddressFull")}>
                   <textarea
                     value={form.storeAddress}
                     onChange={(e) =>
@@ -169,18 +169,18 @@ export default function SettingsForm({
             <div className="flex items-center gap-2.5 mb-1">
               <SlidersHorizontal className="w-5 h-5 text-primary-700" />
               <h2 className="text-xl font-semibold text-neutral-800">
-                Ambang Batas (Threshold)
+                {t("thresholdTitle")}
               </h2>
             </div>
 
             <p className="text-xs text-neutral-500">
-              Atur peringatan sistem untuk inventaris dan kedaluwarsa.
+              {t("thresholdDesc")}
             </p>
 
             <div className="border-t border-neutral-200 my-4" />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <Field label="Batas Stok Minimum">
+              <Field label={t("lowStockMin")}>
                 <div className="relative">
                   <input
                     type="number"
@@ -196,17 +196,16 @@ export default function SettingsForm({
                   />
 
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-500">
-                    Unit
+                    {t("unitPcs")}
                   </span>
                 </div>
 
                 <p className="text-xs text-neutral-500 mt-2">
-                  Sistem akan memberi peringatan jika stok produk
-                  menyentuh angka ini.
+                  {t("lowStockHint")}
                 </p>
               </Field>
 
-              <Field label="Peringatan Kedaluwarsa">
+              <Field label={t("expiryWarning")}>
                 <div className="relative">
                   <input
                     type="number"
@@ -222,13 +221,12 @@ export default function SettingsForm({
                   />
 
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-500">
-                    Hari
+                    {t("unitDay")}
                   </span>
                 </div>
 
                 <p className="text-xs text-neutral-500 mt-2">
-                  Notifikasi akan muncul sebelum produk melewati
-                  masa kedaluwarsa.
+                  {t("expiryHint")}
                 </p>
               </Field>
             </div>
@@ -241,7 +239,7 @@ export default function SettingsForm({
               disabled={isPending}
               className="bg-primary-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg disabled:opacity-50"
             >
-              {isPending ? "Menyimpan..." : tc("save")}
+              {isPending ? tc("saving") : tc("save")}
             </button>
 
             {saved && (
@@ -259,13 +257,13 @@ export default function SettingsForm({
             <div className="flex items-center gap-2.5 mb-4">
               <Receipt className="w-5 h-5 text-primary-700" />
               <h2 className="text-xl font-semibold text-neutral-800">
-                Pengaturan Struk
+                {t("receiptTitle")}
               </h2>
             </div>
 
             <div className="border-t border-neutral-200 mb-5" />
 
-            <Field label="Ukuran Kertas">
+            <Field label={t("paperSize")}>
               <div className="flex items-center gap-5">
                 {["58mm", "80mm"].map((size) => (
                   <label
@@ -288,7 +286,7 @@ export default function SettingsForm({
             </Field>
 
             <div className="mt-6">
-              <Field label="Pesan Header">
+              <Field label={t("headerMessage")}>
                 <textarea
                   value={form.receiptHeader}
                   onChange={(e) =>
@@ -300,8 +298,7 @@ export default function SettingsForm({
                 />
 
                 <p className="text-xs text-neutral-400 mt-1">
-                  Pesan ini akan ditampilkan pada bagian bawah isi
-                  struk.
+                  {t("receiptFooterNote")}
                 </p>
               </Field>
             </div>
@@ -310,7 +307,7 @@ export default function SettingsForm({
           {/* PREVIEW */}
           <section className="bg-white border border-neutral-200 rounded-xl p-6">
             <h3 className="text-sm font-semibold text-neutral-800 mb-4">
-              Pratinjau Struk
+              {t("receiptPreview")}
             </h3>
 
             <div className="border border-neutral-300 bg-white p-4 text-[10px] font-mono text-center leading-relaxed">
@@ -319,7 +316,7 @@ export default function SettingsForm({
                 <div className="flex justify-center mb-2">
                   <img
                     src={form.logoUrl}
-                    alt="Logo toko"
+                    alt={t("logoAlt")}
                     className="max-h-16 max-w-[120px] object-contain"
                   />
                 </div>
@@ -327,7 +324,7 @@ export default function SettingsForm({
 
               {/* STORE INFO */}
               <div className="font-bold uppercase">
-                {form.storeName || "NAMA TOKO"}
+                {form.storeName || t("storeNameDefault")}
               </div>
 
               <div>{form.storeAddress || "-"}</div>

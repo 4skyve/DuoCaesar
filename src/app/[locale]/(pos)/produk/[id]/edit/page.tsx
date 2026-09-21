@@ -52,7 +52,7 @@ export default async function EditProductPage({
         </h1>
 
         <p className="text-sm text-neutral-400 mt-1">
-          Ubah informasi produk. Stok dikelola melalui halaman stok.
+          {t("editProductDesc")}
         </p>
       </div>
 
