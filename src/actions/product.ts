@@ -339,11 +339,11 @@ export async function deleteProduct(
   locale: string,
   id: string
 ) {
-  await prisma.product.delete({
-    where: {
-      id,
-    },
-  });
+  await prisma.$transaction([
+    prisma.stockMovement.deleteMany({ where: { productId: id } }),
+    prisma.transactionItem.deleteMany({ where: { productId: id } }),
+    prisma.product.delete({ where: { id } }),
+  ]);
 
   revalidatePath(`/${locale}/produk`);
   revalidatePath(`/${locale}/katalog`);
