@@ -15,7 +15,11 @@ export async function getSession(): Promise<Session | null> {
   if (!raw) return null;
 
   try {
-    return JSON.parse(raw) as Session;
+    const start = raw.indexOf('{');
+    const end = raw.lastIndexOf('}');
+    if (start === -1 || end === -1) return null;
+    
+    return JSON.parse(raw.substring(start, end + 1)) as Session;
   } catch {
     return null;
   }

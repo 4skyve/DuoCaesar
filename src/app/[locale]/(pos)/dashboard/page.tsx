@@ -14,11 +14,13 @@ export default async function DashboardPage({
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
 
-  const t = await getTranslations({ locale, namespace: "dashboard" });
-  const tc = await getTranslations({ locale, namespace: "common" });
-  const tKasir = await getTranslations({ locale, namespace: "kasir" });
-  const tRiwayat = await getTranslations({ locale, namespace: "riwayat" });
-  const tProduk = await getTranslations({ locale, namespace: "produk" });
+  const [t, tc, tKasir, tRiwayat, tProduk] = await Promise.all([
+    getTranslations({ locale, namespace: "dashboard" }),
+    getTranslations({ locale, namespace: "common" }),
+    getTranslations({ locale, namespace: "kasir" }),
+    getTranslations({ locale, namespace: "riwayat" }),
+    getTranslations({ locale, namespace: "produk" }),
+  ]);
 
   const isAdmin = session.role === "admin";
   const startOfDay = new Date();

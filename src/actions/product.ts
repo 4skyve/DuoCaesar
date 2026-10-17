@@ -10,10 +10,7 @@ export async function getActiveProducts(search?: string) {
       status: "active",
       ...(search
         ? {
-            name: {
-              contains: search,
-              mode: "insensitive",
-            },
+            name: { contains: search },
           }
         : {}),
     },
@@ -51,7 +48,6 @@ export async function getAllProducts(opts?: {
       ? {
           name: {
             contains: opts.q,
-            mode: "insensitive" as const,
           },
         }
       : {}),

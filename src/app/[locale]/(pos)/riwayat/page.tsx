@@ -25,16 +25,17 @@ export default async function RiwayatPage({
     q?: string;
   }>;
 }) {
-  const { locale } = await params;
-  const { page, sort, kasirId, payment, startDate, endDate, q } = await searchParams;
+  const [{ locale }, { page, sort, kasirId, payment, startDate, endDate, q }, session] =
+    await Promise.all([params, searchParams, getSession()]);
 
-  const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
 
   const isAdmin = session.role === "admin";
 
-  const t = await getTranslations({ locale, namespace: "riwayat" });
-  const tc = await getTranslations({ locale, namespace: "common" });
+  const [t, tc] = await Promise.all([
+    getTranslations({ locale, namespace: "riwayat" }),
+    getTranslations({ locale, namespace: "common" }),
+  ]);
 
   const currentPage = Math.max(1, Number(page) || 1);
   const perPage = 15;
@@ -60,8 +61,8 @@ export default async function RiwayatPage({
   const searchFilter = q
     ? {
         OR: [
-          { transactionNumber: { contains: q, mode: "insensitive" as const } },
-          { user: { username: { contains: q, mode: "insensitive" as const } } },
+          { transactionNumber: { contains: q } },
+          { user: { username: { contains: q } } },
         ],
       }
     : {};

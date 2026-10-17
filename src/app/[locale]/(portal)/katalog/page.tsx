@@ -87,7 +87,7 @@ export default async function KatalogPage({
   const where = {
     status: "active" as const,
     ...(category ? { categoryId: category } : {}),
-    ...(q ? { name: { contains: q, mode: "insensitive" as const } } : {}),
+    ...(q ? { name: { contains: q } } : {}),
   };
 
   const [products, totalCount, categories] = await Promise.all([

@@ -2,8 +2,11 @@ import { prisma } from "@/lib/prisma";
 import * as XLSX from "xlsx";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(request: NextRequest, { params }: { params: { format: string } }) {
-  const format = params.format;
+export async function GET(
+  request: NextRequest,
+  context: { params: Promise<{ format: string }> }
+) {
+  const { format } = await context.params;
   const searchParams = request.nextUrl.searchParams;
   
   // Ambil data (sesuaikan dengan logic filter di page.tsx)

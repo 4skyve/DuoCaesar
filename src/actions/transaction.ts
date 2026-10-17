@@ -108,17 +108,7 @@ export async function createPosTransaction(
     let total = 0;
     const transactionNumber = generateTransactionNumber();
 
-    const transaction = await tx.transaction.create({
-      data: {
-        transactionNumber,
-        user: session.userId ? { connect: { id: session.userId } } : undefined,
-        source: "pos",
-        total: 0,
-        paymentMethod,
-        status: "completed",
-      },
-    });
-
+    const itemsData = [];
     for (const line of lines) {
       const product = await tx.product.findUniqueOrThrow({
         where: { id: line.productId },
@@ -126,25 +116,12 @@ export async function createPosTransaction(
       if (product.stock < line.qty) {
         throw new Error(`OUT_OF_STOCK:${product.name}`);
       }
-
-      const subtotal = product.price * line.qty;
-      total += subtotal;
-
-      await tx.transactionItem.create({
-        data: {
-          transactionId: transaction.id,
-          productId: product.id,
-          qty: line.qty,
-          price: product.price,
-          subtotal,
-        },
-      });
-
+      total += product.price * line.qty;
+      itemsData.push({ ...line, price: product.price, subtotal: product.price * line.qty });
       await tx.product.update({
         where: { id: product.id },
         data: { stock: { decrement: line.qty } },
       });
-
       await tx.stockMovement.create({
         data: {
           productId: product.id,
@@ -156,11 +133,25 @@ export async function createPosTransaction(
       });
     }
 
-    return tx.transaction.update({
-      where: { id: transaction.id },
-      data: { total },
+    return await tx.transaction.create({
+      data: {
+        transactionNumber,
+        user: session.userId ? { connect: { id: session.userId } } : undefined,
+        source: "pos",
+        total,
+        paymentMethod,
+        status: "completed",
+        items: {
+          create: itemsData.map(i => ({
+            productId: i.productId,
+            qty: i.qty,
+            price: i.price,
+            subtotal: i.subtotal,
+          }))
+        },
+      },
     });
-  });
+  }, { timeout: 10000 });
 
   revalidatePath(`/${locale}/kasir`);
   revalidatePath(`/${locale}/produk`);

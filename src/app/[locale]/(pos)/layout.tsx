@@ -10,8 +10,10 @@ export default async function PosLayout({
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params;
-  const session = await getSession();
+  const [{ locale }, session] = await Promise.all([
+    params,
+    getSession()
+  ]);
 
   if (!session) redirect(`/${locale}/login`);
 

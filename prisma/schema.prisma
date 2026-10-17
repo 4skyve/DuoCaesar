@@ -3,9 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "mysql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -16,7 +15,7 @@ model User {
   isActive       Boolean         @default(true)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
-  avatarUrl      String?
+  avatarUrl      String?   @db.LongText
   stockMovements StockMovement[]
   transactions   Transaction[]
 
@@ -41,8 +40,8 @@ model Product {
   barcode          String?           @unique
   price            Int
   stock            Int               @default(0)
-  imageUrl         String?
-  description      String?
+  imageUrl         String?           @db.Text
+  description      String?           @db.Text
   expiredDate      DateTime?
   status           ProductStatus     @default(active)
   createdAt        DateTime          @default(now())
@@ -109,21 +108,21 @@ model TransactionItem {
 model StoreSetting {
   id                 String  @id @default(cuid())
   storeName          String
-  storeAddress       String?
+  storeAddress       String? @db.Text
   storePhone         String?
   logoUrl            String?
-  receiptHeader      String?
+  receiptHeader      String? @db.Text
   lowStockThreshold  Int     @default(5)
   nearExpiredDays    Int     @default(7)
   receiptPaperSize   String  @default("58mm")
   theme              String  @default("light")
   bankName           String?
   bankAccountNumber  String?
-  bankAccountHolder  String?
-  qrisImageUrl       String?
+  bankAccountHolder  String? @db.Text
+  qrisImageUrl       String? @db.Text
   codEnabled         Boolean @default(true)
   defaultLanguage    String  @default("id")
-  catalogDescription String?
+  catalogDescription String? @db.Text
 
   @@map("store_settings")
 }

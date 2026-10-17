@@ -1,8 +1,20 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
+
+export async function generateStaticParams() {
+  const products = await prisma.product.findMany({
+    where: { status: "active" },
+    select: { id: true },
+  });
+
+  // Karena pakai next-intl, kita butuh locale juga. 
+  // Untuk sementara kita return ID-nya saja, Next.js akan handle sisanya atau fallback.
+  return products.map((p) => ({ id: p.id }));
+}
 
 const ADMIN_WHATSAPP_NUMBER = "6281234567890";
 
@@ -116,9 +128,12 @@ export default async function ProductDetailPage({
                 {tc("outOfStock") ?? "Habis"}
               </span>
             )}
-            <img
+            <Image
               src={imageUrl}
               alt={product.name}
+              width={480}
+              height={480}
+              priority
               className="h-full w-full object-contain p-8 transition-transform duration-300 ease-out hover:scale-105"
             />
           </div>
@@ -259,9 +274,11 @@ export default async function ProductDetailPage({
                   >
                     <div className="relative aspect-square overflow-hidden bg-neutral-100">
                       <RelatedStockBadge stock={rp.stock} />
-                                            <img
+                      <Image
                         src={(rp as any).imageUrl || relatedPlaceholderImages[index % relatedPlaceholderImages.length]}
                         alt={rp.name}
+                        width={200}
+                        height={200}
                         className="h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-105"
                       />
                     </div>
