@@ -357,7 +357,7 @@ export default async function LandingPage({
             <div className="group overflow-hidden rounded-2xl">
               <ClickableImage
                 src={aboutImage}
-                alt="Tentang DCS Commerce"
+                alt="Tentang Duo Caesar"
                 className="aspect-[5/4] transition-transform duration-500 group-hover:scale-105"
               />
             </div>

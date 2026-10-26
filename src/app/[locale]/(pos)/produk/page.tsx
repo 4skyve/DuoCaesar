@@ -11,6 +11,7 @@ import { getSession } from "@/lib/auth";
 import ProductStatusToggle from "./ProductStatusToggle";
 import SortSelect from "./SortSelect";
 import DeleteProductButton from "./DeleteProductButton";
+import CategoryFilter from "./CategoryFilter";
 import { Image as ImageIcon } from "lucide-react";
 
 export default async function ProdukPage({
@@ -173,39 +174,10 @@ export default async function ProdukPage({
       <div className="flex items-center justify-between gap-3 flex-wrap">
 
         {/* CATEGORY PILLS */}
-        <div className="flex items-center gap-2 flex-wrap">
-
-          {/* ALL */}
-          <a
-            href={buildQuery({
-              category: undefined,
-              page: undefined,
-            })}
-            className={`text-sm px-4 py-2 rounded-full font-medium border transition-colors ${!category
-                ? "bg-primary-800 text-white border-primary-800"
-                : "bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50"
-              }`}
-          >
-            {t("allCategories")}
-          </a>
-
-          {/* CATEGORIES */}
-          {categories.map((c) => (
-            <a
-              key={c.id}
-              href={buildQuery({
-                category: c.id,
-                page: undefined,
-              })}
-              className={`text-sm px-4 py-2 rounded-full font-medium border transition-colors ${category === c.id
-                  ? "bg-primary-800 text-white border-primary-800"
-                  : "bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50"
-                }`}
-            >
-              {c.name}
-            </a>
-          ))}
-        </div>
+        <CategoryFilter
+          categories={categories}
+          currentCategory={category}
+        />
 
         {/* SORT + VIEW */}
         <div className="flex items-center gap-3 shrink-0">

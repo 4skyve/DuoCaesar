@@ -20,7 +20,7 @@ export default async function PortalFooter({
 
   const setting = await prisma.storeSetting.findFirst();
 
-  const storeName = setting?.storeName ?? "DCS Commerce";
+  const storeName = setting?.storeName ?? "Duo Caesar";
 
   const navLinkClass =
     "group relative w-fit text-[15px] text-white/75 transition-colors duration-200 hover:text-white";

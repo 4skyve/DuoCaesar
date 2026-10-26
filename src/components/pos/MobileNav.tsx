@@ -36,7 +36,7 @@ export default function MobileNav({
               <div className="flex items-center gap-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/icons/kasir.svg" alt="" className="h-6 w-6" />
-                <span className="font-bold text-primary-800">DCS Commerce</span>
+                <span className="font-bold text-primary-800">Duo Caesar</span>
               </div>
               <button
                 onClick={() => setOpen(false)}

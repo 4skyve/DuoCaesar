@@ -15,7 +15,7 @@ model User {
   isActive       Boolean         @default(true)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
-  avatarUrl      String?   @db.LongText
+  avatarUrl      String?         @db.LongText
   stockMovements StockMovement[]
   transactions   Transaction[]
 
@@ -27,6 +27,8 @@ model Category {
   name      String
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+  imageUrl  String?   @db.LongText
+  order     Int       @default(0)
   products  Product[]
 
   @@map("categories")
@@ -68,6 +70,7 @@ model StockMovement {
   product   Product           @relation(fields: [productId], references: [id])
 
   @@index([productId])
+  @@index([createdBy], map: "stock_movements_createdBy_fkey")
   @@map("stock_movements")
 }
 
@@ -86,6 +89,7 @@ model Transaction {
   order             Order?            @relation(fields: [orderId], references: [id])
   user              User?             @relation(fields: [userId], references: [id])
 
+  @@index([userId], map: "transactions_userId_fkey")
   @@map("transactions")
 }
 
@@ -100,6 +104,7 @@ model TransactionItem {
   transaction   Transaction @relation(fields: [transactionId], references: [id])
 
   @@index([transactionId])
+  @@index([productId], map: "transaction_items_productId_fkey")
   @@map("transaction_items")
 }
 
@@ -110,7 +115,7 @@ model StoreSetting {
   storeName          String
   storeAddress       String? @db.Text
   storePhone         String?
-  logoUrl            String?
+  logoUrl            String? @db.LongText
   receiptHeader      String? @db.Text
   lowStockThreshold  Int     @default(5)
   nearExpiredDays    Int     @default(7)
@@ -119,10 +124,25 @@ model StoreSetting {
   bankName           String?
   bankAccountNumber  String?
   bankAccountHolder  String? @db.Text
-  qrisImageUrl       String? @db.Text
+  qrisImageUrl       String? @db.LongText
   codEnabled         Boolean @default(true)
   defaultLanguage    String  @default("id")
   catalogDescription String? @db.Text
+  aboutDescription   String? @db.Text
+  aboutImage         String? @db.LongText
+  aboutTitle         String? @db.Text
+  ctaSubtitle        String? @db.Text
+  ctaTitle           String? @db.Text
+  ctaWhatsApp        String?
+  facebookUrl        String?
+  faviconUrl         String? @db.LongText
+  footerDescription  String? @db.Text
+  heroImage          String? @db.LongText
+  heroSubtitle       String? @db.Text
+  heroTitle          String? @db.Text
+  instagramUrl       String?
+  storeEmail         String?
+  tiktokUrl          String?
 
   @@map("store_settings")
 }
@@ -138,6 +158,7 @@ model OrderItem {
   product   Product @relation(fields: [productId], references: [id])
 
   @@index([orderId])
+  @@index([productId], map: "order_items_productId_fkey")
   @@map("order_items")
 }
 
@@ -157,6 +178,16 @@ model Order {
 
   @@index([status])
   @@map("orders")
+}
+
+model navigation_items {
+  id        String   @id
+  label     String
+  href      String
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime
 }
 
 enum UserRole {

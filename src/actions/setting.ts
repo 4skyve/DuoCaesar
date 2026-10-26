@@ -7,7 +7,7 @@ export async function getStoreSetting() {
   const existing = await prisma.storeSetting.findFirst();
   if (existing) return existing;
   return prisma.storeSetting.create({
-    data: { id: "singleton", storeName: "DCS Commerce" },
+    data: { id: "singleton", storeName: "Duo Caesar" },
   });
 }
 
