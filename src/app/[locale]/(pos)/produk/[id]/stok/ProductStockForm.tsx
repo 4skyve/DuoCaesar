@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 
 import { recordStockMovement } from "@/actions/stock";
@@ -10,6 +9,12 @@ import { recordStockMovement } from "@/actions/stock";
 const TABS = ["in", "out", "adjustment"] as const;
 
 type Tab = (typeof TABS)[number];
+
+const tabLabel: Record<Tab, string> = {
+  in: "Stok Masuk",
+  out: "Stok Keluar",
+  adjustment: "Penyesuaian",
+};
 
 const tabIcon: Record<Tab, React.ReactNode> = {
   in: (
@@ -45,7 +50,6 @@ export default function ProductStockForm({
   productId: string;
   currentStock: number;
 }) {
-  const t = useTranslations("stok");
   const router = useRouter();
 
   const [tab, setTab] = useState<Tab>("in");
@@ -67,12 +71,12 @@ export default function ProductStockForm({
     setSuccess(false);
 
     if (qty <= 0) {
-      setError(t("qtyError"));
+      setError("Jumlah harus lebih dari 0.");
       return;
     }
 
     if (nextStock < 0) {
-      setError(t("stockNegativeError"));
+      setError("Stok tidak boleh menjadi minus");
       return;
     }
 
@@ -92,9 +96,9 @@ export default function ProductStockForm({
         router.refresh();
       } catch (err) {
         if (err instanceof Error && err.message === "STOCK_NEGATIVE") {
-          setError(t("stockNegativeError"));
+          setError("Stok tidak boleh menjadi minus");
         } else {
-          setError(t("saveFailed"));
+          setError("Gagal menyimpan perubahan stok.");
         }
       }
     });
@@ -120,7 +124,7 @@ export default function ProductStockForm({
             }`}
           >
             {tabIcon[key]}
-            {t(`tab_${key}`)}
+            {tabLabel[key]}
           </button>
         ))}
       </div>
@@ -130,7 +134,7 @@ export default function ProductStockForm({
         <div className="flex items-end gap-3">
           <div className="flex-1">
             <label className="text-xs text-neutral-500 block mb-1">
-              {tab === "adjustment" ? t("adjustmentQty") : t("qty")}
+              {tab === "adjustment" ? "Jumlah Penyesuaian" : "Jumlah"}
             </label>
 
             <input
@@ -168,7 +172,7 @@ export default function ProductStockForm({
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder={t("note")}
+          placeholder="Catatan..."
           className="w-full border border-neutral-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-700/10"
         />
 
@@ -183,7 +187,7 @@ export default function ProductStockForm({
         {success && (
           <div className="inline-flex items-center gap-1.5 text-xs text-green-600 bg-green-50 rounded-lg px-3 py-2.5">
             <Check className="w-3.5 h-3.5" />
-            <span>{t("saved")}</span>
+            <span>Stok berhasil diperbarui</span>
           </div>
         )}
 
@@ -192,7 +196,7 @@ export default function ProductStockForm({
           disabled={isPending}
           className="bg-primary-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg hover:bg-primary-800 disabled:opacity-50"
         >
-          {isPending ? t("saving") : t("submit")}
+          {isPending ? "Menyimpan..." : "Simpan"}
         </button>
       </form>
     </div>

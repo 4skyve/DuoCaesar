@@ -18,6 +18,7 @@ model User {
   avatarUrl      String?         @db.LongText
   stockMovements StockMovement[]
   transactions   Transaction[]
+  purchases      Purchase[]
 
   @@map("users")
 }
@@ -52,6 +53,7 @@ model Product {
   category         Category          @relation(fields: [categoryId], references: [id])
   stockMovements   StockMovement[]
   transactionItems TransactionItem[]
+  purchaseItems    PurchaseItem[]
 
   @@index([categoryId])
   @@index([status])
@@ -80,6 +82,7 @@ model Transaction {
   userId            String?
   orderId           String?           @unique
   source            TransactionSource @default(pos)
+  discountGrand     Int               @default(0)
   total             Int
   paymentMethod     PaymentMethod
   status            TransactionStatus @default(completed)
@@ -94,14 +97,16 @@ model Transaction {
 }
 
 model TransactionItem {
-  id            String      @id @default(cuid())
+  id            String       @id @default(cuid())
   transactionId String
   productId     String
   qty           Int
   price         Int
+  discountType  DiscountType @default(none)
+  discountValue Int          @default(0)
   subtotal      Int
-  product       Product     @relation(fields: [productId], references: [id])
-  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  product       Product      @relation(fields: [productId], references: [id])
+  transaction   Transaction  @relation(fields: [transactionId], references: [id], onDelete: Cascade)
 
   @@index([transactionId])
   @@index([productId], map: "transaction_items_productId_fkey")
@@ -180,6 +185,59 @@ model Order {
   @@map("orders")
 }
 
+model Supplier {
+  id        String       @id @default(cuid())
+  name      String
+  type      SupplierType
+  phone     String?
+  address   String?      @db.Text
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  purchases Purchase[]
+
+  @@map("suppliers")
+}
+
+model Purchase {
+  id             String         @id @default(cuid())
+  purchaseNumber String         @unique
+  supplierId     String
+  userId         String?
+  subtotal       Int
+  discountGrand  Int            @default(0)
+  total          Int
+  note           String?        @db.Text
+  status         PurchaseStatus @default(completed)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  supplier       Supplier       @relation(fields: [supplierId], references: [id])
+  user           User?          @relation(fields: [userId], references: [id])
+  items          PurchaseItem[]
+
+  @@index([supplierId])
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("purchases")
+}
+
+model PurchaseItem {
+  id            String       @id @default(cuid())
+  purchaseId    String
+  productId     String
+  qty           Int
+  purchasePrice Int
+  discountType  DiscountType @default(none)
+  discountValue Int          @default(0)
+  subtotal      Int
+  purchase      Purchase     @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  product       Product      @relation(fields: [productId], references: [id])
+
+  @@index([purchaseId])
+  @@index([productId])
+  @@map("purchase_items")
+}
+
 model navigation_items {
   id        String   @id
   label     String
@@ -213,6 +271,8 @@ enum StockMovementType {
   return
   cancellation
   adjustment
+  purchase
+  purchase_return
 }
 
 enum PaymentMethod {
@@ -238,4 +298,21 @@ enum OrderStatus {
 enum TransactionSource {
   pos
   portal
+}
+
+enum SupplierType {
+  PT
+  CV
+  TOKO
+}
+
+enum DiscountType {
+  none
+  percentage
+  nominal
+}
+
+enum PurchaseStatus {
+  completed
+  cancelled
 }

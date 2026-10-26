@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import type { PaymentMethod } from "@prisma/client";
+import { DiscountType, PaymentMethod } from "@prisma/client";
 
-type CartLine = { productId: string; qty: number };
+type CartLine = { productId: string; qty: number; discountType?: DiscountType; discountValue?: number };
 
 function generateTransactionNumber() {
   const now = new Date();
@@ -23,7 +23,7 @@ export async function getTransactions(opts: {
 
   const [items, total] = await Promise.all([
     prisma.transaction.findMany({
-      include: { user: true, items: true },
+      include: { user: true, items: { include: { product: true } } },
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * perPage,
       take: perPage,
@@ -98,14 +98,15 @@ export async function deleteTransaction(locale: string, transactionId: string) {
 export async function createPosTransaction(
   locale: string,
   lines: CartLine[],
-  paymentMethod: PaymentMethod
+  paymentMethod: PaymentMethod,
+  discountGrand: number = 0
 ) {
   const session = await getSession();
   if (!session) throw new Error("UNAUTHENTICATED");
   if (lines.length === 0) throw new Error("EMPTY_CART");
 
   const result = await prisma.$transaction(async (tx) => {
-    let total = 0;
+    let subtotal = 0;
     const transactionNumber = generateTransactionNumber();
 
     const itemsData = [];
@@ -116,8 +117,26 @@ export async function createPosTransaction(
       if (product.stock < line.qty) {
         throw new Error(`OUT_OF_STOCK:${product.name}`);
       }
-      total += product.price * line.qty;
-      itemsData.push({ ...line, price: product.price, subtotal: product.price * line.qty });
+
+      let itemDiscount = 0;
+      if (line.discountType === "percentage" && line.discountValue) {
+        itemDiscount = (line.qty * product.price) * (line.discountValue / 100);
+      } else if (line.discountType === "nominal" && line.discountValue) {
+        itemDiscount = line.discountValue;
+      }
+
+      const itemSubtotal = (product.price * line.qty) - itemDiscount;
+      subtotal += itemSubtotal;
+
+      itemsData.push({
+        productId: product.id,
+        qty: line.qty,
+        price: product.price,
+        discountType: line.discountType || "none",
+        discountValue: line.discountValue || 0,
+        subtotal: itemSubtotal
+      });
+
       await tx.product.update({
         where: { id: product.id },
         data: { stock: { decrement: line.qty } },
@@ -133,21 +152,19 @@ export async function createPosTransaction(
       });
     }
 
+    const finalTotal = subtotal - discountGrand;
+
     return await tx.transaction.create({
       data: {
         transactionNumber,
         user: session.userId ? { connect: { id: session.userId } } : undefined,
         source: "pos",
-        total,
+        discountGrand,
+        total: finalTotal,
         paymentMethod,
         status: "completed",
         items: {
-          create: itemsData.map(i => ({
-            productId: i.productId,
-            qty: i.qty,
-            price: i.price,
-            subtotal: i.subtotal,
-          }))
+          create: itemsData
         },
       },
     });

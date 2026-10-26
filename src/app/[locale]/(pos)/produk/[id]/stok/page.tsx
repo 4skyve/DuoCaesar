@@ -91,11 +91,6 @@ export default async function ProductStockPage({
 
   const isAdmin = session.role === "admin";
 
-  const t = await getTranslations({
-    locale,
-    namespace: "stok",
-  });
-
   const [product, movements] = await Promise.all([
     getProductById(id),
     getStockMovements(id),
@@ -108,6 +103,14 @@ export default async function ProductStockPage({
   const stockLevel =
     product.stock <= 0 ? "empty" : product.stock <= 10 ? "low" : "ok";
 
+  const typeLabels: Record<string, string> = {
+    manual: "Manual",
+    transaction: "Transaksi",
+    return: "Retur",
+    cancellation: "Pembatalan",
+    adjustment: "Penyesuaian",
+  };
+
   return (
     <div className="max-w-2xl space-y-4">
       {/* HEADER */}
@@ -119,7 +122,7 @@ export default async function ProductStockPage({
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="m15 18-6-6 6-6" />
           </svg>
-          {t("backToProducts")}
+          Kembali ke Produk
         </Link>
 
         <div className="flex items-center justify-between gap-3 mt-3 flex-wrap">
@@ -148,7 +151,7 @@ export default async function ProductStockPage({
               {product.stock}
             </span>
             <span className="text-xs text-neutral-500">
-              {product.unit} · {t("currentStock")}
+              {product.unit} · Stok Saat Ini
             </span>
           </div>
         </div>
@@ -167,7 +170,7 @@ export default async function ProductStockPage({
       <div className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
         <div className="px-4 py-3 border-b border-neutral-100 flex items-center justify-between">
           <h2 className="font-semibold text-sm text-primary-800">
-            {t("historyOf")}
+            Riwayat Stok
           </h2>
 
           {movements.length > 0 && (
@@ -180,7 +183,7 @@ export default async function ProductStockPage({
         <div className="divide-y divide-neutral-100">
           {movements.length === 0 && (
             <p className="px-4 py-8 text-center text-sm text-neutral-400">
-              {t("noHistory")}
+              Belum ada riwayat
             </p>
           )}
 
@@ -208,7 +211,7 @@ export default async function ProductStockPage({
 
                 <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                   <span className="text-xs text-neutral-500">
-                    {t(`type_${movement.type}` as never)}
+                    {typeLabels[movement.type] ?? movement.type}
                   </span>
 
                   {movement.note && (

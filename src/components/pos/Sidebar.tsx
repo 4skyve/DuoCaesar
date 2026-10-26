@@ -21,7 +21,7 @@ export default function Sidebar({
     "kasir",
     "produk",
     "kategori",
-    "riwayat",
+    "pembelian",
     "laporan",
     "pengguna",
     "pengaturan",
