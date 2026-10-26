@@ -10,9 +10,10 @@ export default async function RiwayatPembelianPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams?: { page?: string };
+  searchParams?: Promise<{ page?: string }>;
 }) {
   const { locale } = await params;
+  const sp = await searchParams;
   const session = await getSession();
 
   if (!session) {
@@ -24,7 +25,7 @@ export default async function RiwayatPembelianPage({
   }
 
   const t = await getTranslations({ locale, namespace: "pembelian" });
-  const page = parseInt(searchParams?.page || "1");
+  const page = parseInt(sp?.page || "1");
 
   const purchases = await getPurchases({ page, perPage: 20 });
 
