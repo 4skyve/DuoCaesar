@@ -34,8 +34,8 @@ export default async function PembelianPage({
   ]);
 
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="space-y-2">

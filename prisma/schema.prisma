@@ -222,20 +222,34 @@ model Purchase {
 }
 
 model PurchaseItem {
-  id            String       @id @default(cuid())
+  id            String           @id @default(cuid())
   purchaseId    String
   productId     String
   qty           Int
   purchasePrice Int
-  discountType  DiscountType @default(none)
-  discountValue Int          @default(0)
+  discountType  DiscountType     @default(none)
+  discountValue Int              @default(0)
   subtotal      Int
-  purchase      Purchase     @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
-  product       Product      @relation(fields: [productId], references: [id])
+  purchase      Purchase         @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  product       Product          @relation(fields: [productId], references: [id])
+  returnItems   PurchaseReturn[]
 
   @@index([purchaseId])
   @@index([productId])
   @@map("purchase_items")
+}
+
+model PurchaseReturn {
+  id             String       @id @default(cuid())
+  purchaseItemId String
+  qty            Int
+  reason         String?      @db.Text
+  nominalValue   Int          @default(0) // Tambah field nominal
+  createdAt      DateTime     @default(now())
+  purchaseItem   PurchaseItem @relation(fields: [purchaseItemId], references: [id], onDelete: Cascade)
+
+  @@index([purchaseItemId])
+  @@map("purchase_returns")
 }
 
 model navigation_items {

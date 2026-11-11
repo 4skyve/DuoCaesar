@@ -12,27 +12,46 @@ function generatePurchaseNumber() {
 }
 
 /* Get all purchases with pagination */
-export async function getPurchases(opts: { page?: number; perPage?: number; supplierId?: string; startDate?: string; endDate?: string }) {
+export async function getPurchases(opts: { 
+  page?: number; 
+  perPage?: number; 
+  supplierId?: string; 
+  startDate?: string; 
+  endDate?: string;
+  status?: string;
+}) {
   const page = opts.page ?? 1;
-  const perPage = opts.perPage ?? 20;
+  const perPage = opts.perPage ?? 15;
   const session = await getSession();
   if (!session) throw new Error("UNAUTHENTICATED");
 
   const where: any = {};
   if (opts.supplierId) where.supplierId = opts.supplierId;
+  if (opts.status && opts.status !== "Semua Status") {
+    where.status = opts.status === "Aktif" ? "completed" : "cancelled";
+  }
+  
   if (opts.startDate || opts.endDate) {
     where.createdAt = {};
     if (opts.startDate) where.createdAt.gte = new Date(opts.startDate);
-    if (opts.endDate) where.createdAt.lte = new Date(opts.endDate);
+    if (opts.endDate) {
+      const end = new Date(opts.endDate);
+      end.setHours(23, 59, 59, 999);
+      where.createdAt.lte = end;
+    }
   }
 
-  const [items, total] = await Promise.all([
+  const [items, total, stats] = await Promise.all([
     prisma.purchase.findMany({
+      where,
       include: {
         supplier: true,
         user: true,
         items: {
-          include: { product: true },
+          include: { 
+            product: true,
+            returnItems: true,
+          },
         },
       },
       orderBy: { createdAt: "desc" },
@@ -40,9 +59,65 @@ export async function getPurchases(opts: { page?: number; perPage?: number; supp
       take: perPage,
     }),
     prisma.purchase.count({ where }),
+    getPurchasesStats(where, !opts.startDate && !opts.endDate)
   ]);
 
-  return { items, total, page, perPage, totalPages: Math.max(1, Math.ceil(total / perPage)) };
+  return { items, total, page, perPage, totalPages: Math.max(1, Math.ceil(total / perPage)), stats };
+}
+
+async function getPurchasesStats(whereFilter: any, useMonthlyContext: boolean) {
+  const now = new Date();
+  // If global (no filter), use standard month-to-date logic
+  // If filtered, stats should match the filter context or return default empty
+  const startOfCurrentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+
+  // Stats filter context: If global, restricted to current month. 
+  // If filtered, we respect the user's date range.
+  const statsWhere = useMonthlyContext ? { ...whereFilter, createdAt: { gte: startOfCurrentMonth } } : whereFilter;
+  const activeWhere = { ...statsWhere, status: "completed" };
+  const cancelledWhere = { ...statsWhere, status: "cancelled" };
+
+  const [completedPurchases, lastMonth, activeCount, cancelledCount, returnedSum, returnedCount] = await Promise.all([
+    prisma.purchase.aggregate({
+      where: activeWhere,
+      _sum: { total: true },
+    }),
+    prisma.purchase.aggregate({
+      where: { status: "completed", createdAt: { gte: startOfLastMonth, lte: endOfLastMonth } },
+      _sum: { total: true },
+    }),
+    prisma.purchase.count({ where: activeWhere }),
+    prisma.purchase.count({ where: cancelledWhere }),
+    prisma.purchaseReturn.aggregate({
+      where: { purchaseItem: { purchase: activeWhere } },
+      _sum: { nominalValue: true },
+    }),
+    prisma.purchaseReturn.groupBy({
+      by: ['purchaseItemId'],
+      where: { purchaseItem: { purchase: activeWhere } },
+    }),
+  ]);
+
+  const grossTotal = completedPurchases._sum.total || 0;
+  const totalReturnedNominal = returnedSum._sum.nominalValue || 0;
+  const netTotal = Math.max(0, grossTotal - totalReturnedNominal);
+
+  const lastTotal = lastMonth._sum.total || 0;
+  let percentageChange = 0;
+  if (lastTotal > 0) {
+    percentageChange = ((netTotal - lastTotal) / lastTotal) * 100;
+  }
+
+  return {
+    currentMonthTotal: netTotal,
+    percentageChange: Math.round(percentageChange * 10) / 10,
+    activeCount,
+    cancelledCount,
+    returnedPOCount: returnedCount.length,
+    totalReturnedNominal,
+  };
 }
 
 /* Get purchase by ID */
@@ -56,7 +131,10 @@ export async function getPurchaseById(id: string) {
       supplier: true,
       user: true,
       items: {
-        include: { product: true },
+        include: { 
+          product: true,
+          returnItems: true,
+        },
       },
     },
   });
@@ -208,6 +286,25 @@ export async function cancelPurchase(locale: string, purchaseId: string) {
   await prisma.$transaction(async (tx) => {
     // Update stock for each item
     for (const item of purchase.items) {
+      // Calculate nominal per item (harga satuan setelah diskon × qty)
+      let effectivePrice = item.purchasePrice;
+      if (item.discountType === "percentage") {
+        effectivePrice = item.purchasePrice * (1 - item.discountValue / 100);
+      } else if (item.discountType === "nominal") {
+        effectivePrice = Math.max(0, item.purchasePrice - (item.discountValue / item.qty));
+      }
+      const nominal = Math.round(effectivePrice * item.qty);
+
+      // Create PurchaseReturn record for audit trail
+      await tx.purchaseReturn.create({
+        data: {
+          purchaseItemId: item.id,
+          qty: item.qty,
+          reason: "Retur total — seluruh pembelian dibatalkan",
+          nominalValue: nominal,
+        },
+      });
+
       await tx.product.update({
         where: { id: item.productId },
         data: { stock: { decrement: item.qty } },
@@ -248,4 +345,80 @@ export async function getSupplierPurchasesSummary(supplierId: string) {
     _min: { createdAt: true },
     _max: { createdAt: true },
   });
+}
+
+/* Partial return of purchase items */
+export async function returnPurchaseItems(
+  locale: string,
+  purchaseId: string,
+  returns: { purchaseItemId: string; qty: number; reason?: string }[]
+) {
+  const session = await getSession();
+  if (!session || session.role !== "admin") throw new Error("FORBIDDEN");
+
+  if (returns.length === 0) throw new Error("NO_ITEMS_TO_RETURN");
+
+  // Validate purchase exists and is completed
+  const purchase = await prisma.purchase.findUnique({
+    where: { id: purchaseId },
+    include: { items: { include: { returnItems: true } } },
+  });
+
+  if (!purchase || purchase.status !== "completed") {
+    throw new Error("INVALID_PURCHASE_STATUS");
+  }
+
+  // Validate each return item
+  for (const ret of returns) {
+    const item = purchase.items.find((i) => i.id === ret.purchaseItemId);
+    if (!item) throw new Error("PURCHASE_ITEM_NOT_FOUND");
+
+    // Calculate total returned qty for this item
+    const totalReturned = item.returnItems.reduce((sum, r) => sum + r.qty, 0);
+    const availableQty = item.qty - totalReturned;
+
+    if (ret.qty <= 0 || ret.qty > availableQty) {
+      throw new Error(`INVALID_RETURN_QTY: max ${availableQty}`);
+    }
+  }
+
+  // Process returns in transaction
+  await prisma.$transaction(async (tx) => {
+    for (const ret of returns) {
+      const item = purchase.items.find((i) => i.id === ret.purchaseItemId)!;
+
+      // Create return record
+      const nominal = item.purchasePrice * ret.qty;
+      await tx.purchaseReturn.create({
+        data: {
+          purchaseItemId: ret.purchaseItemId,
+          qty: ret.qty,
+          reason: ret.reason,
+          nominalValue: nominal,
+        },
+      });
+
+      // Decrease stock
+      await tx.product.update({
+        where: { id: item.productId },
+        data: { stock: { decrement: ret.qty } },
+      });
+
+      // Create stock movement
+      await tx.stockMovement.create({
+        data: {
+          productId: item.productId,
+          createdBy: session.userId,
+          qty: -ret.qty,
+          type: "purchase_return",
+          note: `Retur parsial ${purchase.purchaseNumber}: ${ret.reason || "Tidak layak"}`,
+        },
+      });
+    }
+  });
+
+  revalidatePath(`/${locale}/pembelian/riwayat`);
+  revalidatePath(`/${locale}/pembelian/riwayat/${purchaseId}`);
+  revalidatePath(`/${locale}/dashboard`);
+  revalidatePath(`/${locale}/produk`);
 }

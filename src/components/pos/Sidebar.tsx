@@ -17,12 +17,16 @@ export default function Sidebar({
   const pathname = usePathname();
 
   const adminMenuItems = [
+    { section: "Main" },
     { key: "dashboard", labelKey: "dashboard", href: `/${locale}/dashboard`, icon: "/icons/dashboard.svg" },
     { key: "kasir", labelKey: "kasir", href: `/${locale}/kasir`, icon: "/icons/kasir.svg" },
+    { section: "Inventori" },
     { key: "produk", labelKey: "produk", href: `/${locale}/produk`, icon: "/icons/produk.svg" },
     { key: "kategori", labelKey: "kategori", href: `/${locale}/kategori`, icon: "/icons/kategori.svg" },
+    { section: "Pembelian" },
     { key: "pembelian", labelKey: "pembelian", href: `/${locale}/pembelian`, icon: "/icons/pembelian.svg" },
-    { key: "riwayat_pembelian", labelKey: "riwayatPembelian", href: `/${locale}/pembelian/riwayat`, icon: "/icons/riwayat.svg" },
+    { key: "riwayat_pembelian", labelKey: "riwayatPembelian", href: `/${locale}/pembelian/riwayat`, icon: "/icons/riwayat-pembelian.svg" },
+    { section: "Laporan & Lainnya" },
     { key: "riwayat", labelKey: "riwayat", href: `/${locale}/riwayat`, icon: "/icons/riwayat.svg" },
     { key: "laporan", labelKey: "laporan", href: `/${locale}/laporan`, icon: "/icons/laporan.svg" },
     { key: "pengguna", labelKey: "pengguna", href: `/${locale}/pengguna`, icon: "/icons/pengguna.svg" },
@@ -30,17 +34,21 @@ export default function Sidebar({
   ];
 
   const kasirMenuItems = [
+    { section: "Main" },
     { key: "dashboard", labelKey: "dashboard", href: `/${locale}/dashboard`, icon: "/icons/dashboard.svg" },
     { key: "kasir", labelKey: "kasir", href: `/${locale}/kasir`, icon: "/icons/kasir.svg" },
+    { section: "Inventori" },
     { key: "produk", labelKey: "produk", href: `/${locale}/produk`, icon: "/icons/produk.svg" },
     { key: "kategori", labelKey: "kategori", href: `/${locale}/kategori`, icon: "/icons/kategori.svg" },
+    { section: "Laporan" },
     { key: "riwayat", labelKey: "riwayat", href: `/${locale}/riwayat`, icon: "/icons/riwayat.svg" },
   ];
 
   const menu = role === "admin" ? adminMenuItems : kasirMenuItems;
 
-  const isActive = (href: string) => {
-    return pathname === href || (href !== `/${locale}/dashboard` && pathname.startsWith(`${href}/`));
+  const isActive = (item: any) => {
+    if (item.key === "pembelian") return pathname === item.href;
+    return pathname === item.href || (item.href !== `/${locale}/dashboard` && pathname.startsWith(`${item.href}/`));
   };
 
   return (
@@ -59,8 +67,15 @@ export default function Sidebar({
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {menu.map((item) => {
-          const active = isActive(item.href);
+        {menu.map((item: any, idx: number) => {
+          if (item.section) {
+            return (
+              <div key={idx} className="px-3 pt-3 pb-1 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+                {item.section}
+              </div>
+            );
+          }
+          const active = isActive(item);
           return (
             <Link
               key={item.key}

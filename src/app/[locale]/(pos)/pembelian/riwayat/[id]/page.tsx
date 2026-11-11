@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getSession } from "@/lib/auth";
 import { getPurchaseById } from "@/actions/purchase";
-import { ArrowLeft, Printer, RotateCcw } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import PurchaseDetail from "./components/PurchaseDetail";
 
@@ -26,42 +26,28 @@ export default async function PurchaseDetailPage({ params }: PurchaseDetailPageP
   const t = await getTranslations({ locale, namespace: "pembelian" });
 
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <div className="min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link
               href={`/${locale}/pembelian/riwayat`}
-              className="p-2 hover:bg-neutral-100 rounded-lg transition"
+              className="p-2 hover:bg-neutral-100 rounded-xl transition text-neutral-400 hover:text-primary-600"
             >
               <ArrowLeft width={20} height={20} />
             </Link>
             <div className="space-y-1">
-              <h1 className="text-2xl font-bold text-primary-800">{purchase.purchaseNumber}</h1>
-              <div className="text-sm text-neutral-600">
-                {t("historyDetailTitle")} • {new Date(purchase.createdAt).toLocaleDateString("id-ID")}
+              <div className="flex items-center gap-2 text-[10px] font-bold text-neutral-400 uppercase tracking-widest">
+                <span>Pembelian</span>
+                <span>•</span>
+                <span>Detail Transaksi</span>
+              </div>
+              <h1 className="text-3xl font-extrabold text-primary-900 tracking-tight">{purchase.purchaseNumber}</h1>
+              <div className="text-sm font-medium text-neutral-500">
+                Dibuat pada {new Date(purchase.createdAt).toLocaleDateString("id-ID", { day: 'numeric', month: 'long', year: 'numeric' })}
               </div>
             </div>
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className="px-4 py-2.5 border border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition flex items-center gap-2 text-sm font-medium"
-            >
-              <Printer width={16} height={16} />
-              Cetak
-            </button>
-            {purchase.status === "completed" && (
-              <button
-                type="button"
-                className="px-4 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition flex items-center gap-2 text-sm font-medium"
-              >
-                <RotateCcw width={16} height={16} />
-                Retur ke Supplier
-              </button>
-            )}
           </div>
         </div>
 
