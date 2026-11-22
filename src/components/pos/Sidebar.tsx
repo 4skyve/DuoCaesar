@@ -31,6 +31,9 @@ export default function Sidebar({
     { key: "laporan", labelKey: "laporan", href: `/${locale}/laporan`, icon: "/icons/laporan.svg" },
     { key: "pengguna", labelKey: "pengguna", href: `/${locale}/pengguna`, icon: "/icons/pengguna.svg" },
     { key: "pengaturan", labelKey: "pengaturan", href: `/${locale}/pengaturan`, icon: "/icons/pengaturan.svg" },
+    { section: "Kelola Website (CMS)" },
+    { key: "cms_beranda", labelKey: "editorBeranda", href: `/${locale}/cms/beranda`, icon: "/icons/toko-online.svg" },
+    { key: "cms_pengaturan_website", labelKey: "pengaturanWebsite", href: `/${locale}/cms/pengaturan-website`, icon: "/icons/pengaturan.svg" },
   ];
 
   const kasirMenuItems = [
