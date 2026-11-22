@@ -213,6 +213,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-neutral-50/50 text-neutral-400 text-[11px] font-bold uppercase tracking-wider border-b border-neutral-100">
+                <th className="px-4 py-4 text-center w-12">#</th>
                 <th className="px-6 py-4 text-left">No. PO</th>
                 <th className="px-6 py-4 text-left">Supplier</th>
                 <th className="px-6 py-4 text-left">Tanggal</th>
@@ -222,7 +223,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-50">
-              {filteredItems.map((purchase) => {
+              {filteredItems.map((purchase, index) => {
                 const { date, time } = formatDate(purchase.createdAt);
 
                 // Hitung total retur jika ada
@@ -240,6 +241,9 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
 
                 return (
                   <tr key={purchase.id} className="hover:bg-neutral-50/30 transition group">
+                    <td className="px-4 py-5 text-center text-neutral-400 font-medium text-xs align-top">
+                      {(purchases.page - 1) * 15 + index + 1}
+                    </td>
                     <td className="px-6 py-5 text-primary-900 font-medium align-top">
                       {purchase.purchaseNumber}
                     </td>

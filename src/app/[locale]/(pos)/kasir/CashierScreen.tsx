@@ -14,6 +14,8 @@ import {
   Printer,
   ShoppingBag,
   PackageSearch,
+  AlertCircle,
+  X
 } from "lucide-react";
 
 type Product = {
@@ -98,6 +100,12 @@ export default function CashierScreen({
     null
   );
   const [showReceipt, setShowReceipt] = useState(false);
+  const [stockWarning, setStockWarning] = useState<string | null>(null);
+  const [stockModal, setStockModal] = useState<{
+    show: boolean;
+    productName: string;
+    stock: number;
+  } | null>(null);
 
   const categories = useMemo(
     () => Array.from(new Set(products.map((p) => p.category.name))),
@@ -137,7 +145,14 @@ export default function CashierScreen({
     const stock = product?.stock ?? 0;
     setCart((c) => {
       const current = c[id] ?? 0;
-      if (current >= stock) return c;
+      if (current >= stock) {
+        setStockModal({
+          show: true,
+          productName: product?.name ?? "",
+          stock,
+        });
+        return c;
+      }
       return { ...c, [id]: current + 1 };
     });
   }
@@ -147,7 +162,14 @@ export default function CashierScreen({
     const stock = product?.stock ?? 0;
     setCart((c) => {
       const next = Math.max(0, (c[id] ?? 0) + delta);
-      if (next > stock) return c;
+      if (next > stock) {
+        setStockModal({
+          show: true,
+          productName: product?.name ?? "",
+          stock,
+        });
+        return c;
+      }
 
       return {
         ...c,
@@ -490,6 +512,47 @@ export default function CashierScreen({
           transactionId={lastTransactionId}
           onClose={() => setShowReceipt(false)}
         />
+      )}
+
+      {stockModal?.show && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-fade-in"
+          onClick={() => setStockModal(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl text-center space-y-4 border border-neutral-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+              <AlertCircle className="h-7 w-7" />
+            </div>
+
+            <div className="space-y-1.5">
+              <h3 className="text-lg font-bold text-neutral-900">
+                {stockModal.stock <= 0 ? t("outOfStock") : "Stok Tidak Mencukupi"}
+              </h3>
+              <p className="text-sm text-neutral-600">
+                {stockModal.stock <= 0 ? (
+                  <>
+                    Stok produk <span className="font-semibold text-neutral-800">{stockModal.productName}</span> telah habis.
+                  </>
+                ) : (
+                  <>
+                    Jumlah pesanan melebihi sisa stok <span className="font-semibold text-neutral-800">{stockModal.productName}</span> ({stockModal.stock} tersisa).
+                  </>
+                )}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setStockModal(null)}
+              className="w-full rounded-xl bg-primary-800 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-900 transition active:scale-95"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

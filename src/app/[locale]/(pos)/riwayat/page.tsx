@@ -278,19 +278,26 @@ export default async function RiwayatPage({
                   </td>
                 </tr>
               ) : (
-                transactions.map((tx) => {
+                transactions.map((tx, index) => {
                   const statusClass =
                     tx.status === "completed"
                       ? "text-green-600"
                       : tx.status === "cancelled"
                         ? "text-red-600"
                         : "text-secondary-600";
+                  
+                  const rowNumber = (currentPage - 1) * 15 + index + 1;
 
                   return (
                     <tr
                       key={tx.id}
                       className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50"
                     >
+                      {/* NO */}
+                      <td className="px-5 py-4 text-neutral-500 font-medium">
+                        {rowNumber}
+                      </td>
+
                       {/* NOMOR TRANSAKSI */}
                       <td className="px-5 py-4">
                         <div className="font-medium text-primary-800">

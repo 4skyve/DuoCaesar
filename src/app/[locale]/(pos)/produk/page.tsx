@@ -9,6 +9,7 @@ import {
 import { getSession } from "@/lib/auth";
 
 import ProductStatusToggle from "./ProductStatusToggle";
+import ProductStatusBadge from "./ProductStatusBadge";
 import SortSelect from "./SortSelect";
 import DeleteProductButton from "./DeleteProductButton";
 import CategoryFilter from "./CategoryFilter";
@@ -44,7 +45,6 @@ export default async function ProdukPage({
   }
 
   const isAdmin = session.role === "admin";
-
   const currentView =
     view === "list" ? "list" : "grid";
 
@@ -320,16 +320,11 @@ export default async function ProdukPage({
                     {p.name}
                   </h2>
 
-                  <span
-                    className={`text-[11px] px-2.5 py-0.5 rounded-full shrink-0 ${p.status === "active"
-                        ? "bg-green-50 text-green-600"
-                        : "bg-neutral-100 text-neutral-500"
-                      }`}
-                  >
-                    {p.status === "active"
-                      ? tc("active")
-                      : tc("inactive")}
-                  </span>
+                  <ProductStatusBadge
+                    locale={locale}
+                    id={p.id}
+                    status={p.status}
+                  />
 
                 </div>
 
@@ -391,6 +386,10 @@ export default async function ProdukPage({
               <thead className="bg-neutral-50 text-neutral-500 text-left">
                 <tr>
 
+                  <th className="px-4 py-3 font-medium text-center w-10">
+                    #
+                  </th>
+
                   <th className="px-4 py-3 font-medium">
                     {t("name")}
                   </th>
@@ -426,11 +425,16 @@ export default async function ProdukPage({
 
               <tbody>
 
-                {result.items.map((p) => (
+                {result.items.map((p, index) => (
                   <tr
                     key={p.id}
                     className="border-t border-neutral-100 hover:bg-neutral-50/50"
                   >
+
+                    {/* NO */}
+                    <td className="px-4 py-3 text-center text-xs font-medium text-neutral-400">
+                      {(result.page - 1) * 15 + index + 1}
+                    </td>
 
                     {/* PRODUCT */}
                     <td className="px-4 py-3">

@@ -418,6 +418,10 @@ export default function UserManager({
           <thead className="bg-primary-50 border-b border-neutral-200">
             <tr>
 
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500 w-10">
+                #
+              </th>
+
               <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
                 {t("username")}
               </th>
@@ -439,7 +443,7 @@ export default function UserManager({
 
           <tbody>
 
-            {users.map((u) => {
+            {users.map((u, index) => {
               const isMe =
                 u.id === currentUserId;
 
@@ -448,6 +452,10 @@ export default function UserManager({
                   key={u.id}
                   className="border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50/50 transition"
                 >
+
+                  <td className="px-4 py-3 text-center text-xs font-medium text-neutral-400">
+                    {index + 1}
+                  </td>
 
                   <td className="px-4 py-3">
 

@@ -414,7 +414,7 @@ export default function CategoryManager({
             </div>
           ) : (
             categories.map(
-              (category) => {
+              (category, index) => {
                 const isSelected =
                   selectedCategoryId ===
                   category.id;
@@ -430,6 +430,9 @@ export default function CategoryManager({
                     {/* CATEGORY INFO */}
 
                     <div className="flex items-center gap-4 min-w-0">
+                      <span className="shrink-0 w-6 text-center text-xs font-semibold text-neutral-400">
+                        {index + 1}
+                      </span>
                       <div className="w-10 h-10 rounded-lg bg-[#e9edff] flex items-center justify-center shrink-0">
                         {category.name.toLowerCase().includes("minum") ? (
                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-[#4c5668]">
