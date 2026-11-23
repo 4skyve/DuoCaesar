@@ -37,7 +37,6 @@ function StockBadge({ stock, t }: { stock: number; t: (key: string) => string })
       </span>
     );
   }
-
   if (stock <= 10) {
     return (
       <span className="absolute right-2 top-2 rounded-full bg-amber-100/95 backdrop-blur-sm px-2.5 py-1 text-[10px] font-semibold text-amber-700 shadow-sm transition-all duration-200">
@@ -45,7 +44,6 @@ function StockBadge({ stock, t }: { stock: number; t: (key: string) => string })
       </span>
     );
   }
-
   return (
     <span className="absolute right-2 top-2 rounded-full bg-neutral-900/60 backdrop-blur-sm px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm transition-all duration-200">
       {t("stockLabel")}: {stock}
@@ -61,7 +59,6 @@ function StockBadgeInline({ stock, t }: { stock: number; t: (key: string) => str
       </span>
     );
   }
-
   if (stock <= 10) {
     return (
       <span className="shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-700">
@@ -69,7 +66,6 @@ function StockBadgeInline({ stock, t }: { stock: number; t: (key: string) => str
       </span>
     );
   }
-
   return (
     <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-1 text-[10px] font-semibold text-neutral-600">
       {t("stockLabel")}: {stock}
@@ -90,10 +86,7 @@ export default function CashierScreen({
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [paymentMethod, setPaymentMethod] = useState<"cash" | "transfer">(
-    "cash"
-  );
-
+  const [paymentMethod, setPaymentMethod] = useState<"cash" | "transfer">("cash");
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [lastTransactionId, setLastTransactionId] = useState<string | null>(
@@ -106,6 +99,7 @@ export default function CashierScreen({
     productName: string;
     stock: number;
   } | null>(null);
+  const [paidAmount, setPaidAmount] = useState<string>("");
 
   const categories = useMemo(
     () => Array.from(new Set(products.map((p) => p.category.name))),
@@ -124,17 +118,15 @@ export default function CashierScreen({
         .filter(([, qty]) => qty > 0)
         .map(([productId, qty]) => {
           const product = products.find((p) => p.id === productId)!;
-
           return {
             product,
             qty,
           };
         }),
-    [cart, products]
+    [cart, products],
   );
 
   const cartItemCount = cartLines.reduce((sum, l) => sum + l.qty, 0);
-
   const total = cartLines.reduce(
     (sum, l) => sum + l.product.price * l.qty,
     0
@@ -170,7 +162,6 @@ export default function CashierScreen({
         });
         return c;
       }
-
       return {
         ...c,
         [id]: next,
@@ -180,7 +171,6 @@ export default function CashierScreen({
 
   function pay() {
     setMessage(null);
-
     startTransition(async () => {
       try {
         const result = await createPosTransaction(
@@ -191,31 +181,29 @@ export default function CashierScreen({
           })),
           paymentMethod
         );
-
         setCart({});
         setMessage("OK");
         setLastTransactionId(result.id);
         setShowReceipt(true);
       } catch (e) {
-      setMessage(
-        e instanceof Error ? e.message : t("transactionError")
-      );
-    }
+        setMessage(
+          e instanceof Error ? e.message : t("transactionError")
+        );
+      }
     });
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_360px] lg:gap-6 lg:h-[calc(100vh-8rem)]">
-      <div className="flex min-h-0 flex-col">
-        {/* Category pills + view toggle */}
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-white p-2.5 border border-neutral-200/80 shadow-sm transition-all duration-200">
-          <div className="flex flex-1 gap-2 overflow-x-auto scrollbar-none py-0.5">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 lg:h-[calc(100vh-8rem)] min-w-0">
+      <div className="flex-1 flex flex-col min-h-0 min-w-0">
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-white p-2.5 border border-neutral-200/80 shadow-sm transition-all duration-200 min-w-0">
+          <div className="flex-1 gap-2 overflow-x-auto scrollbar-none py-0.5 flex min-w-0">
             <button
               onClick={() => setCategoryFilter(null)}
               className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-all duration-200 active:scale-95 ${!categoryFilter
-                  ? "bg-primary-800 text-white shadow-sm ring-2 ring-primary-800/20"
-                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900"
-                }`}
+                ? "bg-primary-800 text-white shadow-sm ring-2 ring-primary-800/20"
+                : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900"
+              }`}
             >
               {t("allItems")}
             </button>
@@ -225,23 +213,22 @@ export default function CashierScreen({
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
                 className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-all duration-200 active:scale-95 ${categoryFilter === cat
-                    ? "bg-primary-800 text-white shadow-sm ring-2 ring-primary-800/20"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900"
-                  }`}
+                  ? "bg-primary-800 text-white shadow-sm ring-2 ring-primary-800/20"
+                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900"
+              }`}
               >
                 {cat}
               </button>
             ))}
           </div>
-
           <div className="flex shrink-0 items-center gap-1 rounded-xl border border-neutral-200/80 bg-neutral-50/80 p-1">
             <button
               onClick={() => setViewMode("grid")}
               aria-label={t("gridView")}
               className={`flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-200 active:scale-95 ${viewMode === "grid"
-                  ? "bg-white text-primary-800 shadow-sm ring-1 ring-neutral-200/50"
-                  : "text-neutral-400 hover:text-neutral-700"
-                }`}
+                ? "bg-white text-primary-800 shadow-sm ring-1 ring-neutral-200/50"
+                : "text-neutral-400 hover:text-neutral-700"
+              }`}
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
@@ -250,131 +237,129 @@ export default function CashierScreen({
               onClick={() => setViewMode("list")}
               aria-label={t("listView")}
               className={`flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-200 active:scale-95 ${viewMode === "list"
-                  ? "bg-white text-primary-800 shadow-sm ring-1 ring-neutral-200/50"
-                  : "text-neutral-400 hover:text-neutral-700"
-                }`}
+                ? "bg-white text-primary-800 shadow-sm ring-1 ring-neutral-200/50"
+                : "text-neutral-400 hover:text-neutral-700"
+              }`}
             >
               <List className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Product grid/list */}
-        {viewMode === "grid" ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5 overflow-y-auto pr-1 pb-4">
-            {filteredProducts.length === 0 && (
-              <div className="col-span-full py-16 text-center">
-                <PackageSearch className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
-                <p className="text-sm text-neutral-400">{tc("empty")}</p>
-              </div>
-            )}
-
-            {filteredProducts.map((p) => (
-              <div
-                key={p.id}
-                className="group h-full flex flex-col bg-white border border-neutral-200/90 rounded-2xl p-3 shadow-sm hover:shadow-md hover:border-primary-600/40 hover:-translate-y-0.5 transition-all duration-200 ease-out"
-              >
-                {/* Gambar */}
-                <div className="relative h-28 shrink-0 rounded-xl bg-neutral-100 mb-2.5 overflow-hidden">
-                  <StockBadge stock={p.stock} t={t} />
-
-                  {p.imageUrl ? (
-                    <img
-                      src={p.imageUrl}
-                      alt={p.name}
-                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-xs text-neutral-400">
-                      {t("noImage")}
-                    </div>
-                  )}
+        <div className="flex-1 min-h-0 min-w-0 mt-4 overflow-hidden w-full">
+          {viewMode === "grid" ? (
+            <div
+              className="grid gap-3 h-full overflow-y-auto pr-1 pb-4 scrollbar-thin w-full"
+              style={{
+                gridTemplateColumns: "repeat(auto-fill, minmax(155px, 1fr))",
+                alignContent: "start",
+              }}
+            >
+              {filteredProducts.length === 0 && (
+                <div className="col-span-full py-16 text-center">
+                  <PackageSearch className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
+                  <p className="text-sm text-neutral-400">{tc("empty")}</p>
                 </div>
-
-                {/* Nama produk */}
-                <div className="h-10 shrink-0 text-sm font-medium text-primary-900 leading-snug line-clamp-2">
-                  {p.name}
-                </div>
-
-                {/* Harga */}
-                <div className="h-6 shrink-0 mt-1.5 text-base font-bold text-primary-700">
-                  {tc("currencyPrefix")}
-                  {p.price.toLocaleString("id-ID")}
-                </div>
-
-                {/* Button */}
-                <button
-                  onClick={() => addToCart(p.id)}
-                  disabled={p.stock <= 0}
-                  className="mt-2.5 w-full shrink-0 flex items-center justify-center gap-1.5 bg-primary-800 text-white rounded-xl py-2 text-xs font-semibold shadow-sm hover:bg-primary-900 active:scale-95 transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none"
+              )}
+              {filteredProducts.map((p) => (
+                <div
+                  key={p.id}
+                  className="group h-full flex flex-col bg-white border border-neutral-200/90 rounded-2xl p-3 shadow-sm hover:shadow-md hover:border-primary-600/40 hover:-translate-y-0.5 transition-all duration-200"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                   {t("add")}
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2.5 overflow-y-auto pr-1 pb-4">
-            {filteredProducts.length === 0 && (
-              <div className="py-16 text-center">
-                <PackageSearch className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
-                <p className="text-sm text-neutral-400">{tc("empty")}</p>
-              </div>
-            )}
+                  <div className="relative h-28 shrink-0 rounded-xl bg-neutral-100 mb-2.5 overflow-hidden">
+                    <StockBadge stock={p.stock} t={t} />
+                    {p.imageUrl ? (
+                      <img
+                        src={p.imageUrl}
+                        alt={p.name}
+                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-xs text-neutral-400">
+                        {t("noImage")}
+                      </div>
+                    )}
+                  </div>
 
-            {filteredProducts.map((p) => (
-              <div
-                key={p.id}
-                className="group flex items-center gap-3 rounded-2xl border border-neutral-200/90 bg-white p-3 shadow-sm hover:shadow-md hover:border-primary-600/40 transition-all duration-200"
-              >
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
-                  {p.imageUrl ? (
-                    <img
-                      src={p.imageUrl}
-                      alt={p.name}
-                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[9px] text-neutral-400">
-                      {t("noImage")}
-                    </div>
-                  )}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium text-primary-900">
+                  <div className="h-10 shrink-0 text-sm font-medium text-primary-900 line-clamp-2">
                     {p.name}
                   </div>
 
-                  <div className="text-xs text-neutral-400">
-                    {p.category.name}
+                  <div className="h-6 shrink-0 mt-1.5 text-base font-bold text-primary-700">
+                    {tc("currencyPrefix")}
+                    {p.price.toLocaleString("id-ID")}
+                  </div>
+
+                  <button
+                    onClick={() => addToCart(p.id)}
+                    disabled={p.stock <= 0}
+                    className="mt-auto w-full shrink-0 flex items-center justify-center gap-1.5 bg-primary-800 text-white rounded-xl py-2 text-xs font-semibold shadow-sm hover:bg-primary-900 active:scale-95 transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    {t("add")}
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5 h-full overflow-y-auto pr-1 pb-4 scrollbar-thin">
+              {filteredProducts.length === 0 && (
+                <div className="py-16 text-center">
+                  <PackageSearch className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
+                  <p className="text-sm text-neutral-400">{tc("empty")}</p>
+                </div>
+              )}
+              {filteredProducts.map((p) => (
+                <div
+                  key={p.id}
+                  className="flex items-center gap-3 rounded-2xl border border-neutral-200/90 bg-white p-3 shadow-sm hover:shadow-md hover:border-primary-600/40 transition-all duration-200"
+                >
+                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
+                    {p.imageUrl ? (
+                      <img
+                        src={p.imageUrl}
+                        alt={p.name}
+                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-[9px] text-neutral-400">
+                        {t("noImage")}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium text-primary-900">
+                      {p.name}
+                    </div>
+
+                    <div className="text-xs text-neutral-400">
+                      {p.category.name}
+                    </div>
+
+                    <div className="shrink-0 text-sm font-bold text-primary-700">
+                      {tc("currencyPrefix")}
+                      {p.price.toLocaleString("id-ID")}
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-2">
+                    <StockBadgeInline stock={p.stock} t={t} />
+                    <button
+                      onClick={() => addToCart(p.id)}
+                      disabled={p.stock <= 0}
+                      className="p-2 bg-primary-800 text-white rounded-lg hover:bg-primary-900 active:scale-95 transition-all disabled:opacity-40"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-
-                <div className="shrink-0 text-sm font-bold text-primary-700">
-                  {tc("currencyPrefix")}
-                  {p.price.toLocaleString("id-ID")}
-                </div>
-
-                <StockBadgeInline stock={p.stock} t={t} />
-
-                <button
-                  onClick={() => addToCart(p.id)}
-                  disabled={p.stock <= 0}
-                  className="flex items-center gap-1 shrink-0 rounded-xl bg-primary-800 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primary-900 active:scale-95 transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                   {t("add")}
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Cart panel */}
-      <div className="flex flex-col rounded-2xl border border-neutral-200/90 bg-white p-4 shadow-sm transition-all duration-200">
+      <div className="flex flex-col rounded-2xl border border-neutral-200/90 bg-white p-4 shadow-sm transition-all duration-200 min-w-0 lg:w-[320px] lg:shrink-0 h-full overflow-hidden">
         <div className="mb-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-4 h-4 text-primary-800" />
@@ -386,7 +371,7 @@ export default function CashierScreen({
           </span>
         </div>
 
-        <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
+        <div className="flex-1 space-y-2.5 overflow-y-auto pr-1 scrollbar-thin">
           {cartLines.length === 0 && (
             <div className="py-12 text-center">
               <ShoppingBag className="w-8 h-8 text-neutral-300 mx-auto mb-2 opacity-60" />
@@ -401,7 +386,7 @@ export default function CashierScreen({
               key={product.id}
               className="flex items-center justify-between text-sm bg-neutral-50/60 rounded-xl p-2.5 border border-neutral-100 hover:border-neutral-200 transition-all duration-150 animate-fade-in"
             >
-              <div className="min-w-0 pr-2">
+              <div className="min-w-0 pr-2 flex-1">
                 <div className="truncate font-medium text-primary-900">
                   {product.name}
                 </div>
@@ -454,12 +439,11 @@ export default function CashierScreen({
             <div className="relative">
               <select
                 value={paymentMethod}
-                onChange={(e) =>
-                  setPaymentMethod(
-                    e.target.value as "cash" | "transfer"
-                  )
-                }
-                className="w-full appearance-none rounded-xl border border-neutral-200 bg-neutral-50/50 px-3.5 py-2.5 text-sm text-neutral-800 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-primary-700/10 focus:border-primary-600 focus:bg-white"
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setPaymentMethod(v === "transfer" ? "transfer" : "cash");
+                }}
+                className="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary-800/10 transition-all appearance-none"
               >
                 <option value="cash">{t("cash")}</option>
                 <option value="transfer">{t("transfer")}</option>
@@ -482,78 +466,56 @@ export default function CashierScreen({
             </div>
           </div>
 
-          {message === "OK" && lastTransactionId && (
-            <div className="space-y-2 rounded-xl border border-green-200 bg-green-50/80 p-3 animate-fade-in shadow-xs">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-green-800">
-                <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
-                <span>{t("transactionSaved")}</span>
+          {paymentMethod === "cash" && (
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-neutral-600">
+                {t("paymentAmount")}
+              </label>
+              <input
+                type="number"
+                value={paidAmount}
+                onChange={(e) => setPaidAmount(e.target.value)}
+                className="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary-800/10 transition-all"
+                placeholder="0"
+              />
+              <div className="flex justify-between items-center text-xs font-medium">
+                <span className="text-neutral-500">{t("change")}</span>
+                <span className={`text-sm ${Number(paidAmount) - total >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {tc("currencyPrefix")} {Math.max(0, Number(paidAmount) - total).toLocaleString("id-ID")}
+                </span>
               </div>
             </div>
           )}
 
           {message && message !== "OK" && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs text-red-600 animate-fade-in">
+            <div className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs text-red-600 animate-fade-in flex items-center gap-2">
+              <AlertCircle className="w-3.5 h-3.5" />
               {message}
             </div>
           )}
 
           <button
             onClick={pay}
-            disabled={cartLines.length === 0 || isPending}
-            className="w-full rounded-xl bg-primary-800 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary-900 active:scale-[0.98] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none"
+            disabled={cartLines.length === 0 || isPending || (paymentMethod === "cash" && Number(paidAmount) < total)}
+            className="w-full rounded-xl bg-primary-800 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary-900 active:scale-[0.98] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {isPending ? tc("loading") : t("pay")}
           </button>
+
+          {showReceipt && lastTransactionId && (
+            <ReceiptModal
+              transactionId={lastTransactionId}
+              paidAmount={paidAmount}
+              onClose={() => {
+                setShowReceipt(false);
+                setLastTransactionId(null);
+                setMessage(null);
+                setPaidAmount("");
+              }}
+            />
+          )}
         </div>
       </div>
-
-      {showReceipt && lastTransactionId && (
-        <ReceiptModal
-          transactionId={lastTransactionId}
-          onClose={() => setShowReceipt(false)}
-        />
-      )}
-
-      {stockModal?.show && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-fade-in"
-          onClick={() => setStockModal(null)}
-        >
-          <div
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl text-center space-y-4 border border-neutral-100"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
-              <AlertCircle className="h-7 w-7" />
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="text-lg font-bold text-neutral-900">
-                {stockModal.stock <= 0 ? t("outOfStock") : "Stok Tidak Mencukupi"}
-              </h3>
-              <p className="text-sm text-neutral-600">
-                {stockModal.stock <= 0 ? (
-                  <>
-                    Stok produk <span className="font-semibold text-neutral-800">{stockModal.productName}</span> telah habis.
-                  </>
-                ) : (
-                  <>
-                    Jumlah pesanan melebihi sisa stok <span className="font-semibold text-neutral-800">{stockModal.productName}</span> ({stockModal.stock} tersisa).
-                  </>
-                )}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setStockModal(null)}
-              className="w-full rounded-xl bg-primary-800 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-900 transition active:scale-95"
-            >
-              Tutup
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -50,17 +50,18 @@ function StockBadge({ stock, unit, t }: { stock: number; unit: string; t: (key: 
     );
   }
 
+  const unitLabel = unit ? unit.charAt(0).toUpperCase() + unit.slice(1) : "";
   if (stock <= 10) {
     return (
       <span className="absolute right-2 top-2 rounded-full bg-[#E8890C] px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm sm:right-2.5 sm:top-2.5 sm:px-2.5 sm:py-1">
-        {t("remaining")} {stock} {unit}
+        {t("remaining")} {stock} {unitLabel}
       </span>
     );
   }
 
   return (
     <span className="absolute right-2 top-2 rounded-full bg-[#149D50] px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm sm:right-2.5 sm:top-2.5 sm:px-2.5 sm:py-1">
-      {t("remaining")} {stock} {unit}
+      {t("remaining")} {stock} {unitLabel}
     </span>
   );
 }
@@ -90,10 +91,10 @@ export default async function KatalogPage({
     ...(q ? { name: { contains: q } } : {}),
   };
 
-  const [products, totalCount, categories] = await Promise.all([
+  const [productsRaw, totalCount, categories] = await Promise.all([
     prisma.product.findMany({
       where,
-      include: { category: true },
+      include: { category: true, batches: true },
       orderBy,
       skip,
       take: PAGE_SIZE,
@@ -101,6 +102,11 @@ export default async function KatalogPage({
     prisma.product.count({ where }),
     getCategories(),
   ]);
+
+  const products = productsRaw.map((p) => ({
+    ...p,
+    stock: p.batches.reduce((sum, b) => sum + b.qty, 0),
+  }));
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 

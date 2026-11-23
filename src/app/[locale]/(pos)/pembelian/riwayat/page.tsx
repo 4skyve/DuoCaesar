@@ -4,6 +4,8 @@ import { getPurchases } from "@/actions/purchase";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import PurchaseHistoryTable from "./components/PurchaseHistoryTable";
+import PageHeader from "@/components/pos/PageHeader";
+import { History } from "lucide-react";
 
 export default async function RiwayatPembelianPage({
   params,
@@ -41,25 +43,20 @@ export default async function RiwayatPembelianPage({
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         {/* Header */}
-        <div className="flex items-start justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-medium text-neutral-400 uppercase tracking-wider">
-              <span>Logistik & Pengadaan</span>
-              <span>•</span>
-              <span>Inventori Masuk</span>
-            </div>
-            <h1 className="text-3xl font-bold text-primary-800">Riwayat Pembelian</h1>
-            <p className="text-neutral-500 text-sm">Daftar transaksi stok masuk dan retur ke supplier</p>
-          </div>
-          
-          <Link
-            href={`/${locale}/pembelian`}
-            className="flex items-center gap-2 px-5 py-2.5 bg-primary-900 text-white rounded-xl text-sm font-bold hover:bg-primary-800 transition shadow-sm"
-          >
-            <span className="text-lg">+</span>
-            Catat Pembelian Baru
-          </Link>
-        </div>
+        <PageHeader
+          title="Riwayat Pembelian"
+          subtitle="Daftar transaksi stok masuk dan retur ke supplier"
+          icon={<History className="w-7 h-7 text-[#182235]" />}
+          action={
+            <Link
+              href={`/${locale}/pembelian`}
+              className="flex items-center gap-2 px-5 py-2.5 bg-primary-900 text-white rounded-xl text-sm font-bold hover:bg-primary-800 transition shadow-sm"
+            >
+              <span className="text-lg">+</span>
+              Catat Pembelian Baru
+            </Link>
+          }
+        />
 
         <PurchaseHistoryTable
           purchases={purchases}

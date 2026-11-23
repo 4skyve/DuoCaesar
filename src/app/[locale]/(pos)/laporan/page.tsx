@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { getTopSellingProducts, getLowInterestProducts } from "@/actions/product";
 import DateFilter from "../riwayat/DateFilter";
 import ExportButtons from "./ExportButtons";
+import PageHeader from "@/components/pos/PageHeader";
+import { BarChart3 } from "lucide-react";
 
 const PER_PAGE = 10;
 
@@ -444,15 +446,11 @@ export default async function LaporanPage({
   return (
     <div className="space-y-5">
       {/* HEADER */}
-      <div>
-        <h1 className="text-2xl font-bold text-primary-800">
-          {t("title")}
-        </h1>
-
-        <p className="text-sm text-neutral-500 mt-1">
-          {t("subtitle")}
-        </p>
-      </div>
+      <PageHeader
+        title={t("title")}
+        subtitle={t("subtitle")}
+        icon={<BarChart3 className="w-7 h-7 text-[#182235]" />}
+      />
 
         {/* TAB + FILTER */}
 

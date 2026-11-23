@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { getStoreSetting } from "@/actions/setting";
 import SettingsForm from "./SettingsForm";
+import PageHeader from "@/components/pos/PageHeader";
+import { Settings } from "lucide-react";
 
 export default async function PengaturanPage({
   params,
@@ -18,13 +20,11 @@ export default async function PengaturanPage({
 
   return (
     <div className="max-w-[1100px] space-y-1">
-      <h1 className="text-xl font-bold text-neutral-900">
-        {t("title")}
-      </h1>
-
-      <p className="text-sm text-neutral-500 mb-5">
-        {t("subtitle")}
-      </p>
+      <PageHeader
+        title={t("title")}
+        subtitle={t("subtitle")}
+        icon={<Settings className="w-7 h-7 text-[#182235]" />}
+      />
 
       <SettingsForm
         locale={locale}

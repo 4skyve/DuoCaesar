@@ -9,6 +9,8 @@ import RiwayatRowActions from "./RiwayatRowActions";
 import RiwayatSortSelect from "./RiwayatSortSelect";
 import KasirFilterSelect from "./KasirFilterSelect";
 import PaymentFilterSelect from "./PaymentFilterSelect";
+import PageHeader from "@/components/pos/PageHeader";
+import { Receipt } from "lucide-react";
 
 export default async function RiwayatPage({
   params,
@@ -156,29 +158,31 @@ export default async function RiwayatPage({
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="flex items-start justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-primary-800">{t("title")}</h1>
-          <p className="text-sm text-neutral-500 mt-1">
-            {isAdmin
-              ? "Kelola dan lihat seluruh riwayat transaksi"
-              : "Riwayat transaksi Anda"}
-          </p>
-        </div>
-
-        {isAdmin && (
-          <div className="flex items-center gap-3">
-            <DateFilter startDate={startDate} endDate={endDate} />
-            <div className="relative group">
-              <button type="button" className="px-4 py-2 rounded-lg bg-primary-700 text-white text-sm hover:bg-primary-800 transition">Export</button>
-              <div className="absolute right-0 mt-2 w-32 bg-white border border-neutral-100 shadow-xl rounded-xl overflow-hidden hidden group-hover:block z-20 animate-scale-in">
-                <a href={`/api/export/pdf${buildQuery()}`} className="block px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50">PDF</a>
-                <a href={`/api/export/excel${buildQuery()}`} className="block px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50">Excel</a>
+      <PageHeader
+        title={t("title")}
+        subtitle={
+          isAdmin
+            ? "Kelola dan lihat seluruh riwayat transaksi"
+            : "Riwayat transaksi Anda"
+        }
+        icon={
+          <Receipt className="w-7 h-7 text-[#182235]" />
+        }
+        action={
+          isAdmin ? (
+            <div className="flex items-center gap-3">
+              <DateFilter startDate={startDate} endDate={endDate} />
+              <div className="relative group">
+                <button type="button" className="px-4 py-2 rounded-lg bg-primary-700 text-white text-sm hover:bg-primary-800 transition">Export</button>
+                <div className="absolute right-0 mt-2 w-32 bg-white border border-neutral-100 shadow-xl rounded-xl overflow-hidden hidden group-hover:block z-20 animate-scale-in">
+                  <a href={`/api/export/pdf${buildQuery()}`} className="block px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50">PDF</a>
+                  <a href={`/api/export/excel${buildQuery()}`} className="block px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50">Excel</a>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* STAT CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

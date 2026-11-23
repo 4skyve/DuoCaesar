@@ -3,6 +3,8 @@ import { getUsers } from "@/actions/user";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import UserManager from "./UserManager";
+import PageHeader from "@/components/pos/PageHeader";
+import { Users } from "lucide-react";
 
 export default async function PenggunaPage({
   params,
@@ -26,15 +28,11 @@ export default async function PenggunaPage({
 
   return (
     <div className="space-y-4 max-w-4xl">
-      <div>
-        <h1 className="text-xl font-bold text-primary-800">
-          {t("title")}
-        </h1>
-
-        <p className="text-sm text-neutral-400">
-          {t("subtitle")}
-        </p>
-      </div>
+      <PageHeader
+        title={t("title")}
+        subtitle={t("subtitle")}
+        icon={<Users className="w-7 h-7 text-[#182235]" />}
+      />
 
       <UserManager
         locale={locale}

@@ -110,10 +110,13 @@
   "increaseQuantity": "Tambah jumlah",
   "transactionError": "Terjadi kesalahan saat menyimpan transaksi",
   "gridView": "Tampilan grid",
-  "listView": "Tampilan list"
+  "listView": "Tampilan list",
+  "paymentAmount": "Jumlah Dibayar",
+  "change": "Kembalian"
   },
   "produk": {
     "title": "Produk",
+    "subtitle": "Kelola produk yang tampil di POS dan katalog",
     "addProduct": "Tambah Produk",
     "addProductDesc": "Tambahkan produk baru ke katalog.",
     "name": "Nama Produk",

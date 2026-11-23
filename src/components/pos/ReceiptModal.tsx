@@ -11,10 +11,12 @@ export default function ReceiptModal({
   transactionId,
   onClose,
   showOnlyItems = false,
+  paidAmount,
 }: {
   transactionId: string;
   onClose: () => void;
   showOnlyItems?: boolean;
+  paidAmount?: string;
 }) {
   const [data, setData] = useState<ReceiptData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -98,6 +100,19 @@ export default function ReceiptModal({
                     <span>{t("paymentLabel")}</span>
                     <span className="uppercase">{data.transaction.paymentMethod}</span>
                   </div>
+
+                  {data.transaction.paymentMethod === "cash" && paidAmount && (
+                    <>
+                      <div className="flex justify-between mt-1">
+                        <span>{t("paymentAmount")}</span>
+                        <span>Rp{Number(paidAmount).toLocaleString("id-ID")}</span>
+                      </div>
+                      <div className="flex justify-between mt-1 font-bold">
+                        <span>{t("change")}</span>
+                        <span>Rp{Math.max(0, Number(paidAmount) - data.transaction.total).toLocaleString("id-ID")}</span>
+                      </div>
+                    </>
+                  )}
 
                   {data.setting.receiptHeader && (
                     <>

@@ -39,7 +39,6 @@ interface PurchaseHistoryTableProps {
 export default function PurchaseHistoryTable({ purchases, locale, filters }: PurchaseHistoryTableProps) {
   const router = useRouter();
   const [isRefunding, setIsRefunding] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
   const [status, setStatus] = useState(filters?.status || "Semua Status");
   const [startDate, setStartDate] = useState(filters?.startDate || "");
   const [endDate, setEndDate] = useState(filters?.endDate || "");
@@ -82,14 +81,10 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
     setStartDate("");
     setEndDate("");
     setStatus("Semua Status");
-    setSearch("");
     router.push(`/${locale}/pembelian/riwayat`);
   }
 
-  const filteredItems = purchases.items.filter(item => 
-    item.purchaseNumber.toLowerCase().includes(search.toLowerCase()) ||
-    item.supplier.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredItems = purchases.items;
 
   return (
     <div className="space-y-6">
@@ -149,17 +144,6 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
 
       {/* Filters Bar */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex-1 min-w-[300px] relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" width={18} height={18} />
-          <input
-            type="text"
-            placeholder="Cari No. PO, Supplier..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-11 pr-4 py-3 bg-[#fcfcfc] border border-neutral-200 rounded-xl text-sm focus:ring-4 focus:ring-primary-50 focus:border-primary-200 outline-none transition"
-          />
-        </div>
-
         <div className="flex items-center gap-2 bg-[#fcfcfc] border border-neutral-200 rounded-xl px-3 py-1.5">
           <Filter className="text-neutral-400" width={16} height={16} />
           <select 

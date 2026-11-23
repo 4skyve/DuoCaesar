@@ -111,10 +111,13 @@
     "increaseQuantity": "Increase quantity",
     "transactionError": "An error occurred while saving the transaction",
     "gridView": "Grid view",
-    "listView": "List view"
+    "listView": "List view",
+    "paymentAmount": "Amount Paid",
+    "change": "Change"
     },
   "produk": {
     "title": "Products",
+    "subtitle": "Manage products shown in POS and catalog",
     "addProduct": "Add Product",
     "addProductDesc": "Add new product to catalog.",
     "name": "Product Name",

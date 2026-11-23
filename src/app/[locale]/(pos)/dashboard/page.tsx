@@ -2,8 +2,9 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Banknote, Receipt, ClipboardList, Monitor, Camera, ArrowUpRight } from "lucide-react";
+import { Banknote, Receipt, ClipboardList, Monitor, Camera, ArrowUpRight, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
+import PageHeader from "@/components/pos/PageHeader";
 
 export default async function DashboardPage({
   params,
@@ -68,12 +69,11 @@ export default async function DashboardPage({
     return (
       <div className="space-y-6">
         {/* HEADER */}
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-[#182235]">{t("mainTitle")}</h1>
-            <p className="text-sm text-neutral-500">{t("dailySummary")}</p>
-          </div>
-        </div>
+        <PageHeader
+          title="Dashboard"
+          subtitle="Ringkasan aktivitas dan performa bisnis Anda"
+          icon={<LayoutDashboard className="w-7 h-7 text-[#182235]" />}
+        />
 
         {/* TOP CARDS */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
