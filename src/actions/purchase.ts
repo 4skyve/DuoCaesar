@@ -158,6 +158,7 @@ export async function createPurchase(
       purchasePrice: number;
       discountType: DiscountType;
       discountValue: number;
+      expiredDate?: string;
     }[];
     discountGrand: number;
     note?: string;
@@ -203,6 +204,7 @@ export async function createPurchase(
       discountType: item.discountType,
       discountValue: item.discountValue,
       subtotal: itemSubtotal,
+      expiredDate: item.expiredDate ? new Date(item.expiredDate) : null,
     });
   }
 
@@ -230,18 +232,27 @@ export async function createPurchase(
           create: itemsData,
         },
       },
+      include: {
+        items: true
+      }
     });
 
-    // Update stock and create StockMovement for each item
-    for (const item of itemsData) {
-      await tx.product.update({
-        where: { id: item.productId },
-        data: { stock: { increment: item.qty } },
+    // Create StockBatch and StockMovement for each item
+    for (const item of purchaseData.items) {
+      const batch = await tx.stockBatch.create({
+        data: {
+          productId: item.productId,
+          purchaseItemId: item.id,
+          qty: item.qty,
+          initialQty: item.qty,
+          expiredDate: item.expiredDate,
+        }
       });
 
       await tx.stockMovement.create({
         data: {
           productId: item.productId,
+          stockBatchId: batch.id,
           createdBy: session.userId,
           qty: item.qty,
           type: "purchase",
@@ -284,7 +295,6 @@ export async function cancelPurchase(locale: string, purchaseId: string) {
 
   // Reverse stock update (atomic transaction)
   await prisma.$transaction(async (tx) => {
-    // Update stock for each item
     for (const item of purchase.items) {
       // Calculate nominal per item (harga satuan setelah diskon × qty)
       let effectivePrice = item.purchasePrice;
@@ -305,20 +315,41 @@ export async function cancelPurchase(locale: string, purchaseId: string) {
         },
       });
 
+      // Update stock for each item
       await tx.product.update({
         where: { id: item.productId },
         data: { stock: { decrement: item.qty } },
       });
 
-      await tx.stockMovement.create({
-        data: {
-          productId: item.productId,
-          createdBy: session.userId,
-          qty: -item.qty,
-          type: "purchase_return",
-          note: `Retur pembelian ${purchase.purchaseNumber}`,
-        },
-      });
+      // Create stock movement with batch info if available
+      if (item.batchId) {
+        await tx.stockBatch.update({
+          where: { id: item.batchId },
+          data: { qty: { increment: item.qty } },
+        });
+
+        await tx.stockMovement.create({
+          data: {
+            productId: item.productId,
+            stockBatchId: item.batchId,
+            createdBy: session.userId,
+            qty: -item.qty,
+            type: "purchase_return",
+            note: `Retur pembelian ${purchase.purchaseNumber}`,
+          },
+        });
+      } else {
+        // Fallback for old purchases without batch info
+        await tx.stockMovement.create({
+          data: {
+            productId: item.productId,
+            createdBy: session.userId,
+            qty: -item.qty,
+            type: "purchase_return",
+            note: `Retur pembelian ${purchase.purchaseNumber}`,
+          },
+        });
+      }
     }
 
     // Update purchase status
@@ -404,16 +435,35 @@ export async function returnPurchaseItems(
         data: { stock: { decrement: ret.qty } },
       });
 
-      // Create stock movement
-      await tx.stockMovement.create({
-        data: {
-          productId: item.productId,
-          createdBy: session.userId,
-          qty: -ret.qty,
-          type: "purchase_return",
-          note: `Retur parsial ${purchase.purchaseNumber}: ${ret.reason || "Tidak layak"}`,
-        },
-      });
+      // Create stock movement with batch info if available
+      if (item.batchId) {
+        await tx.stockBatch.update({
+          where: { id: item.batchId },
+          data: { qty: { decrement: ret.qty } },
+        });
+
+        await tx.stockMovement.create({
+          data: {
+            productId: item.productId,
+            stockBatchId: item.batchId,
+            createdBy: session.userId,
+            qty: -ret.qty,
+            type: "purchase_return",
+            note: `Retur parsial ${purchase.purchaseNumber}: ${ret.reason || "Tidak layak"}`,
+          },
+        });
+      } else {
+        // Fallback for old purchases without batch info
+        await tx.stockMovement.create({
+          data: {
+            productId: item.productId,
+            createdBy: session.userId,
+            qty: -ret.qty,
+            type: "purchase_return",
+            note: `Retur parsial ${purchase.purchaseNumber}: ${ret.reason || "Tidak layak"}`,
+          },
+        });
+      }
     }
   });
 

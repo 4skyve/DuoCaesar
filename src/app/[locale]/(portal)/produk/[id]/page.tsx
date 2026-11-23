@@ -11,8 +11,6 @@ export async function generateStaticParams() {
     select: { id: true },
   });
 
-  // Karena pakai next-intl, kita butuh locale juga. 
-  // Untuk sementara kita return ID-nya saja, Next.js akan handle sisanya atau fallback.
   return products.map((p) => ({ id: p.id }));
 }
 
@@ -56,17 +54,23 @@ export default async function ProductDetailPage({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale, id } = await params;
-  const product = await prisma.product.findUnique({
+
+  const productRaw = await prisma.product.findUnique({
     where: { id },
-    include: { category: true },
+    include: { category: true, batches: true },
   });
-  if (!product || product.status !== "active") notFound();
+  if (!productRaw || productRaw.status !== "active") notFound();
+
+  const product = {
+    ...productRaw,
+    stock: productRaw.batches.reduce((sum, b) => sum + b.qty, 0),
+  };
 
   const t = await getTranslations({ locale, namespace: "productDetail" });
   const tc = await getTranslations({ locale, namespace: "common" });
   const tNav = await getTranslations({ locale, namespace: "portalNav" });
 
-  const unit = (product as any).unit ?? "Pcs";
+  const unit = product.unit ?? "Pcs";
   const imageUrl = (product as any).imageUrl ?? placeholderImage;
   const isOut = product.stock <= 0;
   const isLow = !isOut && product.stock <= 10;
@@ -82,14 +86,13 @@ export default async function ProductDetailPage({
       categoryId: product.categoryId,
       id: { not: product.id },
     },
-    include: { category: true },
+    include: { category: true, batches: true },
     orderBy: { name: "asc" },
     take: 4,
   });
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 py-12">
-
+    <div className="mx-auto max-w-[1200px] px-6 py-12">
       {/* Breadcrumb row */}
       <AnimateOnScroll y={10}>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -120,7 +123,6 @@ export default async function ProductDetailPage({
 
       {/* Main product section */}
       <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 items-start">
-
         <AnimateOnScroll delay={80} y={16}>
           <div className="relative aspect-square w-full max-w-[480px] overflow-hidden rounded-3xl border border-neutral-100 bg-white shadow-sm">
             {isOut && (
@@ -172,27 +174,39 @@ export default async function ProductDetailPage({
               )}
             </div>
 
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#22C55E] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:scale-[1.02] hover:bg-[#1FAF52] active:scale-95"
+            {isOut ? (
+              <button
+                type="button"
+                disabled
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-neutral-200 px-6 py-3 text-sm font-semibold text-neutral-500 cursor-not-allowed"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.5A10 10 0 1 0 12 2Zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1a13.5 13.5 0 0 1-3.8-2.3 11.7 11.7 0 0 1-2.4-2.9c-.6-1-1.1-2-.9-2.9.1-.5.6-1.2 1-1.4.3-.2.7-.2 1 0l.9 1.8c.1.2.1.4 0 .6l-.5.8c-.1.2-.1.4 0 .6a7 7 0 0 0 3.2 3l.7-.7c.2-.2.4-.2.6-.1l1.8.9c.3.2.4.6.3.9Z" />
+                </svg>
+                {t("orderViaWA")}
+              </button>
+            ) : (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#22C55E] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:scale-[1.02] hover:bg-[#1FAF52] active:scale-95"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.5A10 10 0 1 0 12 2Zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1a13.5 13.5 0 0 1-3.8-2.3 11.7 11.7 0 0 1-2.4-2.9c-.6-1-1.1-2-.9-2.9.1-.5.6-1.2 1-1.4.3-.2.7-.2 1 0l.9 1.8c.1.2.1.4 0 .6l-.5.8c-.1.2-.1.4 0 .6a7 7 0 0 0 3.2 3l.7-.7c.2-.2.4-.2.6-.1l1.8.9c.3.2.4.6.3.9Z" />
                 </svg>
                 {t("orderViaWA")}
               </a>
-              <p className="mt-2.5 text-[13px] text-[#8891A3]">
-                {t("orderViaWAHint")}
-              </p>
+            )}
+            <p className="mt-2.5 text-[13px] text-[#8891A3]">
+              {t("orderViaWAHint")}
+            </p>
           </div>
         </AnimateOnScroll>
       </div>
 
       {/* Deskripsi + Informasi Produk */}
       <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 lg:grid-cols-[1fr_380px] lg:gap-8">
-
         <AnimateOnScroll delay={100} y={16}>
           <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
             <h2 className="text-base font-bold text-[#0E2F55] sm:text-lg">{t("productDesc")}</h2>
@@ -263,17 +277,18 @@ export default async function ProductDetailPage({
             </div>
           </AnimateOnScroll>
 
-          <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] sm:gap-4">
+          <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] sm:gap-4">
             {relatedProducts.map((rp, index) => {
-              const rpUnit = (rp as any).unit ?? "Pcs";
+              const rpUnit = rp.unit ?? "Pcs";
+              const rpStock = rp.batches.reduce((sum, b) => sum + b.qty, 0);
               return (
                 <AnimateOnScroll key={rp.id} delay={Math.min(index * 60, 320)} y={16}>
                   <Link
                     href={`/${locale}/produk/${rp.id}`}
-                    className="block overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-shadow duration-200 ease-out hover:shadow-md"
+                    className="flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-shadow duration-200 ease-out hover:shadow-md"
                   >
                     <div className="relative aspect-square overflow-hidden bg-neutral-100">
-                      <RelatedStockBadge stock={rp.stock} />
+                      <RelatedStockBadge stock={rpStock} />
                       <Image
                         src={(rp as any).imageUrl || relatedPlaceholderImages[index % relatedPlaceholderImages.length]}
                         alt={rp.name}
@@ -282,18 +297,20 @@ export default async function ProductDetailPage({
                         className="h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-105"
                       />
                     </div>
-                    <div className="p-2.5 sm:p-3.5">
+                    <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
                       <p className="text-[10px] font-bold uppercase tracking-wide text-[#8891A3]">
                         {rp.category.name}
                       </p>
-                      <h3 className="mt-0.5 line-clamp-2 text-[12.5px] font-semibold leading-tight text-[#182235] sm:text-sm">
+                      <h3 className="mt-0.5 min-h-[35px] line-clamp-2 text-[12.5px] font-semibold leading-[1.4] text-[#182235] sm:text-sm sm:leading-[1.4]">
                         {rp.name}
                       </h3>
-                      <p className="mt-2 text-[13px] font-bold text-[#1F416B] sm:text-[15px]">
-                        {tc("currencyPrefix")}
-                        {rp.price.toLocaleString("id-ID")}
-                        <span className="ml-1 text-[10px] font-normal text-neutral-400">/ {rpUnit}</span>
-                      </p>
+                      <div className="mt-auto pt-3">
+                        <p className="text-[13px] font-bold text-[#1F416B] sm:text-[15px]">
+                          {tc("currencyPrefix")}
+                          {rp.price.toLocaleString("id-ID")}
+                          <span className="ml-1 text-[10px] font-normal text-neutral-400">/ {rpUnit}</span>
+                        </p>
+                      </div>
                     </div>
                   </Link>
                 </AnimateOnScroll>
@@ -302,7 +319,6 @@ export default async function ProductDetailPage({
           </div>
         </div>
       )}
-
     </div>
   );
 }

@@ -22,7 +22,6 @@ export async function POST(req: NextRequest) {
         categoryId,
         unit,
         price: parseInt(price),
-        stock: 0,
         status: "active",
       },
     });

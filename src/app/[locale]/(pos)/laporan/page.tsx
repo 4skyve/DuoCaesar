@@ -359,17 +359,22 @@ export default async function LaporanPage({
 
   /*DATA STOK*/
 
-  const lowStock = await prisma.product.findMany({
+  const allActiveForStock = await prisma.product.findMany({
     where: {
       status: "active",
-      stock: {
-        lte: 5,
-      },
     },
-    orderBy: {
-      stock: "asc",
+    include: {
+      batches: true,
     },
   });
+
+  const lowStock = allActiveForStock
+    .map((product) => ({
+      ...product,
+      stock: product.batches.reduce((sum, b) => sum + b.qty, 0),
+    }))
+    .filter((product) => product.stock <= 5)
+    .sort((a, b) => a.stock - b.stock);
 
   /*DATA EXPIRED*/
 
@@ -379,32 +384,50 @@ export default async function LaporanPage({
     now2.getTime() + 7 * 24 * 60 * 60 * 1000
   );
 
-  const [expired, expiringSoon] = await Promise.all([
-    prisma.product.findMany({
+  const [expiredBatches, expiringSoonBatches] = await Promise.all([
+    prisma.stockBatch.findMany({
       where: {
-        status: "active",
+        qty: { gt: 0 },
         expiredDate: {
           lt: now2,
         },
+      },
+      include: {
+        product: true,
       },
       orderBy: {
         expiredDate: "asc",
       },
     }),
 
-    prisma.product.findMany({
+    prisma.stockBatch.findMany({
       where: {
-        status: "active",
+        qty: { gt: 0 },
         expiredDate: {
           gte: now2,
           lte: sevenDaysLater,
         },
+      },
+      include: {
+        product: true,
       },
       orderBy: {
         expiredDate: "asc",
       },
     }),
   ]);
+
+  const expired = expiredBatches.map(b => ({
+    ...b.product,
+    expiredDate: b.expiredDate,
+    stock: b.qty,
+  }));
+
+  const expiringSoon = expiringSoonBatches.map(b => ({
+    ...b.product,
+    expiredDate: b.expiredDate,
+    stock: b.qty,
+  }));
 
   const fromValue = start.toISOString().slice(0, 10);
   const toValue = end.toISOString().slice(0, 10);

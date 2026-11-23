@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import type { ProductUnit } from "@prisma/client";
 
 export async function getActiveProducts(search?: string) {
-  return prisma.product.findMany({
+  const products = await prisma.product.findMany({
     where: {
       status: "active",
       ...(search
@@ -16,12 +16,18 @@ export async function getActiveProducts(search?: string) {
     },
     include: {
       category: true,
+      batches: true,
     },
     orderBy: {
       createdAt: "desc",
     },
     take: 100,
   });
+
+  return products.map((product) => ({
+    ...product,
+    stock: product.batches.reduce((sum, batch) => sum + batch.qty, 0),
+  }));
 }
 
 export async function getAllProducts(opts?: {
@@ -58,6 +64,7 @@ export async function getAllProducts(opts?: {
       where,
       include: {
         category: true,
+        batches: true,
       },
       orderBy: {
         [sortField]: sortDir,
@@ -72,7 +79,10 @@ export async function getAllProducts(opts?: {
   ]);
 
   return {
-    items,
+    items: items.map((p) => ({
+      ...p,
+      stock: p.batches.reduce((sum, batch) => sum + batch.qty, 0),
+    })),
     total,
     page,
     perPage,
@@ -97,8 +107,8 @@ export async function getCategories() {
           name: true,
           barcode: true,
           price: true,
-          stock: true,
           imageUrl: true,
+          batches: true,
         },
         orderBy: {
           name: "asc",
@@ -115,6 +125,7 @@ export async function getCategories() {
     products: category.products.map((product) => ({
       ...product,
       price: Number(product.price),
+      stock: product.batches.reduce((sum, batch) => sum + batch.qty, 0),
     })),
   }));
 }
@@ -179,9 +190,7 @@ type CreateProductInput = {
   categoryId: string;
   unit: ProductUnit;
   price: number;
-  stock: number;
   barcode?: string;
-  expiredDate?: string;
   description?: string;
   imageUrl?: string;
 };
@@ -196,11 +205,7 @@ export async function createProduct(
       categoryId: input.categoryId,
       unit: input.unit,
       price: input.price,
-      stock: input.stock,
       barcode: input.barcode || null,
-      expiredDate: input.expiredDate
-        ? new Date(input.expiredDate)
-        : null,
       description: input.description || null,
       imageUrl: input.imageUrl || null,
     },
@@ -211,11 +216,21 @@ export async function createProduct(
 }
 
 export async function getProductById(id: string) {
-  return prisma.product.findUnique({
+  const product = await prisma.product.findUnique({
     where: {
       id,
     },
+    include: {
+      batches: true,
+    },
   });
+
+  if (!product) return null;
+
+  return {
+    ...product,
+    stock: product.batches.reduce((sum, batch) => sum + batch.qty, 0),
+  };
 }
 
 export async function updateProduct(
@@ -233,9 +248,6 @@ export async function updateProduct(
       unit: input.unit,
       price: input.price,
       barcode: input.barcode || null,
-      expiredDate: input.expiredDate
-        ? new Date(input.expiredDate)
-        : null,
       description: input.description || null,
       imageUrl: input.imageUrl || null,
     },

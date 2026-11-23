@@ -51,13 +51,16 @@ export async function refundTransaction(locale: string, transactionId: string) {
     if (transaction.status !== "completed") throw new Error("INVALID_STATE");
 
     for (const item of transaction.items) {
-      await tx.product.update({
-        where: { id: item.productId },
-        data: { stock: { increment: item.qty } },
-      });
+      if (item.batchId) {
+        await tx.stockBatch.update({
+          where: { id: item.batchId },
+          data: { qty: { increment: item.qty } },
+        });
+      }
       await tx.stockMovement.create({
         data: {
           productId: item.productId,
+          stockBatchId: item.batchId || null,
           createdBy: session.userId,
           qty: item.qty,
           type: "return",
@@ -114,10 +117,22 @@ export async function createPosTransaction(
       const product = await tx.product.findUniqueOrThrow({
         where: { id: line.productId },
       });
-      if (product.stock < line.qty) {
+
+      // Fetch batches ordered by FEFO (expiredDate ASC nulls last, then createdAt ASC)
+      const batches = await tx.stockBatch.findMany({
+        where: { productId: line.productId, qty: { gt: 0 } },
+        orderBy: [
+          { expiredDate: 'asc' },
+          { createdAt: 'asc' },
+        ],
+      });
+
+      const totalStock = batches.reduce((sum, b) => sum + b.qty, 0);
+      if (totalStock < line.qty) {
         throw new Error(`OUT_OF_STOCK:${product.name}`);
       }
 
+      let remainingQtyToAllocate = line.qty;
       let itemDiscount = 0;
       if (line.discountType === "percentage" && line.discountValue) {
         itemDiscount = (line.qty * product.price) * (line.discountValue / 100);
@@ -128,28 +143,39 @@ export async function createPosTransaction(
       const itemSubtotal = (product.price * line.qty) - itemDiscount;
       subtotal += itemSubtotal;
 
-      itemsData.push({
-        productId: product.id,
-        qty: line.qty,
-        price: product.price,
-        discountType: line.discountType || "none",
-        discountValue: line.discountValue || 0,
-        subtotal: itemSubtotal
-      });
+      // Allocate across batches (FEFO)
+      for (const batch of batches) {
+        if (remainingQtyToAllocate <= 0) break;
+        const takeQty = Math.min(batch.qty, remainingQtyToAllocate);
 
-      await tx.product.update({
-        where: { id: product.id },
-        data: { stock: { decrement: line.qty } },
-      });
-      await tx.stockMovement.create({
-        data: {
+        await tx.stockBatch.update({
+          where: { id: batch.id },
+          data: { qty: { decrement: takeQty } },
+        });
+
+        itemsData.push({
           productId: product.id,
-          createdBy: session.userId,
-          qty: -line.qty,
-          type: "transaction",
-          note: `Transaksi POS ${transactionNumber}`,
-        },
-      });
+          batchId: batch.id,
+          qty: takeQty,
+          price: product.price,
+          discountType: line.discountType || "none",
+          discountValue: line.discountValue || 0,
+          subtotal: Math.round(itemSubtotal * (takeQty / line.qty)),
+        });
+
+        await tx.stockMovement.create({
+          data: {
+            productId: product.id,
+            stockBatchId: batch.id,
+            createdBy: session.userId,
+            qty: -takeQty,
+            type: "transaction",
+            note: `Transaksi POS ${transactionNumber}`,
+          },
+        });
+
+        remainingQtyToAllocate -= takeQty;
+      }
     }
 
     const finalTotal = subtotal - discountGrand;
@@ -164,7 +190,7 @@ export async function createPosTransaction(
         paymentMethod,
         status: "completed",
         items: {
-          create: itemsData
+          create: itemsData,
         },
       },
     });

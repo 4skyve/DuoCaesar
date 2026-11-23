@@ -42,10 +42,8 @@ model Product {
   unit             ProductUnit
   barcode          String?           @unique
   price            Int
-  stock            Int               @default(0)
   imageUrl         String?           @db.Text
   description      String?           @db.Text
-  expiredDate      DateTime?
   status           ProductStatus     @default(active)
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
@@ -54,24 +52,47 @@ model Product {
   stockMovements   StockMovement[]
   transactionItems TransactionItem[]
   purchaseItems    PurchaseItem[]
+  batches          StockBatch[]
 
   @@index([categoryId])
   @@index([status])
   @@map("products")
 }
 
-model StockMovement {
-  id        String            @id @default(cuid())
-  productId String
-  createdBy String?
-  qty       Int
-  type      StockMovementType
-  note      String?
-  createdAt DateTime          @default(now())
-  user      User?             @relation(fields: [createdBy], references: [id])
-  product   Product           @relation(fields: [productId], references: [id])
+model StockBatch {
+  id             String         @id @default(cuid())
+  productId      String
+  purchaseItemId String?        @unique
+  qty            Int            @default(0)
+  initialQty     Int            @default(0)
+  expiredDate    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  product        Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  purchaseItem   PurchaseItem?  @relation(fields: [purchaseItemId], references: [id], onDelete: SetNull)
+  stockMovements StockMovement[]
+  transactions   TransactionItem[]
 
   @@index([productId])
+  @@index([expiredDate])
+  @@map("stock_batches")
+}
+
+model StockMovement {
+  id           String            @id @default(cuid())
+  productId    String
+  stockBatchId String?
+  createdBy    String?
+  qty          Int
+  type         StockMovementType
+  note         String?
+  createdAt    DateTime          @default(now())
+  user         User?             @relation(fields: [createdBy], references: [id])
+  product      Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  batch        StockBatch?       @relation(fields: [stockBatchId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+  @@index([stockBatchId])
   @@index([createdBy], map: "stock_movements_createdBy_fkey")
   @@map("stock_movements")
 }
@@ -100,6 +121,7 @@ model TransactionItem {
   id            String       @id @default(cuid())
   transactionId String
   productId     String
+  batchId       String?
   qty           Int
   price         Int
   discountType  DiscountType @default(none)
@@ -107,6 +129,7 @@ model TransactionItem {
   subtotal      Int
   product       Product      @relation(fields: [productId], references: [id])
   transaction   Transaction  @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  batch         StockBatch?  @relation(fields: [batchId], references: [id], onDelete: SetNull)
 
   @@index([transactionId])
   @@index([productId], map: "transaction_items_productId_fkey")
@@ -230,9 +253,11 @@ model PurchaseItem {
   discountType  DiscountType     @default(none)
   discountValue Int              @default(0)
   subtotal      Int
+  expiredDate   DateTime?
   purchase      Purchase         @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
   product       Product          @relation(fields: [productId], references: [id])
   returnItems   PurchaseReturn[]
+  batch         StockBatch?
 
   @@index([purchaseId])
   @@index([productId])

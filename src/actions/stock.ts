@@ -3,43 +3,64 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import type { StockMovementType } from "@prisma/client";
 
 export async function getStockMovements(productId: string) {
   return prisma.stockMovement.findMany({
     where: { productId },
-    include: { user: true },
+    include: { user: true, batch: true },
     orderBy: { createdAt: "desc" },
     take: 50,
   });
 }
 
- /* Stock In / Stock Out*/
-export async function recordStockMovement(
-  locale: string,
-  input: { productId: string; delta: number; type: StockMovementType; note?: string }
-) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") throw new Error("FORBIDDEN");
-
-  await prisma.$transaction(async (tx) => {
-    const product = await tx.product.findUniqueOrThrow({ where: { id: input.productId } });
-    const newStock = product.stock + input.delta;
-    if (newStock < 0) throw new Error("STOCK_NEGATIVE");
-
-    await tx.product.update({ where: { id: input.productId }, data: { stock: newStock } });
-    await tx.stockMovement.create({
-      data: {
-        productId: input.productId,
-        createdBy: session.userId,
-        qty: input.delta,
-        type: input.type,
-        note: input.note || null,
+export async function getProductHistory(productId: string) {
+  const [purchases, sales] = await Promise.all([
+    prisma.purchase.findMany({
+      where: {
+        items: {
+          some: {
+            productId,
+          },
+        },
       },
-    });
-  });
+      include: {
+        supplier: true,
+        items: {
+          where: {
+            productId,
+          },
+          include: {
+            batch: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    }),
+    prisma.transaction.findMany({
+      where: {
+        items: {
+          some: {
+            productId,
+          },
+        },
+      },
+      include: {
+        items: {
+          where: {
+            productId,
+          },
+          include: {
+            batch: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    }),
+  ]);
 
-  revalidatePath(`/${locale}/produk`);
-  revalidatePath(`/${locale}/produk/${input.productId}/stok`);
-  revalidatePath(`/${locale}/dashboard`);
+  return { purchases, sales };
 }

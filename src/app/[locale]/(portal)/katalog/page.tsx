@@ -333,7 +333,7 @@ export default async function KatalogPage({
           })}
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] sm:gap-4">
+      <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] sm:gap-4">
           {products.map((p, index) => {
             const isOut = p.stock <= 0;
             const unit = (p as any).unit ?? "Pcs"; // ganti "p as any" setelah field unit dikonfirmasi
@@ -341,7 +341,7 @@ export default async function KatalogPage({
 
             return (
               <AnimateOnScroll key={p.id} delay={getDelay(index)} y={18}>
-                <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-shadow duration-200 ease-out hover:shadow-md">
+                <div className="flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-shadow duration-200 ease-out hover:shadow-md">
 
                   <Link href={`/${locale}/produk/${p.id}`}>
                     <div className="relative aspect-square overflow-hidden bg-neutral-100">
@@ -354,13 +354,13 @@ export default async function KatalogPage({
                 </div>
               </Link>
 
-              <div className="p-2.5 sm:p-3.5">
+              <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-[#8891A3]">
                   {p.category.name}
                 </p>
 
                 <Link href={`/${locale}/produk/${p.id}`}>
-                  <h3 className="mt-0.5 line-clamp-2 text-[12.5px] font-semibold leading-tight text-[#182235] transition-colors duration-200 ease-out hover:text-[#1F416B] sm:text-sm">
+                  <h3 className="mt-0.5 min-h-[35px] line-clamp-2 text-[12.5px] font-semibold leading-[1.4] text-[#182235] transition-colors duration-200 ease-out hover:text-[#1F416B] sm:text-sm sm:leading-[1.4]">
                     {p.name}
                   </h3>
                 </Link>

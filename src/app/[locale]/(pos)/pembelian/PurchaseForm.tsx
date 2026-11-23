@@ -126,6 +126,7 @@ export default function PurchaseForm({ locale, suppliers, categories, products }
             purchasePrice: item.purchasePrice,
             discountType: item.discountType,
             discountValue: item.discountValue,
+            expiredDate: item.expiredDate,
           })),
           discountGrand: grandDiscountAmount,
           note,
@@ -237,6 +238,7 @@ export default function PurchaseForm({ locale, suppliers, categories, products }
                       <th className="px-5 py-4 font-bold text-neutral-600 uppercase tracking-wider text-[10px]">Harga Beli</th>
                       <th className="px-5 py-4 font-bold text-neutral-600 uppercase tracking-wider text-[10px]">Diskon</th>
                       <th className="px-5 py-4 font-bold text-neutral-600 uppercase tracking-wider text-[10px]">Nilai</th>
+                      <th className="px-5 py-4 font-bold text-neutral-600 uppercase tracking-wider text-[10px]">Expired</th>
                       <th className="px-5 py-4 font-bold text-neutral-600 uppercase tracking-wider text-[10px] text-right">Subtotal</th>
                       <th className="px-5 py-4 w-10"></th>
                     </tr>

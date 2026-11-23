@@ -28,7 +28,7 @@ export default async function DashboardPage({
 
   if (isAdmin) {
     /*  ADMIN DASHBOARD  */
-    const [transactionsToday, salesAgg, lowStock, expiring, recent] =
+    const [transactionsToday, salesAgg, allActiveProducts, expiring, recent] =
       await Promise.all([
         prisma.transaction.count({ where: { createdAt: { gte: startOfDay } } }),
         prisma.transaction.aggregate({
@@ -36,18 +36,17 @@ export default async function DashboardPage({
           where: { createdAt: { gte: startOfDay } },
         }),
         prisma.product.findMany({
-          where: { status: "active", stock: { lte: 10 } },
-          take: 5,
-          orderBy: { stock: "asc" },
-          include: { category: true }
+          where: { status: "active" },
+          include: { category: true, batches: true }
         }),
         prisma.product.findMany({
           where: {
             status: "active",
-            expiredDate: { lte: new Date(Date.now() + 30 * 86400000) },
+            batches: { some: { expiredDate: { lte: new Date(Date.now() + 30 * 86400000) } } }
           },
           take: 5,
-          orderBy: { expiredDate: "asc" },
+          include: { batches: true },
+          orderBy: { createdAt: 'desc' } // Prisma tidak bisa sort by virtual field, kita urutkan manual di bawah jika perlu
         }),
         prisma.transaction.findMany({
           take: 8,
@@ -55,6 +54,16 @@ export default async function DashboardPage({
           include: { user: true },
         }),
       ]);
+
+    const lowStock = allActiveProducts
+      .map(p => ({
+        ...p,
+        stock: p.batches.reduce((sum, b) => sum + b.qty, 0)
+      }))
+      .filter(p => p.stock <= 10)
+      .sort((a, b) => a.stock - b.stock)
+      .slice(0, 5);
+
 
     return (
       <div className="space-y-6">
@@ -154,12 +163,16 @@ export default async function DashboardPage({
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
                   {expiring.map((p) => {
-                    const isExpired = p.expiredDate && p.expiredDate < new Date();
+                    const earliestBatch = p.batches
+                      .filter(b => b.expiredDate && b.qty > 0)
+                      .sort((a, b) => (a.expiredDate?.getTime() ?? 0) - (b.expiredDate?.getTime() ?? 0))[0];
+                    const expiredDate = earliestBatch?.expiredDate;
+                    const isExpired = expiredDate && expiredDate < new Date();
                     return (
                       <tr key={p.id} className="hover:bg-neutral-50/50 transition-colors">
                         <td className="px-5 py-4 font-medium text-[#182235]">{p.name}</td>
                         <td className="px-5 py-4 text-neutral-500">
-                          {p.expiredDate?.toLocaleDateString("id-ID", { day: '2-digit', month: 'short', year: 'numeric' })}
+                          {expiredDate?.toLocaleDateString("id-ID", { day: '2-digit', month: 'short', year: 'numeric' })}
                         </td>
                         <td className="px-5 py-4">
                           <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-tight ${isExpired ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-600'}`}>

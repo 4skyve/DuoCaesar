@@ -22,7 +22,8 @@
     "close": "Close",
     "saveChanges": "Save Changes",
     "roleAdmin": "Admin",
-    "roleKasir": "Cashier"
+    "roleKasir": "Cashier",
+    "outOfStock": "Out of Stock"
   },
   "nav": {
     "dashboard": "Dashboard",

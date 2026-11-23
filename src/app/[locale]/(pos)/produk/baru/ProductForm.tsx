@@ -18,9 +18,7 @@ type ProductData = {
   categoryId: string;
   unit: string;
   price: number;
-  stock: number;
   barcode: string | null;
-  expiredDate: Date | null;
   description: string | null;
   imageUrl: string | null;
 };
@@ -63,10 +61,6 @@ export default function ProductForm({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  const expiredDefault = product?.expiredDate
-    ? new Date(product.expiredDate).toISOString().slice(0, 10)
-    : "";
 
   const selectedCategory = localCategories.find((c) => c.id === selectedCategoryId);
 
@@ -124,9 +118,7 @@ export default function ProductForm({
       categoryId: selectedCategoryId,
       unit: fd.get("unit") as never,
       price: Number(fd.get("price") || 0),
-      stock: product ? product.stock : Number(fd.get("stock") || 0),
       barcode: String(fd.get("barcode") || ""),
-      expiredDate: String(fd.get("expiredDate") || ""),
       description: String(fd.get("description") || ""),
       imageUrl: String(fd.get("imageUrl") || ""),
     };
@@ -356,30 +348,7 @@ export default function ProductForm({
             </div>
           </Field>
 
-          {!product && (
-            <Field label={t("stock")}>
-              <input
-                name="stock"
-                type="number"
-                min={0}
-                required
-                defaultValue={0}
-                className="input"
-              />
-              <p className="text-xs text-neutral-400 mt-1">
-                {t("initialStock")}
-              </p>
-            </Field>
-          )}
 
-          <Field label={t("expiredDate")}>
-            <input
-              name="expiredDate"
-              type="date"
-              defaultValue={expiredDefault}
-              className="input"
-            />
-          </Field>
         </div>
       </Section>
 

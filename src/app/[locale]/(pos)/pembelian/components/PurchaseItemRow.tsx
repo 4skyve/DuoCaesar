@@ -10,6 +10,7 @@ export interface PurchaseItem {
   purchasePrice: number;
   discountType: DiscountType;
   discountValue: number;
+  expiredDate?: string;
 }
 
 interface PurchaseItemRowProps {
@@ -110,6 +111,16 @@ export default function PurchaseItemRow({ item, onUpdate, onRemove }: PurchaseIt
           disabled={item.discountType === "none"}
           className="w-28 px-3 py-2 border border-neutral-300 rounded-lg text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 disabled:bg-neutral-100 disabled:text-neutral-400 disabled:cursor-not-allowed transition"
           placeholder="0"
+        />
+      </td>
+
+      {/* Expired Date */}
+      <td className="px-4 py-3">
+        <input
+          type="date"
+          value={item.expiredDate || ""}
+          onChange={(e) => onUpdate({ ...item, expiredDate: e.target.value || undefined })}
+          className="w-32 px-3 py-2 border border-neutral-300 rounded-lg text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition"
         />
       </td>
 

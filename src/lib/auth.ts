@@ -12,12 +12,12 @@ export async function getSession(): Promise<Session | null> {
   const store = await cookies();
   const raw = store.get(COOKIE_NAME)?.value;
 
-  if (!raw) return null;
+  if (!raw || !raw.trim()) return null;
 
   try {
     const start = raw.indexOf('{');
     const end = raw.lastIndexOf('}');
-    if (start === -1 || end === -1) return null;
+    if (start === -1 || end === -1 || start > end) return null;
     
     return JSON.parse(raw.substring(start, end + 1)) as Session;
   } catch {

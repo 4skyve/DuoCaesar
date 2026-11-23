@@ -8,7 +8,7 @@ const hanken = Hanken_Grotesk({
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" data-scroll-behavior="smooth">
       <body className={`${hanken.variable} font-sans bg-neutral-50 antialiased`}>
         {children}
       </body>
