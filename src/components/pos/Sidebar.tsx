@@ -31,8 +31,11 @@ export default function Sidebar({
     { key: "laporan", labelKey: "laporan", href: `/${locale}/laporan`, icon: "/icons/laporan.svg" },
     { key: "pengguna", labelKey: "pengguna", href: `/${locale}/pengguna`, icon: "/icons/pengguna.svg" },
     { key: "pengaturan", labelKey: "pengaturan", href: `/${locale}/pengaturan`, icon: "/icons/pengaturan.svg" },
-    { section: "Kelola Website (CMS)" },
-    { key: "cms_beranda", labelKey: "editorBeranda", href: `/${locale}/cms/beranda`, icon: "/icons/toko-online.svg" },
+    { section: "WEBSITE & CMS" },
+    { key: "cms_dashboard", labelKey: "dashboardCMS", href: `/${locale}/cms/dashboard`, icon: "/icons/dashboard.svg" },
+    // { key: "cms_beranda", labelKey: "editorBeranda", href: `/${locale}/cms/beranda`, icon: "/icons/toko-online.svg" }, // commented out per user request
+    { key: "cms_halaman_website", labelKey: "halamanWebsite", href: `/${locale}/cms/halaman-website`, icon: "/icons/toko-online.svg" },
+    { key: "cms_media_library", labelKey: "mediaLibrary", href: `/${locale}/cms/media-library`, icon: "/icons/produk.svg" },
     { key: "cms_pengaturan_website", labelKey: "pengaturanWebsite", href: `/${locale}/cms/pengaturan-website`, icon: "/icons/pengaturan.svg" },
   ];
 
