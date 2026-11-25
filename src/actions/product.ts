@@ -215,13 +215,22 @@ export async function createProduct(
   revalidatePath(`/${locale}/katalog`);
 }
 
+
 export async function getProductById(id: string) {
   const product = await prisma.product.findUnique({
     where: {
       id,
     },
     include: {
-      batches: true,
+      batches: {
+        include: {
+          purchaseItem: {
+            select: {
+              id: true,
+            },
+          },
+        },
+      },
     },
   });
 
@@ -229,9 +238,13 @@ export async function getProductById(id: string) {
 
   return {
     ...product,
-    stock: product.batches.reduce((sum, batch) => sum + batch.qty, 0),
+    stock: product.batches.reduce(
+      (sum, batch) => sum + batch.qty,
+      0
+    ),
   };
 }
+
 
 export async function updateProduct(
   locale: string,
