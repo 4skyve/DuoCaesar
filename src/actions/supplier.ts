@@ -5,12 +5,21 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import type { SupplierType } from "@prisma/client";
 
-/* Get all suppliers */
+/* Get all suppliers for management */
 export async function getSuppliers() {
   const session = await getSession();
   if (!session) throw new Error("UNAUTHENTICATED");
 
+  return prisma.supplier.findMany({ orderBy: { name: "asc" } });
+}
+
+/* Get active suppliers for purchase forms */
+export async function getActiveSuppliers() {
+  const session = await getSession();
+  if (!session) throw new Error("UNAUTHENTICATED");
+
   return prisma.supplier.findMany({
+    where: { isActive: true },
     orderBy: { name: "asc" },
   });
 }
@@ -83,21 +92,28 @@ export async function updateSupplier(
   return supplier;
 }
 
-/* Delete supplier */
-export async function deleteSupplier(id: string) {
+/* Deactivate supplier */
+export async function deactivateSupplier(id: string) {
   const session = await getSession();
   if (!session || session.role !== "admin") throw new Error("FORBIDDEN");
 
-  // Check if supplier has purchases
-  const purchaseCount = await prisma.purchase.count({
-    where: { supplierId: id },
+  await prisma.supplier.update({
+    where: { id },
+    data: { isActive: false },
   });
 
-  if (purchaseCount > 0) {
-    throw new Error("SUPPLIER_HAS_PURCHASES");
-  }
+  revalidatePath("/pembelian");
+}
 
-  await prisma.supplier.delete({ where: { id } });
+/* Reactivate supplier */
+export async function activateSupplier(id: string) {
+  const session = await getSession();
+  if (!session || session.role !== "admin") throw new Error("FORBIDDEN");
+
+  await prisma.supplier.update({
+    where: { id },
+    data: { isActive: true },
+  });
 
   revalidatePath("/pembelian");
 }

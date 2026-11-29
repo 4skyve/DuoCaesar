@@ -283,7 +283,7 @@ export default function CashierScreen({
         <div className="flex flex-1 min-h-0 min-w-0 mt-4 flex-col w-full">
           {viewMode === "grid" ? (
             <div
-              className="grid gap-3 h-full overflow-y-auto pr-1 pb-4 scrollbar-thin w-full"
+              className="smooth-scroll grid gap-3 h-full overflow-y-auto pr-1 pb-4 scrollbar-thin w-full"
               style={{
                 gridTemplateColumns: "repeat(auto-fill, minmax(155px, 1fr))",
                 alignContent: "start",
@@ -370,7 +370,7 @@ export default function CashierScreen({
               </div>
             </div>
           ) : (
-            <div className="flex flex-col gap-2.5 h-full overflow-y-auto pr-1 pb-4 scrollbar-thin">
+            <div className="smooth-scroll flex flex-col gap-2.5 h-full overflow-y-auto pr-1 pb-4 scrollbar-thin">
               {paginatedProducts.length === 0 && (
                 <div className="py-16 text-center">
                   <PackageSearch className="w-10 h-10 text-neutral-300 mx-auto mb-2" />

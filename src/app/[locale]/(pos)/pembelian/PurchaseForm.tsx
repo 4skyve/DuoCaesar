@@ -231,7 +231,7 @@ export default function PurchaseForm({ locale, suppliers, categories, products }
             <div className="bg-white border border-neutral-100 rounded-xl overflow-hidden shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-[#fcfcfc] border-b border-neutral-100">
+                  <thead className="bg-white border-b border-neutral-100">
                     <tr className="text-left">
                       <th className="px-5 py-4 font-bold text-neutral-600 uppercase tracking-wider text-[10px]">Produk</th>
                       <th className="px-5 py-4 font-bold text-neutral-600 uppercase tracking-wider text-[10px]">Qty</th>

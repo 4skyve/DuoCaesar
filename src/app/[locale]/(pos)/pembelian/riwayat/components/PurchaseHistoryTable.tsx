@@ -90,7 +90,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
     <div className="space-y-6">
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-[#fcfcfc] p-5 rounded-2xl border border-neutral-100 shadow-sm flex items-start justify-between">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm flex items-start justify-between">
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-tight">Total Pembelian (Bulan Ini)</p>
             <h3 className="text-xl font-bold text-primary-900">Rp {formatRupiah(purchases.stats?.currentMonthTotal || 0)}</h3>
@@ -106,7 +106,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
           </div>
         </div>
 
-        <div className="bg-[#fcfcfc] p-5 rounded-2xl border border-neutral-100 shadow-sm flex items-start justify-between">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm flex items-start justify-between">
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-tight">PO Aktif Berhasil</p>
             <h3 className="text-xl font-bold text-primary-900">{purchases.stats?.activeCount || 0} Transaksi</h3>
@@ -117,7 +117,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
           </div>
         </div>
 
-        <div className="bg-[#fcfcfc] p-5 rounded-2xl border border-neutral-100 shadow-sm flex items-start justify-between">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm flex items-start justify-between">
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-tight">Transaksi Ada Retur</p>
             <h3 className="text-xl font-bold text-primary-900">{purchases.stats?.returnedPOCount || 0} PO</h3>
@@ -130,7 +130,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
           </div>
         </div>
 
-        <div className="bg-[#fcfcfc] p-5 rounded-2xl border border-neutral-100 shadow-sm flex items-start justify-between">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm flex items-start justify-between">
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-tight">Pesanan Dibatalkan</p>
             <h3 className="text-xl font-bold text-primary-900">{purchases.stats?.cancelledCount || 0} Transaksi</h3>
@@ -144,7 +144,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
 
       {/* Filters Bar */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 bg-[#fcfcfc] border border-neutral-200 rounded-xl px-3 py-1.5">
+        <div className="flex items-center gap-2 bg-white border border-neutral-200 rounded-xl px-3 py-1.5">
           <Filter className="text-neutral-400" width={16} height={16} />
           <select 
             value={status}
@@ -192,11 +192,11 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
       </div>
 
       {/* Table */}
-      <div className="bg-[#fcfcfc] border border-neutral-100 rounded-2xl overflow-hidden shadow-sm">
+      <div className="bg-white border border-neutral-100 rounded-2xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-neutral-50/50 text-neutral-400 text-[11px] font-bold uppercase tracking-wider border-b border-neutral-100">
+              <tr className="bg-white text-neutral-400 text-[11px] font-bold uppercase tracking-wider border-b border-neutral-100">
                 <th className="px-4 py-4 text-center w-12">#</th>
                 <th className="px-6 py-4 text-left">No. PO</th>
                 <th className="px-6 py-4 text-left">Supplier</th>

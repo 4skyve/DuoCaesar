@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { getSession } from "@/lib/auth";
 import { getAllProducts } from "@/actions/product";
-import { getSuppliers } from "@/actions/supplier";
+import { getActiveSuppliers } from "@/actions/supplier";
 import { getCategories } from "@/actions/product";
 import PurchaseForm from "./PurchaseForm";
 import { redirect } from "next/navigation";
@@ -29,7 +29,7 @@ export default async function PembelianPage({
   const t = await getTranslations({ locale, namespace: "pembelian" });
 
   const [suppliers, products, categories] = await Promise.all([
-    getSuppliers(),
+    getActiveSuppliers(),
     getAllProducts({ perPage: 500 }),
     getCategories(),
   ]);

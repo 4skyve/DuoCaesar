@@ -75,3 +75,8 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* Smooth scrolling for POS product lists */
+.smooth-scroll {
+  scroll-behavior: smooth;
+}
