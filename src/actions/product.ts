@@ -38,7 +38,7 @@ export async function getAllProducts(opts?: {
   q?: string;
 }) {
   const page = opts?.page ?? 1;
-  const perPage = opts?.perPage ?? 15;
+  const perPage = opts?.perPage ?? 20;
 
   const [sortField, sortDir] = (
     opts?.sort ?? "createdAt-desc"

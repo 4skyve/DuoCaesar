@@ -40,7 +40,7 @@ export default async function RiwayatPage({
   ]);
 
   const currentPage = Math.max(1, Number(page) || 1);
-  const perPage = 15;
+  const perPage = 20;
 
   const currentSort = ["newest", "oldest", "total-high", "total-low"].includes(
     sort ?? ""
@@ -374,25 +374,17 @@ export default async function RiwayatPage({
         </div>
 
         {/* PAGINATION */}
-        {totalPages > 1 && (
-          <div className="px-5 py-4 border-t border-neutral-100 flex items-center justify-between">
-            <p className="text-xs text-neutral-400">
-              {t("page")} {currentPage} {t("of")} {totalPages}
+        <div className="px-5 py-4 border-t border-neutral-100 flex items-center justify-between">
+            <p className="text-xs text-neutral-500">
+              {tc("showing")} {totalCount === 0 ? 0 : (currentPage - 1) * perPage + 1}-{Math.min(currentPage * perPage, totalCount)} {tc("fromText")} {totalCount} {tc("entries")}
             </p>
 
             <div className="flex items-center gap-2">
               {/* PREVIOUS */}
               {currentPage > 1 ? (
-                <Link
-                  href={buildQuery({ page: currentPage - 1 })}
-                  className="px-3 py-1.5 rounded-lg border border-neutral-200 text-sm text-neutral-600 hover:bg-neutral-50"
-                >
-                  {t("prev")}
-                </Link>
+                <Link href={buildQuery({ page: currentPage - 1 })} className="w-8 h-8 flex items-center justify-center rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-50">‹</Link>
               ) : (
-                <span className="px-3 py-1.5 rounded-lg border border-neutral-100 text-sm text-neutral-300">
-                  {t("prev")}
-                </span>
+                <span className="w-8 h-8 flex items-center justify-center rounded-lg border border-neutral-200 text-neutral-300">‹</span>
               )}
 
               {/* PAGE NUMBERS */}
@@ -401,8 +393,8 @@ export default async function RiwayatPage({
                   <Link
                     key={pageNumber}
                     href={buildQuery({ page: pageNumber })}
-                    className={`min-w-8 h-8 px-2 rounded-lg flex items-center justify-center text-sm ${pageNumber === currentPage
-                        ? "bg-primary-700 text-white"
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm ${pageNumber === currentPage
+                        ? "bg-[#0F1E36] text-white"
                         : "border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
                       }`}
                   >
@@ -413,20 +405,12 @@ export default async function RiwayatPage({
 
               {/* NEXT */}
               {currentPage < totalPages ? (
-                <Link
-                  href={buildQuery({ page: currentPage + 1 })}
-                  className="px-3 py-1.5 rounded-lg border border-neutral-200 text-sm text-neutral-600 hover:bg-neutral-50"
-                >
-                  {t("next")}
-                </Link>
+                <Link href={buildQuery({ page: currentPage + 1 })} className="w-8 h-8 flex items-center justify-center rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-50">›</Link>
               ) : (
-                <span className="px-3 py-1.5 rounded-lg border border-neutral-100 text-sm text-neutral-300">
-                  {t("next")}
-                </span>
+                <span className="w-8 h-8 flex items-center justify-center rounded-lg border border-neutral-200 text-neutral-300">›</span>
               )}
             </div>
           </div>
-        )}
       </div>
     </div>
   );

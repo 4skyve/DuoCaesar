@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useParams } from "next/navigation";
 import ReceiptModal from "@/components/pos/ReceiptModal";
 import { useTranslations } from "next-intl";
@@ -73,6 +73,23 @@ function StockBadgeInline({ stock, t }: { stock: number; t: (key: string) => str
   );
 }
 
+const CASHIER_PRODUCT_PAGE_SIZE = 20;
+
+function getPageNumbers(current: number, total: number): (number | "...")[] {
+  const delta = 1;
+  const range: (number | "...")[] = [];
+  const left = Math.max(2, current - delta);
+  const right = Math.min(total - 1, current + delta);
+
+  range.push(1);
+  if (left > 2) range.push("...");
+  for (let i = left; i <= right; i++) range.push(i);
+  if (right < total - 1) range.push("...");
+  if (total > 1) range.push(total);
+
+  return range;
+}
+
 export default function CashierScreen({
   products,
 }: {
@@ -84,6 +101,7 @@ export default function CashierScreen({
 
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const [cart, setCart] = useState<Record<string, number>>({});
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "transfer">("cash");
@@ -111,6 +129,22 @@ export default function CashierScreen({
       (p) => !categoryFilter || p.category.name === categoryFilter
     );
   }, [products, categoryFilter]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / CASHIER_PRODUCT_PAGE_SIZE)
+  );
+
+  const paginatedProducts = useMemo(() => {
+    return filteredProducts.slice(
+      (currentPage - 1) * CASHIER_PRODUCT_PAGE_SIZE,
+      currentPage * CASHIER_PRODUCT_PAGE_SIZE
+    );
+  }, [filteredProducts, currentPage]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [categoryFilter]);
 
   const cartLines = useMemo(
     () =>
@@ -246,7 +280,7 @@ export default function CashierScreen({
           </div>
         </div>
 
-        <div className="flex-1 min-h-0 min-w-0 mt-4 overflow-hidden w-full">
+        <div className="flex flex-1 min-h-0 min-w-0 mt-4 flex-col w-full">
           {viewMode === "grid" ? (
             <div
               className="grid gap-3 h-full overflow-y-auto pr-1 pb-4 scrollbar-thin w-full"
@@ -255,16 +289,16 @@ export default function CashierScreen({
                 alignContent: "start",
               }}
             >
-              {filteredProducts.length === 0 && (
+              {paginatedProducts.length === 0 && (
                 <div className="col-span-full py-16 text-center">
                   <PackageSearch className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
                   <p className="text-sm text-neutral-400">{tc("empty")}</p>
                 </div>
               )}
-              {filteredProducts.map((p) => (
+              {paginatedProducts.map((p) => (
                 <div
                   key={p.id}
-                  className="group h-full flex flex-col bg-white border border-neutral-200/90 rounded-2xl p-3 shadow-sm hover:shadow-md hover:border-primary-600/40 hover:-translate-y-0.5 transition-all duration-200"
+                  className="group flex flex-col bg-white border border-neutral-200/90 rounded-2xl p-3 shadow-sm hover:shadow-md hover:border-primary-600/40 hover:-translate-y-0.5 transition-all duration-200"
                 >
                   <div className="relative h-28 shrink-0 rounded-xl bg-neutral-100 mb-2.5 overflow-hidden">
                     <StockBadge stock={p.stock} t={t} />
@@ -300,16 +334,50 @@ export default function CashierScreen({
                   </button>
                 </div>
               ))}
+              <div className="col-span-full mt-3 flex flex-col items-center justify-between gap-3 border-t border-neutral-100 pt-3 sm:flex-row">
+                <p className="text-xs text-neutral-500 sm:text-sm">
+                  {tc("showing")} {filteredProducts.length === 0 ? 0 : (currentPage - 1) * CASHIER_PRODUCT_PAGE_SIZE + 1}-{Math.min(currentPage * CASHIER_PRODUCT_PAGE_SIZE, filteredProducts.length)} {tc("fromText")} {filteredProducts.length} {tc("entries")}
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-xs font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    ‹
+                  </button>
+                  {getPageNumbers(currentPage, totalPages).map((p, i) =>
+                    p === "..." ? (
+                      <span key={`ellipsis-${i}`} className="flex h-8 w-8 items-center justify-center text-xs text-neutral-400">…</span>
+                    ) : (
+                      <button
+                        key={p}
+                        onClick={() => setCurrentPage(p)}
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-medium transition ${p === currentPage ? "border-primary-800 bg-primary-800 text-white" : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"}`}
+                      >
+                        {p}
+                      </button>
+                    )
+                  )}
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-xs font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="flex flex-col gap-2.5 h-full overflow-y-auto pr-1 pb-4 scrollbar-thin">
-              {filteredProducts.length === 0 && (
+              {paginatedProducts.length === 0 && (
                 <div className="py-16 text-center">
                   <PackageSearch className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
                   <p className="text-sm text-neutral-400">{tc("empty")}</p>
                 </div>
               )}
-              {filteredProducts.map((p) => (
+              {paginatedProducts.map((p) => (
                 <div
                   key={p.id}
                   className="flex items-center gap-3 rounded-2xl border border-neutral-200/90 bg-white p-3 shadow-sm hover:shadow-md hover:border-primary-600/40 transition-all duration-200"
@@ -354,6 +422,40 @@ export default function CashierScreen({
                   </div>
                 </div>
               ))}
+              <div className="mt-3 flex flex-col items-center justify-between gap-3 border-t border-neutral-100 pt-3 sm:flex-row">
+                <p className="text-xs text-neutral-500 sm:text-sm">
+                  {tc("showing")} {filteredProducts.length === 0 ? 0 : (currentPage - 1) * CASHIER_PRODUCT_PAGE_SIZE + 1}-{Math.min(currentPage * CASHIER_PRODUCT_PAGE_SIZE, filteredProducts.length)} {tc("fromText")} {filteredProducts.length} {tc("entries")}
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-xs font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    ‹
+                  </button>
+                  {getPageNumbers(currentPage, totalPages).map((p, i) =>
+                    p === "..." ? (
+                      <span key={`ellipsis-${i}`} className="flex h-8 w-8 items-center justify-center text-xs text-neutral-400">…</span>
+                    ) : (
+                      <button
+                        key={p}
+                        onClick={() => setCurrentPage(p)}
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-medium transition ${p === currentPage ? "border-primary-800 bg-primary-800 text-white" : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"}`}
+                      >
+                        {p}
+                      </button>
+                    )
+                  )}
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-xs font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </div>

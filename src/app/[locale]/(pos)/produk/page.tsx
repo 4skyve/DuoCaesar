@@ -15,6 +15,16 @@ import DeleteProductButton from "./DeleteProductButton";
 import CategoryFilter from "./CategoryFilter";
 import { Image as ImageIcon } from "lucide-react";
 
+function getPageNumbers(current: number, total: number): (number | "...")[] {
+  const pages: (number | "...")[] = [1];
+  if (total <= 1) return pages;
+  if (current > 3) pages.push("...");
+  for (let page = Math.max(2, current - 1); page <= Math.min(total - 1, current + 1); page++) pages.push(page);
+  if (current < total - 2) pages.push("...");
+  pages.push(total);
+  return pages;
+}
+
 export default async function ProdukPage({
   params,
   searchParams,
@@ -578,33 +588,20 @@ export default async function ProdukPage({
         )}
 
       {/* PAGINATION */}
-      {result.totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
-
-          {Array.from(
-            {
-              length: result.totalPages,
-            },
-            (_, i) => i + 1
-          ).map((pageNumber) => (
-
-            <a
-              key={pageNumber}
-              href={buildQuery({
-                page: String(pageNumber),
-              })}
-              className={`h-8 w-8 flex items-center justify-center rounded-lg text-sm ${pageNumber === result.page
-                  ? "bg-primary-800 text-white"
-                  : "border border-neutral-200 text-neutral-500 hover:bg-neutral-50"
-                }`}
-            >
-              {pageNumber}
-            </a>
-
+      <div className="flex flex-col items-center justify-between gap-3 border-t border-neutral-200/80 px-4 py-3 sm:flex-row sm:px-6 sm:py-4">
+        <p className="text-xs text-neutral-500 sm:text-sm">
+          {tc("showing")} {result.total === 0 ? 0 : (result.page - 1) * result.perPage + 1}-{Math.min(result.page * result.perPage, result.total)} {tc("fromText")} {result.total} {tc("entries")}
+        </p>
+        <div className="flex items-center gap-1.5">
+          <a href={buildQuery({ page: result.page > 1 ? String(result.page - 1) : undefined })} className={`flex h-8 w-8 items-center justify-center rounded-lg border text-sm ${result.page === 1 ? "pointer-events-none border-neutral-200 text-neutral-300" : "border-neutral-200 text-neutral-600 hover:bg-neutral-50"}`}>‹</a>
+          {getPageNumbers(result.page, result.totalPages).map((pageNumber, index) => pageNumber === "..." ? (
+            <span key={`ellipsis-${index}`} className="flex h-8 w-8 items-center justify-center text-sm text-neutral-400">…</span>
+          ) : (
+            <a key={pageNumber} href={buildQuery({ page: String(pageNumber) })} className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm ${pageNumber === result.page ? "bg-[#0F1E36] text-white" : "border border-neutral-200 text-neutral-600 hover:bg-neutral-50"}`}>{pageNumber}</a>
           ))}
-
+          <a href={buildQuery({ page: result.page < result.totalPages ? String(result.page + 1) : undefined })} className={`flex h-8 w-8 items-center justify-center rounded-lg border text-sm ${result.page === result.totalPages ? "pointer-events-none border-neutral-200 text-neutral-300" : "border-neutral-200 text-neutral-600 hover:bg-neutral-50"}`}>›</a>
         </div>
-      )}
+      </div>
 
     </div>
   );

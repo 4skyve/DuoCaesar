@@ -22,7 +22,11 @@
     "close": "Tutup",
     "saveChanges": "Simpan Perubahan",
     "roleAdmin": "Admin",
-    "roleKasir": "Kasir"
+    "roleKasir": "Kasir",
+    "outOfStock" : "Habis Terjual",
+    "showing": "Menampilkan",
+    "fromText": "dari",
+    "entries": "entri"
   },
   "nav": {
     "dashboard": "Dashboard",

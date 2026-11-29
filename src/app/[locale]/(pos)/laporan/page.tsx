@@ -7,7 +7,7 @@ import ExportButtons from "./ExportButtons";
 import PageHeader from "@/components/pos/PageHeader";
 import { BarChart3 } from "lucide-react";
 
-const PER_PAGE = 10;
+const PER_PAGE = 20;
 
 function parseRange(from?: string, to?: string) {
   const now = new Date();

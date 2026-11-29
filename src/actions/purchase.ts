@@ -21,7 +21,7 @@ export async function getPurchases(opts: {
   status?: string;
 }) {
   const page = opts.page ?? 1;
-  const perPage = opts.perPage ?? 15;
+  const perPage = opts.perPage ?? 20;
   const session = await getSession();
   if (!session) throw new Error("UNAUTHENTICATED");
 

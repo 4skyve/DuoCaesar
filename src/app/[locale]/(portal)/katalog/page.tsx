@@ -12,7 +12,7 @@ const placeholderImages = [
   "https://images.unsplash.com/photo-1575377427642-087cf684f04d?auto=format&fit=crop&w=500&q=80",
 ];
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 24;
 
 const MAX_STAGGER_DELAY = 320;
 const getDelay = (index: number) => Math.min(index * 60, MAX_STAGGER_DELAY);
@@ -396,50 +396,53 @@ export default async function KatalogPage({
       )}
 
       {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="mt-8 flex items-center justify-center gap-1.5 sm:mt-10">
-          <Link
-            href={`/${locale}/katalog${buildQuery({ page: currentPage > 1 ? String(currentPage - 1) : undefined })}`}
-            aria-disabled={currentPage === 1}
-            className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium transition-all duration-200 ease-out ${currentPage === 1
-                ? "pointer-events-none border-neutral-200 text-neutral-300"
-                : "border-neutral-200 bg-white text-[#535C69] hover:border-[#1F416B]/30 hover:text-[#1F416B]"
-              }`}
-          >
-            ‹
-          </Link>
+      <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-neutral-200/80 pt-4 sm:flex-row sm:mt-10">
+        <p className="text-xs text-neutral-500 sm:text-sm">
+          {tc("showing")} {totalCount === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1}-{Math.min(currentPage * PAGE_SIZE, totalCount)} {tc("fromText")} {totalCount} {tc("entries")}
+        </p>
+        <div className="flex items-center gap-1.5">
+        <Link
+          href={`/${locale}/katalog${buildQuery({ page: currentPage > 1 ? String(currentPage - 1) : undefined })}`}
+          aria-disabled={currentPage === 1}
+          className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium transition-all duration-200 ease-out ${currentPage === 1
+              ? "pointer-events-none border-neutral-200 text-neutral-300"
+              : "border-neutral-200 bg-white text-[#535C69] hover:border-[#1F416B]/30 hover:text-[#1F416B]"
+            }`}
+        >
+          ‹
+        </Link>
 
-          {getPageNumbers(currentPage, totalPages).map((p, i) =>
-            p === "..." ? (
-              <span key={`ellipsis-${i}`} className="flex h-9 min-w-9 items-center justify-center text-sm text-neutral-400">
-                …
-              </span>
-            ) : (
-              <Link
-                key={p}
-                href={`/${locale}/katalog${buildQuery({ page: p === 1 ? undefined : String(p) })}`}
-                className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium transition-all duration-200 ease-out ${p === currentPage
-                    ? "border-[#1F416B] bg-[#1F416B] text-white"
-                    : "border-neutral-200 bg-white text-[#535C69] hover:border-[#1F416B]/30 hover:text-[#1F416B]"
-                  }`}
-              >
-                {p}
-              </Link>
-            )
-          )}
+        {getPageNumbers(currentPage, totalPages).map((p, i) =>
+          p === "..." ? (
+            <span key={`ellipsis-${i}`} className="flex h-9 min-w-9 items-center justify-center text-sm text-neutral-400">
+              …
+            </span>
+          ) : (
+            <Link
+              key={p}
+              href={`/${locale}/katalog${buildQuery({ page: p === 1 ? undefined : String(p) })}`}
+              className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium transition-all duration-200 ease-out ${p === currentPage
+                  ? "border-[#1F416B] bg-[#1F416B] text-white"
+                  : "border-neutral-200 bg-white text-[#535C69] hover:border-[#1F416B]/30 hover:text-[#1F416B]"
+                }`}
+            >
+              {p}
+            </Link>
+          )
+        )}
 
-          <Link
-            href={`/${locale}/katalog${buildQuery({ page: currentPage < totalPages ? String(currentPage + 1) : undefined })}`}
-            aria-disabled={currentPage === totalPages}
-            className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium transition-all duration-200 ease-out ${currentPage === totalPages
-                ? "pointer-events-none border-neutral-200 text-neutral-300"
-                : "border-neutral-200 bg-white text-[#535C69] hover:border-[#1F416B]/30 hover:text-[#1F416B]"
-              }`}
-          >
-            ›
-          </Link>
+        <Link
+          href={`/${locale}/katalog${buildQuery({ page: currentPage < totalPages ? String(currentPage + 1) : undefined })}`}
+          aria-disabled={currentPage === totalPages}
+          className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium transition-all duration-200 ease-out ${currentPage === totalPages
+              ? "pointer-events-none border-neutral-200 text-neutral-300"
+              : "border-neutral-200 bg-white text-[#535C69] hover:border-[#1F416B]/30 hover:text-[#1F416B]"
+            }`}
+        >
+          ›
+        </Link>
         </div>
-      )}
+      </div>
 
     </div>
   );

@@ -33,7 +33,7 @@ export default async function RiwayatPembelianPage({
 
   const purchases = await getPurchases({ 
     page, 
-    perPage: 15, 
+    perPage: 20, 
     startDate, 
     endDate,
     status 
