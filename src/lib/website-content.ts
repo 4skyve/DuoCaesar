@@ -192,7 +192,7 @@ export async function getWebsiteFooterContent(locale: string) {
     description: isEn ? (setting?.footerDescriptionEn ?? setting?.footerDescription ?? "") : setting?.footerDescription ?? "",
     navigation: navItems.map((n) => ({
       id: n.id,
-      label: isEn ? (n.labelEn ?? n.label) : n.label,
+      label: isEn ? ((n as any).labelEn ?? n.label) : n.label,
       href: n.href,
     })),
     storeAddress: isEn ? (setting?.storeAddressEn ?? setting?.storeAddress ?? "") : setting?.storeAddress ?? "",

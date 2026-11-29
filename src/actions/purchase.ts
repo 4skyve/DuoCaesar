@@ -315,23 +315,18 @@ export async function cancelPurchase(locale: string, purchaseId: string) {
         },
       });
 
-      // Update stock for each item
-      await tx.product.update({
-        where: { id: item.productId },
-        data: { stock: { decrement: item.qty } },
-      });
-
       // Create stock movement with batch info if available
-      if (item.batchId) {
+      const batchId = (item as any).batchId || (item as any).batch?.id;
+      if (batchId) {
         await tx.stockBatch.update({
-          where: { id: item.batchId },
+          where: { id: batchId },
           data: { qty: { increment: item.qty } },
         });
 
         await tx.stockMovement.create({
           data: {
             productId: item.productId,
-            stockBatchId: item.batchId,
+            stockBatchId: batchId,
             createdBy: session.userId,
             qty: -item.qty,
             type: "purchase_return",
@@ -429,23 +424,18 @@ export async function returnPurchaseItems(
         },
       });
 
-      // Decrease stock
-      await tx.product.update({
-        where: { id: item.productId },
-        data: { stock: { decrement: ret.qty } },
-      });
-
       // Create stock movement with batch info if available
-      if (item.batchId) {
+      const batchId = (item as any).batchId || (item as any).batch?.id;
+      if (batchId) {
         await tx.stockBatch.update({
-          where: { id: item.batchId },
+          where: { id: batchId },
           data: { qty: { decrement: ret.qty } },
         });
 
         await tx.stockMovement.create({
           data: {
             productId: item.productId,
-            stockBatchId: item.batchId,
+            stockBatchId: batchId,
             createdBy: session.userId,
             qty: -ret.qty,
             type: "purchase_return",

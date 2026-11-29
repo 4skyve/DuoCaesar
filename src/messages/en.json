@@ -34,6 +34,7 @@
     "produk": "Products",
     "kategori": "Categories",
     "pembelian": "Purchase",
+    "supplier": "Suppliers",
     "riwayatPembelian": "Purchase History",
     "riwayat": "Transaction History",
     "dashboardCMS": "CMS Dashboard",
@@ -227,6 +228,10 @@
     "deleteFailed": "Failed to delete account.",
     "cannotDeactivateSelf": "Current account cannot be deactivated.",
     "cannotDeleteSelf": "Own account cannot be deleted"
+  },
+  "supplier": {
+    "title": "Suppliers",
+    "subtitle": "Manage supplier data and active status"
   },
   "pembelian": {
     "title": "Purchase Transaction & Stock In",

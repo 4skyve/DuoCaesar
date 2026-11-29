@@ -143,6 +143,7 @@ model StoreSetting {
   storeName          String
   storeAddress       String? @db.Text
   storePhone         String?
+  storeEmail         String?
   logoUrl            String? @db.LongText
   receiptHeader      String? @db.Text
   lowStockThreshold  Int     @default(5)
@@ -169,10 +170,118 @@ model StoreSetting {
   heroSubtitle       String? @db.Text
   heroTitle          String? @db.Text
   instagramUrl       String?
-  storeEmail         String?
   tiktokUrl          String?
 
+  // Multilang fields
+  storePhoneEn        String?
+  storeEmailEn        String?
+  storeAddressEn      String?
+  sloganEn            String?
+  footerDescriptionEn String?
+  rights              String? @db.Text
+  rightsEn            String? @db.Text
+  heroTitleEn         String? @db.Text
+  heroSubtitleEn      String? @db.Text
+  heroDesc            String? @db.Text
+  heroDescEn          String? @db.Text
+  aboutTitleEn        String? @db.Text
+  aboutDescriptionEn  String? @db.Text
+  aboutBadge          String? @db.Text
+  aboutBadgeEn        String? @db.Text
+  aboutCta            String? @db.Text
+  aboutCtaEn          String? @db.Text
+  ctaTitleEn          String? @db.Text
+  ctaSubtitleEn       String? @db.Text
+  ctaButton           String? @db.Text
+  ctaButtonEn         String? @db.Text
+  why1Title           String? @db.Text
+  why1TitleEn         String? @db.Text
+  why1Desc            String? @db.Text
+  why1DescEn          String? @db.Text
+  why2Title           String? @db.Text
+  why2TitleEn         String? @db.Text
+  why2Desc            String? @db.Text
+  why2DescEn          String? @db.Text
+  why3Title           String? @db.Text
+  why3TitleEn         String? @db.Text
+  why3Desc            String? @db.Text
+  why3DescEn          String? @db.Text
+  why4Title           String? @db.Text
+  why4TitleEn         String? @db.Text
+  why4Desc            String? @db.Text
+  why4DescEn          String? @db.Text
+  why5Title           String? @db.Text
+  why5TitleEn         String? @db.Text
+  why5Desc            String? @db.Text
+  why5DescEn          String? @db.Text
+  categoryTitle       String? @db.Text
+  categoryTitleEn     String? @db.Text
+  featuredTitle       String? @db.Text
+  featuredTitleEn     String? @db.Text
+  laris               String? @db.Text
+  larisEn             String? @db.Text
+  moreCategories      String? @db.Text
+  moreCategoriesEn    String? @db.Text
+  profileBadge        String? @db.Text
+  profileBadgeEn      String? @db.Text
+  profileTitle        String? @db.Text
+  profileTitleEn      String? @db.Text
+  galleryTitle        String? @db.Text
+  galleryTitleEn      String? @db.Text
+  misiTitle           String? @db.Text
+  misiTitleEn         String? @db.Text
+  misiDesc            String? @db.Text
+  misiDescEn          String? @db.Text
+  valueTitle          String? @db.Text
+  valueTitleEn        String? @db.Text
+  valueItems          String? @db.Text
+  valueItemsEn        String? @db.Text
+
   @@map("store_settings")
+}
+
+model FAQCategory {
+  id        String   @id @default(cuid())
+  name      String
+  nameEn    String?
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  faqs      FAQ[]
+
+  @@map("faq_categories")
+}
+
+model FAQ {
+  id         String      @id @default(cuid())
+  categoryId String
+  question   String      @db.Text
+  questionEn String?     @db.Text
+  answer     String      @db.Text
+  answerEn   String?     @db.Text
+  order      Int         @default(0)
+  isActive   Boolean     @default(true)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  category   FAQCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+  @@map("faqs")
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  name      String
+  url       String   @db.LongText
+  alt       String?
+  category  String?
+  format    String?
+  size      Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("media")
 }
 
 model OrderItem {

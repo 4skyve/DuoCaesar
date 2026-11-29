@@ -25,7 +25,7 @@ export default function Sidebar({
     { key: "kategori", labelKey: "kategori", href: `/${locale}/kategori`, icon: "/icons/kategori.svg" },
     { section: "Pembelian" },
     { key: "pembelian", labelKey: "pembelian", href: `/${locale}/pembelian`, icon: "/icons/pembelian.svg" },
-     { key: "supplier", labelKey: "supplier", href: `/${locale}/supplier`, icon: "/icons/pembelian.svg" },
+    { key: "supplier", labelKey: "supplier", href: `/${locale}/supplier`, icon: "/icons/pembelian.svg" },
     { key: "riwayat_pembelian", labelKey: "riwayatPembelian", href: `/${locale}/pembelian/riwayat`, icon: "/icons/riwayat-pembelian.svg" },
     { section: "Laporan & Lainnya" },
     { key: "riwayat", labelKey: "riwayat", href: `/${locale}/riwayat`, icon: "/icons/riwayat.svg" },

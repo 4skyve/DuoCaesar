@@ -34,6 +34,7 @@
     "produk": "Produk",
     "kategori": "Kategori",
     "pembelian": "Pembelian",
+    "supplier": "Supplier",
     "riwayatPembelian": "Riwayat Pembelian",
     "riwayat": "Riwayat Transaksi",
     "dashboardCMS": "Dashboard CMS",
@@ -227,6 +228,10 @@
     "deleteFailed": "Gagal menghapus akun.",
     "cannotDeactivateSelf": "Akun yang sedang digunakan tidak dapat dinonaktifkan.",
     "cannotDeleteSelf": "Akun sendiri tidak dapat dihapus"
+  },
+  "supplier": {
+    "title": "Supplier",
+    "subtitle": "Kelola data dan status supplier"
   },
   "pembelian": {
     "title": "Transaksi Pembelian & Stok Masuk",

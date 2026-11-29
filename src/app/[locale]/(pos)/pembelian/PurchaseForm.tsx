@@ -217,7 +217,7 @@ export default function PurchaseForm({ locale, suppliers, categories, products }
                     >
                       <div className="font-medium text-primary-800">{product.name}</div>
                       <div className="text-xs text-neutral-500 mt-0.5">
-                        Stok: {product.stock} {product.unit} • Harga Jual: Rp {formatRupiah(product.price)}
+                        Harga Jual: Rp {formatRupiah(product.price)}
                       </div>
                     </button>
                   ))
