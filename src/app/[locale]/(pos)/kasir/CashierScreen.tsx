@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useParams } from "next/navigation";
 import ReceiptModal from "@/components/pos/ReceiptModal";
 import { useTranslations } from "next-intl";
@@ -138,6 +138,9 @@ export default function CashierScreen({
     stock: number;
   } | null>(null);
   const [paidAmount, setPaidAmount] = useState<string>("");
+  const cartScrollRef = useRef<HTMLDivElement>(null);
+  const cartItemRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const previousCartIdsRef = useRef<string[]>([]);
 
   const categories = useMemo(
     () => Array.from(new Set(products.map((p) => p.category.name))),
@@ -269,6 +272,23 @@ export default function CashierScreen({
       if (!changed) return currentCart;
       return nextCart;
     });
+  }, [cartLines]);
+
+  useEffect(() => {
+    const currentIds = cartLines.map((line) => line.product.id);
+    const previousIds = previousCartIdsRef.current;
+    const addedId = currentIds.find((id) => !previousIds.includes(id));
+
+    if (addedId) {
+      requestAnimationFrame(() => {
+        cartItemRefs.current[addedId]?.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      });
+    }
+
+    previousCartIdsRef.current = currentIds;
   }, [cartLines]);
 
   const cartItemCount = cartLines.reduce((sum, l) => sum + l.qty, 0);
@@ -625,7 +645,7 @@ export default function CashierScreen({
           </span>
         </div>
 
-        <div className="flex-1 space-y-2.5 overflow-y-auto pr-1 scrollbar-thin">
+        <div ref={cartScrollRef} className="flex-1 space-y-2.5 overflow-y-auto pr-1 scrollbar-thin">
           {cartLines.length === 0 && (
             <div className="py-12 text-center">
               <ShoppingBag className="w-8 h-8 text-neutral-300 mx-auto mb-2 opacity-60" />
@@ -638,6 +658,9 @@ export default function CashierScreen({
           {cartLines.map(({ product, qty, selections, allocation, deviation }) => (
             <div
               key={product.id}
+              ref={(node) => {
+                cartItemRefs.current[product.id] = node;
+              }}
               className="relative group/item flex items-center justify-between text-sm bg-neutral-50/60 rounded-md p-2 pr-6 border border-neutral-100 transition-colors duration-150"
             >
               <button
@@ -676,17 +699,17 @@ export default function CashierScreen({
                           type="button"
                           onClick={() => setBatchPopoverProductId(product.id)}
                           title={t("chooseBatch")}
-                          className={`inline-flex items-center gap-0.5 px-1 py-0.5 rounded text-[9px] font-medium border cursor-pointer transition hover:ring-1 hover:ring-primary-400 ${
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium border whitespace-nowrap cursor-pointer transition hover:ring-1 hover:ring-primary-400 ${
                             isNearExp
                               ? "bg-amber-50 text-amber-800 border-amber-200"
                               : "bg-neutral-100/80 text-neutral-700 border-neutral-200/60"
                           }`}
                         >
-                          <span>Batch {batchCode}</span>
-                          <span className="text-neutral-400">·</span>
+                          <span>B.{batchCode}</span>
+                          <span className="text-neutral-300">|</span>
                           <span>Exp {expFormatted}</span>
-                          <span className="text-neutral-400">·</span>
-                          <span className="font-bold">({s.qty})</span>
+                          <span className="text-neutral-300">|</span>
+                          <span className="font-bold">{s.qty}x</span>
                         </button>
                       );
                     })}
