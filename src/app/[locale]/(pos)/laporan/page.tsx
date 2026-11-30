@@ -2,9 +2,11 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getTopSellingProducts, getLowInterestProducts } from "@/actions/product";
+import { getSession } from "@/lib/auth";
 import DateFilter from "../riwayat/DateFilter";
 import ExportButtons from "./ExportButtons";
 import PageHeader from "@/components/pos/PageHeader";
+import ExpiredBatchActions from "./ExpiredBatchActions";
 import { BarChart3 } from "lucide-react";
 
 const PER_PAGE = 20;
@@ -72,6 +74,9 @@ export default async function LaporanPage({
   }>;
 }) {
   const { locale } = await params;
+
+  const session = await getSession();
+  const isAdmin = session?.role === "admin";
 
   const {
     from,
@@ -382,54 +387,49 @@ export default async function LaporanPage({
 
   const now2 = new Date();
 
-  const sevenDaysLater = new Date(
-    now2.getTime() + 7 * 24 * 60 * 60 * 1000
+  const ninetyDaysLater = new Date(
+    now2.getTime() + 90 * 24 * 60 * 60 * 1000
   );
 
   const [expiredBatches, expiringSoonBatches] = await Promise.all([
     prisma.stockBatch.findMany({
       where: {
         qty: { gt: 0 },
-        expiredDate: {
-          lt: now2,
-        },
+        expiredDate: { lt: now2 },
       },
       include: {
         product: true,
+        purchaseItem: { include: { purchase: { include: { supplier: true } } } },
       },
-      orderBy: {
-        expiredDate: "asc",
-      },
+      orderBy: { expiredDate: "asc" },
     }),
-
     prisma.stockBatch.findMany({
       where: {
         qty: { gt: 0 },
-        expiredDate: {
-          gte: now2,
-          lte: sevenDaysLater,
-        },
+        expiredDate: { gte: now2, lte: ninetyDaysLater },
       },
       include: {
         product: true,
+        purchaseItem: { include: { purchase: { include: { supplier: true } } } },
       },
-      orderBy: {
-        expiredDate: "asc",
-      },
+      orderBy: { expiredDate: "asc" },
     }),
   ]);
 
-  const expired = expiredBatches.map(b => ({
-    ...b.product,
-    expiredDate: b.expiredDate,
-    stock: b.qty,
-  }));
+  const mapBatch = (batch: typeof expiredBatches[number]) => ({
+    id: batch.id,
+    name: batch.product.name,
+    productId: batch.productId,
+    productName: batch.product.name,
+    supplierName: batch.purchaseItem?.purchase?.supplier.name,
+    batchCode: batch.purchaseItem?.purchase.purchaseNumber ?? batch.id.slice(-5),
+    expiredDate: batch.expiredDate,
+    stock: batch.qty,
+  });
 
-  const expiringSoon = expiringSoonBatches.map(b => ({
-    ...b.product,
-    expiredDate: b.expiredDate,
-    stock: b.qty,
-  }));
+  const expired = expiredBatches.map(mapBatch);
+
+  const expiringSoon = expiringSoonBatches.map(mapBatch);
 
   const fromValue = start.toISOString().slice(0, 10);
   const toValue = end.toISOString().slice(0, 10);
@@ -788,6 +788,10 @@ export default async function LaporanPage({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-primary-50 border-y border-neutral-300">
+                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500 w-12">
+                      No
+                    </th>
+
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
                       {t("tableDate")}
                     </th>
@@ -810,18 +814,22 @@ export default async function LaporanPage({
                   {pageRows.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={4}
+                        colSpan={5}
                         className="px-5 py-12 text-center text-neutral-400"
                       >
                         {t("noSalesData")}
                       </td>
                     </tr>
                   ) : (
-                    pageRows.map((row) => (
+                    pageRows.map((row, idx) => (
                       <tr
                         key={row.date.toISOString()}
                         className="border-b border-neutral-200 last:border-0"
                       >
+                        <td className="px-5 py-3.5 text-neutral-400 font-medium text-xs">
+                          {(currentPage - 1) * PER_PAGE + idx + 1}
+                        </td>
+
                         <td className="px-5 py-3.5 text-neutral-700">
                           {formatDate(row.date)}
                         </td>
@@ -967,6 +975,10 @@ export default async function LaporanPage({
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-primary-50 border-y border-neutral-300">
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500 w-12">
+                    No
+                  </th>
+
                   <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
                     {t("colProduct")}
                   </th>
@@ -989,18 +1001,22 @@ export default async function LaporanPage({
                 {lowStock.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={4}
+                      colSpan={5}
                       className="px-5 py-12 text-center text-neutral-400"
                     >
                       {t("noLowStock")}
                     </td>
                   </tr>
                 ) : (
-                  lowStock.map((product) => (
+                  lowStock.map((product, idx) => (
                     <tr
                       key={product.id}
                       className="border-b border-neutral-200"
                     >
+                      <td className="px-5 py-3.5 text-neutral-400 font-medium text-xs">
+                        {idx + 1}
+                      </td>
+
                       <td className="px-5 py-3.5 font-medium text-primary-800">
                         {product.name}
                       </td>
@@ -1047,6 +1063,10 @@ export default async function LaporanPage({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-primary-50 border-y border-neutral-300">
+                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500 w-12">
+                      No
+                    </th>
+
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
                       {t("colProduct")}
                     </th>
@@ -1056,7 +1076,7 @@ export default async function LaporanPage({
                     </th>
 
                     <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      {t("colStatus")}
+                      Aksi / Musnahkan
                     </th>
                   </tr>
                 </thead>
@@ -1065,18 +1085,22 @@ export default async function LaporanPage({
                   {expired.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={3}
+                        colSpan={4}
                         className="px-5 py-12 text-center text-neutral-400"
                       >
                         {t("noExpired")}
                       </td>
                     </tr>
                   ) : (
-                    expired.map((product) => (
+                    expired.map((product, idx) => (
                       <tr
                         key={product.id}
                         className="border-b border-neutral-200"
                       >
+                        <td className="px-5 py-3.5 text-neutral-400 font-medium text-xs">
+                          {idx + 1}
+                        </td>
+
                         <td className="px-5 py-3.5 font-medium text-primary-800">
                           {product.name}
                         </td>
@@ -1088,9 +1112,7 @@ export default async function LaporanPage({
                         </td>
 
                         <td className="px-5 py-3.5 text-right">
-                          <span className="inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-600">
-                            {t("tabExpired")}
-                          </span>
+                          <ExpiredBatchActions batchId={product.id} locale={locale} isAdmin={isAdmin} />
                         </td>
                       </tr>
                     ))
@@ -1116,6 +1138,10 @@ export default async function LaporanPage({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-primary-50 border-y border-neutral-300">
+                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500 w-12">
+                      No
+                    </th>
+
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
                       {t("colProduct")}
                     </th>
@@ -1134,18 +1160,22 @@ export default async function LaporanPage({
                   {expiringSoon.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={3}
+                        colSpan={4}
                         className="px-5 py-12 text-center text-neutral-400"
                       >
                         {t("noExpiringSoon")}
                       </td>
                     </tr>
                   ) : (
-                    expiringSoon.map((product) => (
+                    expiringSoon.map((product, idx) => (
                       <tr
                         key={product.id}
                         className="border-b border-neutral-200"
                       >
+                        <td className="px-5 py-3.5 text-neutral-400 font-medium text-xs">
+                          {idx + 1}
+                        </td>
+
                         <td className="px-5 py-3.5 font-medium text-primary-800">
                           {product.name}
                         </td>
@@ -1191,8 +1221,8 @@ export default async function LaporanPage({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-primary-50 border-y border-neutral-300">
-                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      {t("colRank")}
+                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500 w-12">
+                      No
                     </th>
 
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
@@ -1221,8 +1251,8 @@ export default async function LaporanPage({
                         key={item.productId}
                         className="border-b border-neutral-200"
                       >
-                        <td className="px-5 py-3.5 font-semibold text-neutral-600">
-                          #{index + 1}
+                        <td className="px-5 py-3.5 text-neutral-400 font-medium text-xs">
+                          {index + 1}
                         </td>
 
                         <td className="px-5 py-3.5 font-medium text-primary-800">
@@ -1256,6 +1286,10 @@ export default async function LaporanPage({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-primary-50 border-y border-neutral-300">
+                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500 w-12">
+                      No
+                    </th>
+
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
                       {t("colProduct")}
                     </th>
@@ -1270,18 +1304,22 @@ export default async function LaporanPage({
                   {lowInterest.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={2}
+                        colSpan={3}
                         className="px-5 py-12 text-center text-neutral-400"
                       >
                         {t("noProductData")}
                       </td>
                     </tr>
                   ) : (
-                    lowInterest.map((item) => (
+                    lowInterest.map((item, idx) => (
                       <tr
                         key={item.productId}
                         className="border-b border-neutral-200"
                       >
+                        <td className="px-5 py-3.5 text-neutral-400 font-medium text-xs">
+                          {idx + 1}
+                        </td>
+
                         <td className="px-5 py-3.5 font-medium text-primary-800">
                           {item.productName}
                         </td>

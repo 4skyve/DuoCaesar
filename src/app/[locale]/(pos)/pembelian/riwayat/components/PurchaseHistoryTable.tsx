@@ -197,7 +197,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-white text-neutral-400 text-[11px] font-bold uppercase tracking-wider border-b border-neutral-100">
-                <th className="px-4 py-4 text-center w-12">#</th>
+                <th className="px-4 py-4 text-center w-12">No</th>
                 <th className="px-6 py-4 text-left">No. PO</th>
                 <th className="px-6 py-4 text-left">Supplier</th>
                 <th className="px-6 py-4 text-left">Tanggal</th>

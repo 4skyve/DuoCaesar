@@ -122,6 +122,7 @@ export default async function DashboardPage({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-neutral-400 text-xs uppercase tracking-wider bg-neutral-50/50">
+                    <th className="px-5 py-3 font-medium w-12">No</th>
                     <th className="px-5 py-3 font-medium">{t("productName")}</th>
                     <th className="px-5 py-3 font-medium">{tProduk("category")}</th>
                     <th className="px-5 py-3 font-medium">{tRiwayat("totalRevenue")}</th>
@@ -129,8 +130,9 @@ export default async function DashboardPage({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
-                  {lowStock.map((p) => (
+                  {lowStock.map((p, idx) => (
                     <tr key={p.id} className="hover:bg-neutral-50/50 transition-colors">
+                      <td className="px-5 py-4 text-neutral-400 font-medium text-xs">{idx + 1}</td>
                       <td className="px-5 py-4 font-medium text-[#182235]">{p.name}</td>
                       <td className="px-5 py-4 text-neutral-500">{p.category.name}</td>
                       <td className="px-5 py-4 font-bold text-red-500">{p.stock}</td>
@@ -156,13 +158,14 @@ export default async function DashboardPage({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-neutral-400 text-xs uppercase tracking-wider bg-neutral-50/50">
+                    <th className="px-5 py-3 font-medium w-12">No</th>
                     <th className="px-5 py-3 font-medium">{t("productName")}</th>
                     <th className="px-5 py-3 font-medium">{t("expiryDate")}</th>
                     <th className="px-5 py-3 font-medium">{tc("status")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
-                  {expiring.map((p) => {
+                  {expiring.map((p, idx) => {
                     const earliestBatch = p.batches
                       .filter(b => b.expiredDate && b.qty > 0)
                       .sort((a, b) => (a.expiredDate?.getTime() ?? 0) - (b.expiredDate?.getTime() ?? 0))[0];
@@ -170,6 +173,7 @@ export default async function DashboardPage({
                     const isExpired = expiredDate && expiredDate < new Date();
                     return (
                       <tr key={p.id} className="hover:bg-neutral-50/50 transition-colors">
+                        <td className="px-5 py-4 text-neutral-400 font-medium text-xs">{idx + 1}</td>
                         <td className="px-5 py-4 font-medium text-[#182235]">{p.name}</td>
                         <td className="px-5 py-4 text-neutral-500">
                           {expiredDate?.toLocaleDateString("id-ID", { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -200,6 +204,7 @@ export default async function DashboardPage({
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-neutral-400 text-xs uppercase tracking-wider bg-neutral-50/50 border-b border-neutral-100">
+                  <th className="px-6 py-4 font-medium w-12">No</th>
                   <th className="px-6 py-4 font-medium">{t("time")}</th>
                   <th className="px-6 py-4 font-medium">{t("transactionId")}</th>
                   <th className="px-6 py-4 font-medium">{tRiwayat("paymentMethod")}</th>
@@ -208,8 +213,9 @@ export default async function DashboardPage({
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
-                {recent.map((tx) => (
+                {recent.map((tx, idx) => (
                   <tr key={tx.id} className="hover:bg-neutral-50/50 transition-colors">
+                    <td className="px-6 py-4 text-neutral-400 font-medium text-xs">{idx + 1}</td>
                     <td className="px-6 py-4 text-neutral-500">
                       {new Date(tx.createdAt).toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' })}
                     </td>
@@ -295,6 +301,7 @@ export default async function DashboardPage({
         <table className="w-full text-sm min-w-[360px]">
           <thead>
             <tr className="border-b border-neutral-100 text-left text-neutral-400 text-xs">
+              <th className="pb-2 font-medium w-10">No</th>
               <th className="pb-2 font-medium">{tRiwayat("transactionNumber")}</th>
               <th className="pb-2 font-medium">{t("method")}</th>
               <th className="pb-2 font-medium text-right">{tc("total")}</th>
@@ -304,13 +311,16 @@ export default async function DashboardPage({
           <tbody>
             {recentOwn.length === 0 && (
               <tr>
-                <td colSpan={4} className="py-6 text-center text-neutral-400">
+                <td colSpan={5} className="py-6 text-center text-neutral-400">
                   {t("noTransactions")}
                 </td>
               </tr>
             )}
-            {recentOwn.map((tx) => (
+            {recentOwn.map((tx, idx) => (
               <tr key={tx.id} className="border-t border-neutral-100">
+                <td className="py-2.5 text-neutral-400 font-medium text-xs">
+                  {idx + 1}
+                </td>
                 <td className="py-2.5 font-medium text-primary-800">
                   {tx.transactionNumber}
                 </td>

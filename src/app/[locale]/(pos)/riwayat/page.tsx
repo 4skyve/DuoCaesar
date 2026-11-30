@@ -261,6 +261,7 @@ export default async function RiwayatPage({
             <thead>
               <tr className="border-b border-neutral-100 text-left text-neutral-500">
                 <th className="px-5 py-3 font-medium">{t("tableNo")}</th>
+                <th className="px-5 py-3 font-medium">{t("tableTransactionNumber")}</th>
                 {isAdmin && (
                   <th className="px-5 py-3 font-medium">{t("tableCashier")}</th>
                 )}
@@ -275,7 +276,7 @@ export default async function RiwayatPage({
               {transactions.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={isAdmin ? 6 : 5}
+                    colSpan={isAdmin ? 7 : 6}
                     className="px-5 py-12 text-center text-neutral-400"
                   >
                     {t("empty")}
