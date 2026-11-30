@@ -250,48 +250,10 @@ export default function CashierScreen({
     return lines;
   }, [cart, products, selectedBatches]);
 
-  const BatchPopover = ({
-    product,
-    selections,
-    onUpdate,
-    onClose,
-  }: {
-    product: Product;
-    selections: SelectedBatch[];
-    onUpdate: (s: SelectedBatch[]) => void;
-    onClose: () => void;
-  }) => {
-    const t = useTranslations("kasir");
-    const batches = product.batches ?? [];
-    return (
-      <div className="absolute right-0 top-12 z-50 w-72 rounded-xl border border-neutral-200 bg-white p-3 shadow-xl animate-fade-in">
-        <div className="mb-2 flex items-center justify-between">
-          <h4 className="text-xs font-bold text-primary-900">{t("chooseBatch")}</h4>
-          <button onClick={onClose}><X className="h-4 w-4 text-neutral-400" /></button>
-        </div>
-        <div className="space-y-1">
-          {batches.filter((b) => b.qty > 0).map((batch) => {
-            const selected = selections.find((s) => s.batchId === batch.id);
-            return (
-              <button
-                key={batch.id}
-                onClick={() => onUpdate([{ batchId: batch.id, qty: cart[product.id] ?? 0, source: "manual" }])}
-                className={`w-full flex items-center justify-between p-2 text-xs rounded-lg ${selected ? "bg-primary-50 text-primary-800" : "hover:bg-neutral-50"}`}
-              >
-                <div className="text-left">
-                  <div className="font-medium">{batch.purchaseNumber || "Batch"}</div>
-                  <div className="text-[10px] text-neutral-500">
-                    Exp: {batch.expiredDate ? new Date(batch.expiredDate).toLocaleDateString("id-ID") : "-"} | Stok: {batch.qty}
-                  </div>
-                </div>
-                {selected && <CheckCircle2 className="h-4 w-4 text-primary-700" />}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
+  const activePopoverLine = useMemo(
+    () => cartLines.find((l) => l.product.id === batchPopoverProductId),
+    [cartLines, batchPopoverProductId]
+  );
 
   useEffect(() => {
     setCart((currentCart) => {
@@ -661,7 +623,7 @@ export default function CashierScreen({
           {cartLines.map(({ product, qty, selections, allocation, deviation }) => (
             <div
               key={product.id}
-              className="relative flex items-center justify-between text-sm bg-neutral-50/60 rounded-xl p-2.5 border border-neutral-100 hover:border-neutral-200 transition-all duration-150 animate-fade-in"
+              className="flex items-center justify-between text-sm bg-neutral-50/60 rounded-xl p-2.5 border border-neutral-100 hover:border-neutral-200 transition-all duration-150 animate-fade-in"
             >
               <div className="min-w-0 pr-2 flex-1">
                 <div className="truncate font-medium text-primary-900">
@@ -672,41 +634,56 @@ export default function CashierScreen({
                   {product.price.toLocaleString("id-ID")}
                 </div>
                 {allocation && (
-                  <div className="flex flex-col gap-0.5 mt-1">
-                    {selections.map((s) => {
-                      const b = product.batches?.find((x) => x.id === s.batchId);
-                      return (
-                        <div
-                          key={s.batchId}
-                          className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] ${
-                            deviation ? "bg-amber-50 text-amber-800" : "bg-primary-50 text-primary-800"
-                          }`}
-                        >
-                          {s.source === "manual" ? "★" : "○"} {b?.purchaseNumber || "Batch"} ({s.qty})
-                        </div>
-                      );
-                    })}
-                    <button
-                      onClick={() => setBatchPopoverProductId(product.id)}
-                      className="text-[9px] underline text-neutral-400 text-left"
-                    >
-                      {t("chooseBatch")}
-                    </button>
+                  <div className="flex flex-col gap-1 mt-1.5">
+                    <div className="flex flex-wrap gap-1">
+                      {selections.map((s) => {
+                        const b = product.batches?.find((x) => x.id === s.batchId);
+                        const daysToExp = b?.expiredDate
+                          ? Math.ceil((new Date(b.expiredDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                          : null;
+                        const isNearExp = daysToExp !== null && daysToExp <= 30;
+                        const expFormatted = b?.expiredDate
+                          ? new Date(b.expiredDate).toLocaleDateString("id-ID")
+                          : "-";
+                        const batchCode = b?.purchaseNumber || (b?.id ? b.id.slice(-5) : "1");
+
+                        return (
+                          <div
+                            key={s.batchId}
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border ${
+                              isNearExp
+                                ? "bg-amber-50 text-amber-800 border-amber-200"
+                                : "bg-neutral-100/80 text-neutral-700 border-neutral-200/60"
+                            }`}
+                          >
+                            <span>Batch {batchCode}</span>
+                            <span className="text-neutral-400">·</span>
+                            <span>Exp {expFormatted}</span>
+                            <span className="text-neutral-400">·</span>
+                            <span className="font-bold">({s.qty})</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setBatchPopoverProductId(product.id)}
+                        className="text-[10px] text-primary-700 hover:text-primary-900 underline font-medium text-left"
+                      >
+                        {t("chooseBatch")}
+                      </button>
+
+                      {deviation && (
+                        <span className="text-[9px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
+                          {t("deviationNonFefo")}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
-
-              {batchPopoverProductId === product.id && (
-                <BatchPopover
-                  product={product}
-                  selections={selections}
-                  onUpdate={(s) => {
-                    setSelectedBatches((prev) => ({ ...prev, [product.id]: s }));
-                    setBatchPopoverProductId(null);
-                  }}
-                  onClose={() => setBatchPopoverProductId(null)}
-                />
-              )}
 
               <div className="flex shrink-0 items-center gap-1.5 bg-white px-1.5 py-1 rounded-lg border border-neutral-200 shadow-xs">
                 <button
@@ -866,6 +843,117 @@ export default function CashierScreen({
                 setPaidAmount("");
               }}
             />
+          )}
+
+          {activePopoverLine && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in"
+              onClick={() => setBatchPopoverProductId(null)}
+            >
+              <div
+                className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-neutral-100 space-y-4"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                  <div className="min-w-0 pr-2">
+                    <h4 className="text-sm font-bold text-primary-900">{t("chooseBatch")}</h4>
+                    <p className="text-xs text-neutral-500 truncate">{activePopoverLine.product.name}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setBatchPopoverProductId(null)}
+                    className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 transition"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="max-h-64 overflow-y-auto space-y-2 pr-1 scrollbar-thin">
+                  {sellingBatchesForProduct(activePopoverLine.product).map((batch) => {
+                    const isSelected = activePopoverLine.selections.some((s) => s.batchId === batch.id);
+                    const isSuggested = activePopoverLine.suggestion.some((s) => s.batchId === batch.id);
+                    const daysToExp = batch.expiredDate
+                      ? Math.ceil((new Date(batch.expiredDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                      : null;
+                    const isNearExp = daysToExp !== null && daysToExp <= 30;
+                    const expFormatted = batch.expiredDate
+                      ? new Date(batch.expiredDate).toLocaleDateString("id-ID")
+                      : "-";
+                    const batchCode = batch.purchaseNumber || batch.id.slice(-5);
+
+                    return (
+                      <button
+                        key={batch.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedBatches((prev) => ({
+                            ...prev,
+                            [activePopoverLine.product.id]: [
+                              {
+                                batchId: batch.id,
+                                qty: activePopoverLine.qty,
+                                source: "manual",
+                              },
+                            ],
+                          }));
+                          setBatchPopoverProductId(null);
+                        }}
+                        className={`w-full flex items-center justify-between p-3 text-xs rounded-xl border text-left transition ${
+                          isSelected
+                            ? "border-primary-700 bg-primary-50 text-primary-950 font-medium ring-1 ring-primary-700"
+                            : "border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50"
+                        }`}
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5 font-bold text-neutral-900">
+                            <span>Batch {batchCode}</span>
+                            {isSuggested && (
+                              <span className="rounded bg-primary-100 text-primary-800 px-1.5 py-0.5 text-[9px] font-semibold">
+                                {t("fefoSuggested")}
+                              </span>
+                            )}
+                            {isNearExp && (
+                              <span className="rounded bg-amber-100 text-amber-800 px-1.5 py-0.5 text-[9px] font-semibold">
+                                &lt;30 hari
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-neutral-500">
+                            Exp: {expFormatted} · Sisa Stok: {batch.qty}
+                          </div>
+                        </div>
+                        {isSelected && <CheckCircle2 className="h-4 w-4 text-primary-700 shrink-0 ml-2" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedBatches((prev) => {
+                        const next = { ...prev };
+                        delete next[activePopoverLine.product.id];
+                        return next;
+                      });
+                      setBatchPopoverProductId(null);
+                    }}
+                    className="text-xs text-neutral-500 hover:text-primary-800 underline font-medium"
+                  >
+                    Reset ke Saran FEFO
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setBatchPopoverProductId(null)}
+                    className="rounded-lg bg-neutral-100 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-200 transition"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
         </div>
       </div>
