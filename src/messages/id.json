@@ -135,7 +135,13 @@
   "gridView": "Tampilan grid",
   "listView": "Tampilan list",
   "paymentAmount": "Jumlah Dibayar",
-  "change": "Kembalian"
+  "change": "Kembalian",
+  "batch": "Batch",
+  "exp": "Exp",
+  "chooseBatch": "Pilih batch",
+  "fefoSuggested": "Disarankan",
+  "manual": "Manual",
+  "deviationNonFefo": "Beda dari saran FEFO"
   },
   "produk": {
     "title": "Produk",

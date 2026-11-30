@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useParams } from "next/navigation";
 import ReceiptModal from "@/components/pos/ReceiptModal";
 import { useTranslations } from "next-intl";
-import { createPosTransaction } from "@/actions/transaction";
+import { createPosTransaction, type BatchAllocation } from "@/actions/transaction";
 import {
   LayoutGrid,
   List,
@@ -18,6 +18,16 @@ import {
   X
 } from "lucide-react";
 
+type BatchOption = {
+  id: string;
+  qty: number;
+  expiredDate: Date | null | string;
+  createdAt: Date | string;
+  supplierName?: string;
+  purchaseNumber?: string;
+  purchasePrice?: number;
+};
+
 type Product = {
   id: string;
   name: string;
@@ -27,6 +37,13 @@ type Product = {
   category: {
     name: string;
   };
+  batches?: BatchOption[];
+};
+
+type SelectedBatch = {
+  batchId: string;
+  qty: number;
+  source: "auto" | "manual";
 };
 
 function StockBadge({ stock, t }: { stock: number; t: (key: string) => string }) {
@@ -104,6 +121,8 @@ export default function CashierScreen({
   const [currentPage, setCurrentPage] = useState(1);
 
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [selectedBatches, setSelectedBatches] = useState<Record<string, SelectedBatch[]>>({});
+  const [batchPopoverProductId, setBatchPopoverProductId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "transfer">("cash");
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -146,19 +165,148 @@ export default function CashierScreen({
     setCurrentPage(1);
   }, [categoryFilter]);
 
-  const cartLines = useMemo(
-    () =>
-      Object.entries(cart)
-        .filter(([, qty]) => qty > 0)
-        .map(([productId, qty]) => {
-          const product = products.find((p) => p.id === productId)!;
-          return {
-            product,
-            qty,
-          };
-        }),
-    [cart, products],
-  );
+  const cartLines = useMemo(() => {
+    const lines: {
+      product: Product;
+      qty: number;
+      selections: SelectedBatch[];
+      allocation: BatchAllocation[] | null;
+      suggestion: BatchAllocation[];
+      deviation: string | null;
+    }[] = [];
+
+    for (const [productId, qty] of Object.entries(cart)) {
+      if (qty <= 0) continue;
+      const product = products.find((p) => p.id === productId);
+      if (!product) continue;
+
+      const batches = (product.batches ?? [])
+        .filter((batch) => batch.qty > 0)
+        .filter(
+          (batch) =>
+            !batch.expiredDate ||
+            new Date(batch.expiredDate).getTime() > Date.now()
+        )
+        .sort((a, b) => {
+          if (!a.expiredDate && !b.expiredDate)
+            return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          if (!a.expiredDate) return 1;
+          if (!b.expiredDate) return -1;
+          return (
+            new Date(a.expiredDate).getTime() -
+            new Date(b.expiredDate).getTime() ||
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+          );
+        });
+
+      const totalSellingStock = batches.reduce((sum, batch) => sum + batch.qty, 0);
+      const clampedQty = Math.max(0, Math.min(qty, totalSellingStock));
+
+      const suggestion = (() => {
+        let remaining = clampedQty;
+        return batches.flatMap((batch) => {
+          if (remaining <= 0) return [];
+          const allocationQty = Math.min(batch.qty, remaining);
+          remaining -= allocationQty;
+          return [{ batchId: batch.id, qty: allocationQty }];
+        });
+      })();
+      const suggestedBatchId = suggestion[0]?.batchId ?? null;
+      const manualSelections = selectedBatches[productId] ?? [];
+      const selections: SelectedBatch[] =
+        manualSelections.length > 0
+          ? manualSelections
+          : suggestion.map((s) => ({ ...s, source: "auto" }));
+      const selectionQty = selections.reduce((sum, item) => sum + item.qty, 0);
+      const allocation =
+        selectionQty > 0
+          ? selections.map((item) => ({
+              batchId: item.batchId,
+              qty: item.qty,
+            }))
+          : null;
+      const deviation =
+        manualSelections.length > 0 &&
+        selectionQty === clampedQty
+          ? manualSelections.some(
+              (item, index) =>
+                item.batchId ===
+                suggestion[index]?.batchId
+              )
+            ? null
+            : "non-fefo"
+          : null;
+
+      lines.push({
+        product,
+        qty: clampedQty,
+        selections,
+        allocation,
+        suggestion,
+        deviation: allocation && deviation === "non-fefo" ? "non-fefo" : null,
+      });
+    }
+
+    return lines;
+  }, [cart, products, selectedBatches]);
+
+  const BatchPopover = ({
+    product,
+    selections,
+    onUpdate,
+    onClose,
+  }: {
+    product: Product;
+    selections: SelectedBatch[];
+    onUpdate: (s: SelectedBatch[]) => void;
+    onClose: () => void;
+  }) => {
+    const t = useTranslations("kasir");
+    const batches = product.batches ?? [];
+    return (
+      <div className="absolute right-0 top-12 z-50 w-72 rounded-xl border border-neutral-200 bg-white p-3 shadow-xl animate-fade-in">
+        <div className="mb-2 flex items-center justify-between">
+          <h4 className="text-xs font-bold text-primary-900">{t("chooseBatch")}</h4>
+          <button onClick={onClose}><X className="h-4 w-4 text-neutral-400" /></button>
+        </div>
+        <div className="space-y-1">
+          {batches.filter((b) => b.qty > 0).map((batch) => {
+            const selected = selections.find((s) => s.batchId === batch.id);
+            return (
+              <button
+                key={batch.id}
+                onClick={() => onUpdate([{ batchId: batch.id, qty: cart[product.id] ?? 0, source: "manual" }])}
+                className={`w-full flex items-center justify-between p-2 text-xs rounded-lg ${selected ? "bg-primary-50 text-primary-800" : "hover:bg-neutral-50"}`}
+              >
+                <div className="text-left">
+                  <div className="font-medium">{batch.purchaseNumber || "Batch"}</div>
+                  <div className="text-[10px] text-neutral-500">
+                    Exp: {batch.expiredDate ? new Date(batch.expiredDate).toLocaleDateString("id-ID") : "-"} | Stok: {batch.qty}
+                  </div>
+                </div>
+                {selected && <CheckCircle2 className="h-4 w-4 text-primary-700" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  useEffect(() => {
+    setCart((currentCart) => {
+      const nextCart = { ...currentCart };
+      let changed = false;
+      for (const line of cartLines) {
+        if (nextCart[line.product.id] !== line.qty) {
+          nextCart[line.product.id] = line.qty;
+          changed = true;
+        }
+      }
+      if (!changed) return currentCart;
+      return nextCart;
+    });
+  }, [cartLines]);
 
   const cartItemCount = cartLines.reduce((sum, l) => sum + l.qty, 0);
   const total = cartLines.reduce(
@@ -168,7 +316,8 @@ export default function CashierScreen({
 
   function addToCart(id: string) {
     const product = products.find((p) => p.id === id);
-    const stock = product?.stock ?? 0;
+    const batches = sellingBatchesForProduct(product);
+    const stock = batches.reduce((sum, batch) => sum + batch.qty, 0);
     setCart((c) => {
       const current = c[id] ?? 0;
       if (current >= stock) {
@@ -183,9 +332,33 @@ export default function CashierScreen({
     });
   }
 
+  function sellingBatchesForProduct(product?: Product): BatchOption[] {
+    if (!product) return [];
+    const now = Date.now();
+    return (product.batches ?? [])
+      .filter((batch) => batch.qty > 0)
+      .filter(
+        (batch) =>
+          !batch.expiredDate ||
+          new Date(batch.expiredDate).getTime() > now
+      )
+      .sort((a, b) => {
+        if (!a.expiredDate && !b.expiredDate)
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        if (!a.expiredDate) return 1;
+        if (!b.expiredDate) return -1;
+        return (
+          new Date(a.expiredDate).getTime() -
+          new Date(b.expiredDate).getTime() ||
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        );
+      });
+  }
+
   function changeQty(id: string, delta: number) {
     const product = products.find((p) => p.id === id);
-    const stock = product?.stock ?? 0;
+    const batches = sellingBatchesForProduct(product);
+    const stock = batches.reduce((sum, batch) => sum + batch.qty, 0);
     setCart((c) => {
       const next = Math.max(0, (c[id] ?? 0) + delta);
       if (next > stock) {
@@ -212,10 +385,12 @@ export default function CashierScreen({
           cartLines.map((l) => ({
             productId: l.product.id,
             qty: l.qty,
+            batchAllocations: l.allocation ?? undefined,
           })),
           paymentMethod
         );
         setCart({});
+        setSelectedBatches({});
         setMessage("OK");
         setLastTransactionId(result.id);
         setShowReceipt(true);
@@ -483,21 +658,55 @@ export default function CashierScreen({
             </div>
           )}
 
-          {cartLines.map(({ product, qty }) => (
+          {cartLines.map(({ product, qty, selections, allocation, deviation }) => (
             <div
               key={product.id}
-              className="flex items-center justify-between text-sm bg-neutral-50/60 rounded-xl p-2.5 border border-neutral-100 hover:border-neutral-200 transition-all duration-150 animate-fade-in"
+              className="relative flex items-center justify-between text-sm bg-neutral-50/60 rounded-xl p-2.5 border border-neutral-100 hover:border-neutral-200 transition-all duration-150 animate-fade-in"
             >
               <div className="min-w-0 pr-2 flex-1">
                 <div className="truncate font-medium text-primary-900">
                   {product.name}
                 </div>
-
                 <div className="text-xs font-semibold text-primary-700 mt-0.5">
                   {tc("currencyPrefix")}
                   {product.price.toLocaleString("id-ID")}
                 </div>
+                {allocation && (
+                  <div className="flex flex-col gap-0.5 mt-1">
+                    {selections.map((s) => {
+                      const b = product.batches?.find((x) => x.id === s.batchId);
+                      return (
+                        <div
+                          key={s.batchId}
+                          className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] ${
+                            deviation ? "bg-amber-50 text-amber-800" : "bg-primary-50 text-primary-800"
+                          }`}
+                        >
+                          {s.source === "manual" ? "★" : "○"} {b?.purchaseNumber || "Batch"} ({s.qty})
+                        </div>
+                      );
+                    })}
+                    <button
+                      onClick={() => setBatchPopoverProductId(product.id)}
+                      className="text-[9px] underline text-neutral-400 text-left"
+                    >
+                      {t("chooseBatch")}
+                    </button>
+                  </div>
+                )}
               </div>
+
+              {batchPopoverProductId === product.id && (
+                <BatchPopover
+                  product={product}
+                  selections={selections}
+                  onUpdate={(s) => {
+                    setSelectedBatches((prev) => ({ ...prev, [product.id]: s }));
+                    setBatchPopoverProductId(null);
+                  }}
+                  onClose={() => setBatchPopoverProductId(null)}
+                />
+              )}
 
               <div className="flex shrink-0 items-center gap-1.5 bg-white px-1.5 py-1 rounded-lg border border-neutral-200 shadow-xs">
                 <button
@@ -507,11 +716,9 @@ export default function CashierScreen({
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-
                 <span className="w-6 text-center font-bold text-xs text-neutral-800">
                   {qty}
                 </span>
-
                 <button
                   onClick={() => changeQty(product.id, 1)}
                   className="flex h-6 w-6 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 active:scale-90 transition-all duration-150"

@@ -16,7 +16,13 @@ export async function getActiveProducts(search?: string) {
     },
     include: {
       category: true,
-      batches: true,
+      batches: {
+        include: {
+          purchaseItem: {
+            include: { purchase: { include: { supplier: true } } },
+          },
+        },
+      },
     },
     orderBy: {
       createdAt: "desc",

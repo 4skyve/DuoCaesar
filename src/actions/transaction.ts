@@ -4,8 +4,16 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { DiscountType, PaymentMethod } from "@prisma/client";
+import { allocateFefo, type BatchAllocation } from "@/lib/stock/fefo";
+export type { BatchAllocation };
 
-type CartLine = { productId: string; qty: number; discountType?: DiscountType; discountValue?: number };
+export type CartLine = {
+  productId: string;
+  qty: number;
+  discountType?: DiscountType;
+  discountValue?: number;
+  batchAllocations?: BatchAllocation[];
+};
 
 function generateTransactionNumber() {
   const now = new Date();
@@ -118,18 +126,26 @@ export async function createPosTransaction(
         where: { id: line.productId },
       });
 
-      // Fetch batches ordered by FEFO (expiredDate ASC nulls last, then createdAt ASC)
+      // Read current batches inside this transaction. The conditional update below
+      // acts as the row lock and prevents concurrent checkout from making stock negative.
       const batches = await tx.stockBatch.findMany({
         where: { productId: line.productId, qty: { gt: 0 } },
-        orderBy: [
-          { expiredDate: 'asc' },
-          { createdAt: 'asc' },
-        ],
+        orderBy: [{ expiredDate: "asc" }, { createdAt: "asc" }],
       });
-
-      const totalStock = batches.reduce((sum, b) => sum + b.qty, 0);
-      if (totalStock < line.qty) {
-        throw new Error(`OUT_OF_STOCK:${product.name}`);
+      const batchSnapshot = batches.map((batch) => ({
+        id: batch.id,
+        qty: batch.qty,
+        expiredDate: batch.expiredDate,
+        createdAt: batch.createdAt,
+      }));
+      const suggestedAllocations = allocateFefo(batchSnapshot, line.qty);
+      const suggestedBatchId = suggestedAllocations[0]?.batchId ?? null;
+      const allocations = line.batchAllocations?.length
+        ? line.batchAllocations
+        : suggestedAllocations;
+      const requestedAllocationQty = allocations.reduce((sum, allocation) => sum + allocation.qty, 0);
+      if (requestedAllocationQty !== line.qty) {
+        throw new Error(`INVALID_BATCH_ALLOCATION:${product.name}`);
       }
 
       let remainingQtyToAllocate = line.qty;
@@ -143,19 +159,36 @@ export async function createPosTransaction(
       const itemSubtotal = (product.price * line.qty) - itemDiscount;
       subtotal += itemSubtotal;
 
-      // Allocate across batches (FEFO)
-      for (const batch of batches) {
+      // Allocate by FEFO or explicit cashier selection.
+      for (const allocation of allocations) {
         if (remainingQtyToAllocate <= 0) break;
-        const takeQty = Math.min(batch.qty, remainingQtyToAllocate);
+        const batch = batches.find((candidate) => candidate.id === allocation.batchId);
+        if (!batch || batch.qty <= 0 || batch.productId !== product.id) {
+          throw new Error(`INVALID_BATCH:${product.name}`);
+        }
+        const takeQty = allocation.qty;
+        if (!Number.isInteger(takeQty) || takeQty <= 0 || takeQty > batch.qty) {
+          throw new Error(`OUT_OF_STOCK:${product.name}`);
+        }
+        if (batch.expiredDate && batch.expiredDate <= new Date()) {
+          throw new Error(`EXPIRED_BATCH:${product.name}`);
+        }
+        if (takeQty > remainingQtyToAllocate) {
+          throw new Error(`INVALID_BATCH_ALLOCATION:${product.name}`);
+        }
 
-        await tx.stockBatch.update({
-          where: { id: batch.id },
+        const updatedBatch = await tx.stockBatch.updateMany({
+          where: { id: batch.id, qty: { gte: takeQty } },
           data: { qty: { decrement: takeQty } },
         });
+        if (updatedBatch.count !== 1) {
+          throw new Error(`OUT_OF_STOCK:${product.name}`);
+        }
 
         itemsData.push({
           productId: product.id,
           batchId: batch.id,
+          suggestedBatchId,
           qty: takeQty,
           price: product.price,
           discountType: line.discountType || "none",

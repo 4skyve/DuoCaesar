@@ -136,7 +136,13 @@
     "gridView": "Grid view",
     "listView": "List view",
     "paymentAmount": "Amount Paid",
-    "change": "Change"
+    "change": "Change",
+    "batch": "Batch",
+    "exp": "Exp",
+    "chooseBatch": "Choose batch",
+    "fefoSuggested": "Suggested (FEFO)",
+    "manual": "Manual",
+    "deviationNonFefo": "Differs from FEFO suggestion"
     },
   "produk": {
     "title": "Products",
