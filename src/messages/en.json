@@ -111,6 +111,7 @@
     "emptyCart": "Cart is empty",
     "subtotal": "Subtotal",
     "paymentMethod": "Payment Method",
+    "choosePaymentMethod": "Choose payment method",
     "cash": "Cash",
     "transfer": "Transfer",
     "pay": "Pay",

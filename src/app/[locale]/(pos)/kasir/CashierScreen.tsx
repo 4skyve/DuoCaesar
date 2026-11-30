@@ -15,7 +15,8 @@ import {
   ShoppingBag,
   PackageSearch,
   AlertCircle,
-  X
+  X,
+  Trash2
 } from "lucide-react";
 
 type BatchOption = {
@@ -123,7 +124,7 @@ export default function CashierScreen({
   const [cart, setCart] = useState<Record<string, number>>({});
   const [selectedBatches, setSelectedBatches] = useState<Record<string, SelectedBatch[]>>({});
   const [batchPopoverProductId, setBatchPopoverProductId] = useState<string | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<"cash" | "transfer">("cash");
+  const [paymentMethod, setPaymentMethod] = useState<"" | "cash" | "transfer">("");
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [lastTransactionId, setLastTransactionId] = useState<string | null>(
@@ -338,7 +339,21 @@ export default function CashierScreen({
     });
   }
 
+  function removeFromCart(id: string) {
+    setCart((c) => {
+      const next = { ...c };
+      delete next[id];
+      return next;
+    });
+    setSelectedBatches((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  }
+
   function pay() {
+    if (!paymentMethod) return;
     setMessage(null);
     startTransition(async () => {
       try {
@@ -623,69 +638,72 @@ export default function CashierScreen({
           {cartLines.map(({ product, qty, selections, allocation, deviation }) => (
             <div
               key={product.id}
-              className="flex items-center justify-between text-sm bg-neutral-50/60 rounded-xl p-2.5 border border-neutral-100 hover:border-neutral-200 transition-all duration-150 animate-fade-in"
+              className="relative group/item flex items-center justify-between text-sm bg-neutral-50/60 rounded-md p-2 pr-6 border border-neutral-100 transition-colors duration-150"
             >
+              <button
+                type="button"
+                onClick={() => removeFromCart(product.id)}
+                className="absolute top-1 right-1 h-4 w-4 flex items-center justify-center rounded text-neutral-400 hover:bg-neutral-200 hover:text-neutral-700 transition"
+                title="Hapus"
+              >
+                <X className="w-3 h-3" />
+              </button>
+
               <div className="min-w-0 pr-2 flex-1">
                 <div className="truncate font-medium text-primary-900">
                   {product.name}
                 </div>
-                <div className="text-xs font-semibold text-primary-700 mt-0.5">
+                <div className="text-[11px] font-semibold text-primary-700 mt-0.5">
                   {tc("currencyPrefix")}
                   {product.price.toLocaleString("id-ID")}
                 </div>
                 {allocation && (
-                  <div className="flex flex-col gap-1 mt-1.5">
-                    <div className="flex flex-wrap gap-1">
-                      {selections.map((s) => {
-                        const b = product.batches?.find((x) => x.id === s.batchId);
-                        const daysToExp = b?.expiredDate
-                          ? Math.ceil((new Date(b.expiredDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-                          : null;
-                        const isNearExp = daysToExp !== null && daysToExp <= 30;
-                        const expFormatted = b?.expiredDate
-                          ? new Date(b.expiredDate).toLocaleDateString("id-ID")
-                          : "-";
-                        const batchCode = b?.purchaseNumber || (b?.id ? b.id.slice(-5) : "1");
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    {selections.map((s) => {
+                      const b = product.batches?.find((x) => x.id === s.batchId);
+                      const daysToExp = b?.expiredDate
+                        ? Math.ceil((new Date(b.expiredDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                        : null;
+                      const isNearExp = daysToExp !== null && daysToExp <= 30;
+                      const expFormatted = b?.expiredDate
+                        ? new Date(b.expiredDate).toLocaleDateString("id-ID")
+                        : "-";
+                      const batchCode = b?.purchaseNumber || (b?.id ? b.id.slice(-5) : "1");
 
-                        return (
-                          <div
-                            key={s.batchId}
-                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border ${
-                              isNearExp
-                                ? "bg-amber-50 text-amber-800 border-amber-200"
-                                : "bg-neutral-100/80 text-neutral-700 border-neutral-200/60"
-                            }`}
-                          >
-                            <span>Batch {batchCode}</span>
-                            <span className="text-neutral-400">·</span>
-                            <span>Exp {expFormatted}</span>
-                            <span className="text-neutral-400">·</span>
-                            <span className="font-bold">({s.qty})</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setBatchPopoverProductId(product.id)}
-                        className="text-[10px] text-primary-700 hover:text-primary-900 underline font-medium text-left"
+                      return (
+                        <button
+                          key={s.batchId}
+                          type="button"
+                          onClick={() => setBatchPopoverProductId(product.id)}
+                          title={t("chooseBatch")}
+                          className={`inline-flex items-center gap-0.5 px-1 py-0.5 rounded text-[9px] font-medium border cursor-pointer transition hover:ring-1 hover:ring-primary-400 ${
+                            isNearExp
+                              ? "bg-amber-50 text-amber-800 border-amber-200"
+                              : "bg-neutral-100/80 text-neutral-700 border-neutral-200/60"
+                          }`}
+                        >
+                          <span>Batch {batchCode}</span>
+                          <span className="text-neutral-400">·</span>
+                          <span>Exp {expFormatted}</span>
+                          <span className="text-neutral-400">·</span>
+                          <span className="font-bold">({s.qty})</span>
+                        </button>
+                      );
+                    })}
+                    {deviation && (
+                      <span
+                        title={t("deviationNonFefo")}
+                        aria-label={t("deviationNonFefo")}
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold shrink-0"
                       >
-                        {t("chooseBatch")}
-                      </button>
-
-                      {deviation && (
-                        <span className="text-[9px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
-                          {t("deviationNonFefo")}
-                        </span>
-                      )}
-                    </div>
+                        !
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5 bg-white px-1.5 py-1 rounded-lg border border-neutral-200 shadow-xs">
+              <div className="flex shrink-0 items-center gap-1 bg-white px-1 py-0.5 rounded-md border border-neutral-200">
                 <button
                   onClick={() => changeQty(product.id, -1)}
                   className="flex h-6 w-6 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 active:scale-90 transition-all duration-150"
@@ -727,10 +745,11 @@ export default function CashierScreen({
                 value={paymentMethod}
                 onChange={(e) => {
                   const v = e.target.value;
-                  setPaymentMethod(v === "transfer" ? "transfer" : "cash");
+                  setPaymentMethod(v === "transfer" ? "transfer" : v === "cash" ? "cash" : "");
                 }}
                 className="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary-800/10 transition-all appearance-none"
               >
+                <option value="">{t("choosePaymentMethod")}</option>
                 <option value="cash">{t("cash")}</option>
                 <option value="transfer">{t("transfer")}</option>
               </select>
@@ -782,7 +801,7 @@ export default function CashierScreen({
 
           <button
             onClick={pay}
-            disabled={cartLines.length === 0 || isPending || (paymentMethod === "cash" && Number(paidAmount) < total)}
+            disabled={cartLines.length === 0 || !paymentMethod || isPending || (paymentMethod === "cash" && Number(paidAmount) < total)}
             className="w-full rounded-xl bg-primary-800 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary-900 active:scale-[0.98] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {isPending ? tc("loading") : t("pay")}
@@ -857,7 +876,9 @@ export default function CashierScreen({
                 <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
                   <div className="min-w-0 pr-2">
                     <h4 className="text-sm font-bold text-primary-900">{t("chooseBatch")}</h4>
-                    <p className="text-xs text-neutral-500 truncate">{activePopoverLine.product.name}</p>
+                    <p className="text-xs text-neutral-500 truncate">
+                      {activePopoverLine.product.name} (Total dipesan: {activePopoverLine.qty})
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -870,60 +891,187 @@ export default function CashierScreen({
 
                 <div className="max-h-64 overflow-y-auto space-y-2 pr-1 scrollbar-thin">
                   {sellingBatchesForProduct(activePopoverLine.product).map((batch) => {
-                    const isSelected = activePopoverLine.selections.some((s) => s.batchId === batch.id);
+                    const selected = activePopoverLine.selections.find((s) => s.batchId === batch.id);
+                    const qtyInBatch = selected?.qty ?? 0;
                     const isSuggested = activePopoverLine.suggestion.some((s) => s.batchId === batch.id);
                     const daysToExp = batch.expiredDate
                       ? Math.ceil((new Date(batch.expiredDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
                       : null;
-                    const isNearExp = daysToExp !== null && daysToExp <= 30;
                     const expFormatted = batch.expiredDate
                       ? new Date(batch.expiredDate).toLocaleDateString("id-ID")
                       : "-";
                     const batchCode = batch.purchaseNumber || batch.id.slice(-5);
 
+                    const handleIncrement = () => {
+                      const currentSelections = [...activePopoverLine.selections];
+                      const totalSelected = currentSelections.reduce((sum, s) => sum + s.qty, 0);
+
+                      if (totalSelected >= activePopoverLine.qty) {
+                        // Jika sudah pas dengan total qty belanjaan, kurangi dari batch lain yang bukan batch ini
+                        const otherIdx = currentSelections.findIndex(
+                          (s) => s.batchId !== batch.id && s.qty > 0
+                        );
+                        if (otherIdx !== -1) {
+                          if (currentSelections[otherIdx].qty > 1) {
+                            currentSelections[otherIdx] = {
+                              ...currentSelections[otherIdx],
+                              qty: currentSelections[otherIdx].qty - 1,
+                              source: "manual",
+                            };
+                          } else {
+                            currentSelections.splice(otherIdx, 1);
+                          }
+                        } else {
+                          return; // Tidak ada batch lain yang bisa dialihkan
+                        }
+                      }
+
+                      // Tambah ke batch target
+                      const existIdx = currentSelections.findIndex((s) => s.batchId === batch.id);
+                      if (existIdx !== -1) {
+                        if (currentSelections[existIdx].qty < batch.qty) {
+                          currentSelections[existIdx] = {
+                            ...currentSelections[existIdx],
+                            qty: currentSelections[existIdx].qty + 1,
+                            source: "manual",
+                          };
+                        }
+                      } else {
+                        currentSelections.push({
+                          batchId: batch.id,
+                          qty: 1,
+                          source: "manual",
+                        });
+                      }
+
+                      setSelectedBatches((prev) => ({
+                        ...prev,
+                        [activePopoverLine.product.id]: currentSelections,
+                      }));
+                    };
+
+                    const handleDecrement = () => {
+                      const currentSelections = [...activePopoverLine.selections];
+                      const existIdx = currentSelections.findIndex((s) => s.batchId === batch.id);
+                      if (existIdx === -1 || currentSelections[existIdx].qty <= 0) return;
+
+                      // Cari batch lain yang masih punya sisa stok untuk menampung alihan
+                      const otherBatch = sellingBatchesForProduct(activePopoverLine.product).find(
+                        (b) => {
+                          if (b.id === batch.id) return false;
+                          const allocated = currentSelections.find((s) => s.batchId === b.id)?.qty ?? 0;
+                          return allocated < b.qty;
+                        }
+                      );
+
+                      if (!otherBatch) return; // Tidak ada batch lain yang bisa menampung
+
+                      // Kurangi dari batch target
+                      if (currentSelections[existIdx].qty > 1) {
+                        currentSelections[existIdx] = {
+                          ...currentSelections[existIdx],
+                          qty: currentSelections[existIdx].qty - 1,
+                          source: "manual",
+                        };
+                      } else {
+                        currentSelections.splice(existIdx, 1);
+                      }
+
+                      // Tambah ke otherBatch
+                      const otherAllocIdx = currentSelections.findIndex((s) => s.batchId === otherBatch.id);
+                      if (otherAllocIdx !== -1) {
+                        currentSelections[otherAllocIdx] = {
+                          ...currentSelections[otherAllocIdx],
+                          qty: currentSelections[otherAllocIdx].qty + 1,
+                          source: "manual",
+                        };
+                      } else {
+                        currentSelections.push({
+                          batchId: otherBatch.id,
+                          qty: 1,
+                          source: "manual",
+                        });
+                      }
+
+                      setSelectedBatches((prev) => ({
+                        ...prev,
+                        [activePopoverLine.product.id]: currentSelections,
+                      }));
+                    };
+
+                    const handleSelectAll = () => {
+                      if (batch.qty < activePopoverLine.qty) return;
+                      setSelectedBatches((prev) => ({
+                        ...prev,
+                        [activePopoverLine.product.id]: [
+                          {
+                            batchId: batch.id,
+                            qty: activePopoverLine.qty,
+                            source: "manual",
+                          },
+                        ],
+                      }));
+                    };
+
                     return (
-                      <button
+                      <div
                         key={batch.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedBatches((prev) => ({
-                            ...prev,
-                            [activePopoverLine.product.id]: [
-                              {
-                                batchId: batch.id,
-                                qty: activePopoverLine.qty,
-                                source: "manual",
-                              },
-                            ],
-                          }));
-                          setBatchPopoverProductId(null);
-                        }}
-                        className={`w-full flex items-center justify-between p-3 text-xs rounded-xl border text-left transition ${
-                          isSelected
-                            ? "border-primary-700 bg-primary-50 text-primary-950 font-medium ring-1 ring-primary-700"
+                        className={`p-3 rounded-xl border text-xs transition ${
+                          qtyInBatch > 0
+                            ? "border-primary-700 bg-primary-50 ring-1 ring-primary-700"
                             : "border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50"
                         }`}
                       >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 font-bold text-neutral-900">
-                            <span>Batch {batchCode}</span>
-                            {isSuggested && (
-                              <span className="rounded bg-primary-100 text-primary-800 px-1.5 py-0.5 text-[9px] font-semibold">
-                                {t("fefoSuggested")}
-                              </span>
-                            )}
-                            {isNearExp && (
-                              <span className="rounded bg-amber-100 text-amber-800 px-1.5 py-0.5 text-[9px] font-semibold">
-                                &lt;30 hari
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[11px] text-neutral-500">
-                            Exp: {expFormatted} · Sisa Stok: {batch.qty}
+                        <div className="flex items-center justify-between mb-2">
+                          <div
+                            onClick={handleSelectAll}
+                            className="space-y-0.5 cursor-pointer flex-1"
+                            title="Klik untuk alihkan seluruh pesanan ke batch ini"
+                          >
+                            <div className="flex items-center gap-1.5 font-bold text-neutral-900">
+                              <span>Batch {batchCode}</span>
+                              {isSuggested && (
+                                <span className="rounded bg-primary-100 text-primary-800 px-1.5 py-0.5 text-[9px] font-semibold">
+                                  {t("fefoSuggested")}
+                                </span>
+                              )}
+                              {daysToExp !== null && daysToExp <= 30 && (
+                                <span className="rounded bg-amber-100 text-amber-800 px-1.5 py-0.5 text-[9px] font-semibold">
+                                  &lt;30 hari
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-neutral-500">
+                              Exp: {expFormatted} · Sisa Stok: {batch.qty}
+                            </div>
                           </div>
                         </div>
-                        {isSelected && <CheckCircle2 className="h-4 w-4 text-primary-700 shrink-0 ml-2" />}
-                      </button>
+
+                        <div className="flex items-center justify-between border-t border-neutral-100/80 pt-2 mt-1">
+                          <span className="text-[10px] text-neutral-500">
+                            Diambil: <strong className="text-neutral-900">{qtyInBatch} pcs</strong>
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={handleDecrement}
+                              disabled={qtyInBatch <= 0}
+                              className="h-6 w-6 rounded bg-white border border-neutral-200 flex items-center justify-center hover:bg-neutral-100 disabled:opacity-40 transition"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="w-5 text-center font-bold text-xs">{qtyInBatch}</span>
+                            <button
+                              type="button"
+                              onClick={handleIncrement}
+                              disabled={qtyInBatch >= batch.qty}
+                              className="h-6 w-6 rounded bg-primary-800 text-white flex items-center justify-center hover:bg-primary-900 disabled:opacity-40 transition"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     );
                   })}
                 </div>

@@ -110,6 +110,7 @@
   "emptyCart": "Keranjang kosong",
   "subtotal": "Subtotal",
   "paymentMethod": "Metode Pembayaran",
+  "choosePaymentMethod": "Pilih metode pembayaran",
   "cash": "Tunai",
   "transfer": "Transfer",
   "pay": "Bayar",
