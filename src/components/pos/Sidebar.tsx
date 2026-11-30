@@ -348,10 +348,6 @@ export default function Sidebar({
         }
       }
     }
-    // Jika tidak ada subitem aktif (misal di Dashboard / Kasir), buka inventory saja sebagai default
-    if (openKeys.length === 0) {
-      openKeys.push("inventory");
-    }
     return openKeys;
   };
 
