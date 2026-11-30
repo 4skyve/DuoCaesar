@@ -48,7 +48,19 @@
     "support": "Support",
     "logout": "Keluar",
     "myProfile": "Profil Saya",
-    "viewCatalog": "Lihat Web Katalog"
+    "sectionMain": "MENU UTAMA",
+    "sectionInventori": "INVENTORI",
+    "sectionPembelian": "PEMBELIAN",
+    "sectionLaporan": "LAPORAN",
+    "sectionWebsiteCMS": "WEBSITE & CMS",
+    "sectionPengaturanAkun": "PENGATURAN AKUN",
+    "purchaseOrder": "Buat Pembelian",
+    "supplierDirectory": "Direktori Supplier",
+    "purchaseHistory": "Riwayat Pembelian",
+    "lowStockAlerts": "Stok Menipis",
+    "laporanPenjualan": "Laporan Penjualan",
+    "purchaseSupplier": "Pembelian & Supplier",
+    "pengaturanSistem": "Pengaturan Sistem"
   },
   "auth": {
     "loginTitle": "Masuk ke Caesar Cashier",

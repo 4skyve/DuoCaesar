@@ -6,7 +6,7 @@ import { getCategories } from "@/actions/product";
 import PurchaseForm from "./PurchaseForm";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Clock, Truck } from "lucide-react";
+import { ClipboardList, Clock } from "lucide-react";
 import PageHeader from "@/components/pos/PageHeader";
 
 export default async function PembelianPage({
@@ -42,7 +42,7 @@ export default async function PembelianPage({
           title={t("title")}
           subtitle={t("subtitle")}
           icon={
-            <Truck className="w-7 h-7 text-[#182235]" />
+            <ClipboardList className="w-7 h-7 text-[#182235]" />
           }
           action={
             <Link

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { X, Plus } from "lucide-react";
+import { X, Plus, FolderOpen } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   createCategory,
@@ -207,21 +207,7 @@ export default function CategoryManager({
 
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl border border-neutral-200 bg-white shadow-sm flex items-center justify-center">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              className="text-[#263f60]"
-            >
-              <path
-                d="M3 7.5A1.5 1.5 0 0 1 4.5 6h6l2 2h7A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-11Z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <FolderOpen className="w-7 h-7 text-[#182235]" />
           </div>
 
           <div>
