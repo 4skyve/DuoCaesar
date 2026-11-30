@@ -103,7 +103,8 @@
     "yourTransactionsToday": "Your Transactions Today",
     "yourTotalTransactions": "Your Total Transactions",
     "recentActivity": "Recent Activity",
-    "transactionNumber": "Transaction No."
+    "transactionNumber": "Transaction No.",
+    "expired": "Expired"
   },
   "kasir": {
     "title": "Cashier",
@@ -144,7 +145,7 @@
     "fefoSuggested": "Suggested (FEFO)",
     "manual": "Manual",
     "deviationNonFefo": "Differs from FEFO suggestion"
-    },
+  },
   "produk": {
     "title": "Products",
     "subtitle": "Manage products shown in POS and catalog",
@@ -436,7 +437,6 @@
     "sortLow": "Lowest Total",
     "empty": "No transactions"
   },
-
   "portalNav": {
     "home": "Home",
     "catalog": "Catalog",
@@ -451,7 +451,7 @@
     "tagline": "Complete Snacks, Friendly Prices"
   },
   "portalFooter": {
-    "about": "Trusted partner for wholesale snack stock and your store's needs.",
+    "about": "About Us",
     "storeInfo": "Store Info",
     "quickLinks": "Quick Links",
     "catalog": "Product Catalog",
@@ -459,7 +459,6 @@
     "navigation": "Navigation",
     "home": "Home",
     "products": "Products",
-    "about": "About Us",
     "faq": "FAQ",
     "contact": "Contact",
     "ourProducts": "Our Products",
@@ -469,7 +468,6 @@
     "description": "Main provider of wholesale snack needs for your business. Providing the best quality and prices.",
     "viewAll": "View All"
   },
-  
   "portal": {
     "outOfStock": "Out of Stock",
     "viewDetail": "View Detail",
@@ -518,7 +516,7 @@
     "aboutBadge": "ABOUT US",
     "aboutTitle": "Best Partner For Your Snack Needs",
     "aboutDesc": "SnackGrosir is here to provide various quality snack choices from renowned brands at affordable wholesale prices. We serve stores, resellers, and event needs with fast and friendly service.",
-    "aboutCta": "Learn More About Us \u2192",
+    "aboutCta": "Learn More About Us →",
     "perPack": "/ Pack",
     "stockCount": "Stock: {n} Pack",
     "why1Title": "Complete Products",
@@ -543,7 +541,11 @@
     "misiTitle": "Our Mission",
     "misiDesc": "Our mission is to support the growth of retail stores, resellers, and various other business needs by consistently providing trusted brand supplies. We strive to bridge quality producers with the market through an efficient distribution system.",
     "valueTitle": "Core Values",
-    "valueItems": ["Reliability", "Trusted Quality", "Transparency"],
+    "valueItems": [
+      "Reliability",
+      "Trusted Quality",
+      "Transparency"
+    ],
     "ctaTitle": "Discover Your Favorite Products",
     "ctaDesc": "Explore our complete catalog and discover attractive offers to grow your business today.",
     "ctaButton": "View Products"

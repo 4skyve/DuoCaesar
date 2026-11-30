@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { deleteTransaction, refundTransaction } from "@/actions/transaction";
 import ReceiptModal from "@/components/pos/ReceiptModal";
+import { useToast } from "@/components/pos/ToastProvider";
 
 export default function RiwayatRowActions({
   locale,
@@ -41,13 +42,15 @@ export default function RiwayatRowActions({
 function RefundButton({ locale, transactionId }: { locale: string; transactionId: string }) {
   const [confirm, setConfirm] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const toast = useToast();
 
   function handleRefund() {
     startTransition(async () => {
       try {
         await refundTransaction(locale, transactionId);
         setConfirm(false);
-      } catch { alert("Gagal"); }
+        toast.success("Transaksi berhasil diretur.");
+      } catch { toast.error("Gagal meretur transaksi."); }
     });
   }
 

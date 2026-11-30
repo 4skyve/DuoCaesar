@@ -4,6 +4,7 @@ import Navbar from "@/components/pos/Navbar";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import PageTransition from "./PageTransition";
+import { ToastProvider } from "@/components/pos/ToastProvider";
 
 export default async function PosLayout({
   children,
@@ -24,21 +25,23 @@ export default async function PosLayout({
   if (!session) redirect(`/${locale}/login`);
 
   return (
-    <div className="flex">
-      <Sidebar
-        locale={locale}
-        role={session.role}
-        logoUrl={setting?.logoUrl}
-        categoryCount={categoryCount}
-        productCount={productCount}
-        supplierCount={supplierCount}
-      />
-      <div className="flex-1 min-w-0">
-        <Navbar locale={locale} session={session} />
-        <main className="p-4 md:p-6">
-          <PageTransition>{children}</PageTransition>
-        </main>
+    <ToastProvider>
+      <div className="flex">
+        <Sidebar
+          locale={locale}
+          role={session.role}
+          logoUrl={setting?.logoUrl}
+          categoryCount={categoryCount}
+          productCount={productCount}
+          supplierCount={supplierCount}
+        />
+        <div className="flex-1 min-w-0">
+          <Navbar locale={locale} session={session} />
+          <main className="p-4 md:p-6">
+            <PageTransition>{children}</PageTransition>
+          </main>
+        </div>
       </div>
-    </div>
+    </ToastProvider>
   );
 }

@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteProduct } from "@/actions/product";
+import { useToast } from "@/components/pos/ToastProvider";
 
 export default function DeleteProductButton({
   locale,
@@ -14,6 +15,7 @@ export default function DeleteProductButton({
   name: string;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [isPending, startTransition] = useTransition();
 
   function handleDelete() {
@@ -27,9 +29,10 @@ export default function DeleteProductButton({
       try {
         await deleteProduct(locale, id);
         router.refresh();
+        toast.success("Produk berhasil dihapus!");
       } catch (error) {
         console.error(error);
-        alert("Gagal menghapus produk.");
+        toast.error("Gagal menghapus produk.");
       }
     });
   }

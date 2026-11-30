@@ -384,12 +384,6 @@ export default async function ProdukPage({
                     >
                       {t("history")}
                     </Link>
-
-                    <DeleteProductButton
-                      locale={locale}
-                      id={p.id}
-                      name={p.name}
-                    />
                   </div>
                 )}
               </div>
@@ -558,12 +552,6 @@ export default async function ProdukPage({
                           >
                             {t("history")}
                           </Link>
-
-                          <DeleteProductButton
-                            locale={locale}
-                            id={p.id}
-                            name={p.name}
-                          />
                         </div>
                       </td>
                     )}

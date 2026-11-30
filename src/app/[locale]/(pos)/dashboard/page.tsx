@@ -180,7 +180,7 @@ export default async function DashboardPage({
                         </td>
                         <td className="px-5 py-4">
                           <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-tight ${isExpired ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-600'}`}>
-                            {isExpired ? t("expiring") : t("nearExpiry")}
+                            {isExpired ? t("expired") : t("nearExpiry")}
                           </span>
                         </td>
                       </tr>

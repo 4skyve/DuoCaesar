@@ -4,6 +4,7 @@ import { useRef, useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Image as ImageIcon, Upload, ChevronDown, X, Check } from "lucide-react";
+import { useToast } from "@/components/pos/ToastProvider";
 
 import { createProduct, updateProduct, createCategory } from "@/actions/product";
 
@@ -34,6 +35,7 @@ export default function ProductForm({
 }) {
   const t = useTranslations("produk");
   const tc = useTranslations("common");
+  const toast = useToast();
 
   const router = useRouter();
 
@@ -72,7 +74,7 @@ export default function ProductForm({
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 1_500_000) {
-      alert(t("imageUrlNote"));
+      toast.error(t("imageUrlNote"));
       return;
     }
     const reader = new FileReader();
@@ -97,8 +99,10 @@ export default function ProductForm({
         setNewCategoryName("");
         setAddCategoryModalOpen(false);
         setCategorySearch("");
+        toast.success("Kategori berhasil ditambahkan!");
       } catch {
         setCategoryError(t("addFailed"));
+        toast.error("Gagal menambahkan kategori.");
       }
     });
   }
@@ -107,7 +111,7 @@ export default function ProductForm({
     e.preventDefault();
 
     if (!selectedCategoryId) {
-      alert(t("selectCategory"));
+      toast.error(t("selectCategory"));
       return;
     }
 
@@ -124,23 +128,37 @@ export default function ProductForm({
     };
 
     startTransition(async () => {
-      if (product) {
-        await updateProduct(locale, product.id, input);
-      } else {
-        await createProduct(locale, input);
-      }
+      try {
+        if (product) {
+          await updateProduct(locale, product.id, input);
+          toast.success("Produk berhasil diperbarui!");
+        } else {
+          await createProduct(locale, input);
+          toast.success("Produk berhasil ditambahkan!");
+        }
 
-      router.push(`/${locale}/produk`);
-      router.refresh();
+        router.push(`/${locale}/produk`);
+        router.refresh();
+      } catch {
+        toast.error("Gagal menyimpan produk.");
+      }
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-6">
       {/* GAMBAR */}
-      <Section title={t("photoProduct")} icon={<IconImage />}>
-        <div className="flex items-center gap-4">
-          <div className="h-24 w-24 rounded-xl bg-neutral-50 border-2 border-dashed border-neutral-200 overflow-hidden shrink-0 flex items-center justify-center text-neutral-300 text-3xl">
+      <div className="bg-gradient-to-br from-white to-neutral-50/50 border border-neutral-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-neutral-100">
+          <div className="p-2 rounded-lg bg-primary-50 text-primary-700">
+            <IconImage />
+          </div>
+          <span className="text-xs font-bold uppercase tracking-wider text-primary-800">
+            {t("photoProduct")}
+          </span>
+        </div>
+        <div className="flex items-center gap-5">
+          <div className="h-28 w-28 rounded-2xl bg-white border-2 border-dashed border-neutral-300 overflow-hidden shrink-0 flex items-center justify-center text-neutral-300 shadow-inner">
             {imageUrl ? (
             
               <img
@@ -152,19 +170,19 @@ export default function ProductForm({
                 }}
               />
             ) : (
-              <ImageIcon className="w-8 h-8 text-neutral-300" />
+              <ImageIcon className="w-9 h-9 text-neutral-300" />
             )}
           </div>
 
           <div className="flex-1 space-y-3">
-            <div className="flex gap-2">
+            <div className="flex gap-2 bg-neutral-100 p-1 rounded-xl w-fit">
               <button
                 type="button"
                 onClick={() => setUploadMethod("url")}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                   uploadMethod === "url"
-                    ? "bg-primary-700 text-white"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                    ? "bg-white text-primary-800 shadow-sm"
+                    : "text-neutral-500 hover:text-neutral-800"
                 }`}
               >
                 URL
@@ -172,10 +190,10 @@ export default function ProductForm({
               <button
                 type="button"
                 onClick={() => setUploadMethod("file")}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                   uploadMethod === "file"
-                    ? "bg-primary-700 text-white"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                    ? "bg-white text-primary-800 shadow-sm"
+                    : "text-neutral-500 hover:text-neutral-800"
                 }`}
               >
                 {t("chooseFile")}
@@ -189,7 +207,7 @@ export default function ProductForm({
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                   placeholder="https://..."
-                  className="input"
+                  className="input shadow-sm"
                 />
                 <p className="text-xs text-neutral-400">
                   {t("imageUrlNote")}
@@ -206,9 +224,9 @@ export default function ProductForm({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-neutral-300 rounded-lg text-sm font-medium hover:bg-neutral-50 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-neutral-300 rounded-xl text-sm font-medium hover:bg-neutral-50 shadow-sm transition-colors"
                 >
-                  <Upload className="w-4 h-4" />
+                  <Upload className="w-4 h-4 text-primary-700" />
                   {imageUrl ? t("changeFile") : t("chooseFile")}
                 </button>
                 <input
@@ -225,17 +243,25 @@ export default function ProductForm({
             )}
           </div>
         </div>
-      </Section>
+      </div>
 
       {/* DATA PRODUK */}
-      <Section title={t("productData")} icon={<IconTag />}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="bg-gradient-to-br from-white to-neutral-50/50 border border-neutral-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex items-center gap-2 mb-5 pb-3 border-b border-neutral-100">
+          <div className="p-2 rounded-lg bg-primary-50 text-primary-700">
+            <IconTag />
+          </div>
+          <span className="text-xs font-bold uppercase tracking-wider text-primary-800">
+            {t("productData")}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <Field label={t("name")}>
             <input
               name="name"
               required
               defaultValue={product?.name}
-              className="input"
+              className="input shadow-sm"
             />
           </Field>
 
@@ -259,12 +285,12 @@ export default function ProductForm({
                     setCategoryPickerOpen(false);
                   }
                 }}
-                className="w-full px-3 py-2.5 border border-neutral-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#263f60]/20"
+                className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-700/20 focus:border-primary-700"
               />
               
               {categoryPickerOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-neutral-300 rounded-lg shadow-xl z-50 max-h-[280px] overflow-hidden flex flex-col">
-                  <div className="flex-1 overflow-y-auto p-1">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-neutral-300 rounded-xl shadow-xl z-50 max-h-[280px] overflow-hidden flex flex-col">
+                  <div className="flex-1 overflow-y-auto p-1.5">
                     {filteredCategories.length === 0 ? (
                       <div className="px-3 py-4 text-center text-sm text-neutral-500">
                         {categorySearch ? t("notFound") : t("noCategory")}
@@ -279,7 +305,7 @@ export default function ProductForm({
                             setSelectedCategoryId(category.id);
                             setCategoryPickerOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-md transition-colors ${selectedCategoryId === category.id ? "bg-[#263f60] text-white" : "text-neutral-700 hover:bg-neutral-50"}`}
+                          className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg transition-colors ${selectedCategoryId === category.id ? "bg-primary-800 text-white font-medium" : "text-neutral-700 hover:bg-neutral-50"}`}
                         >
                           <span>{category.name}</span>
                           {selectedCategoryId === category.id && <Check className="w-4 h-4" />}
@@ -287,7 +313,7 @@ export default function ProductForm({
                       ))
                     )}
                   </div>
-                  <div className="border-t border-neutral-100">
+                  <div className="border-t border-neutral-100 p-1.5 bg-neutral-50/50">
                     <button
                       type="button"
                       onMouseDown={(e) => {
@@ -295,7 +321,7 @@ export default function ProductForm({
                         setAddCategoryModalOpen(true);
                         setCategoryPickerOpen(false);
                       }}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#263f60] hover:bg-[#f0f3ff] transition-colors font-medium"
+                      className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm text-primary-700 bg-white border border-neutral-200 rounded-lg hover:bg-primary-50 transition-colors font-semibold shadow-xs"
                     >
                       {t("addCategoryNew")}
                     </button>
@@ -310,7 +336,7 @@ export default function ProductForm({
               name="unit"
               required
               defaultValue={product?.unit ?? "pack"}
-              className="input"
+              className="input shadow-sm"
             >
               <option value="pack">{t("unitPack")}</option>
               <option value="box">{t("unitBox")}</option>
@@ -323,18 +349,26 @@ export default function ProductForm({
             <input
               name="barcode"
               defaultValue={product?.barcode ?? ""}
-              className="input"
+              className="input shadow-sm"
             />
           </Field>
         </div>
-      </Section>
+      </div>
 
       {/* HARGA & STOK */}
-      <Section title={t("priceAndStock")} icon={<IconPrice />}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="bg-gradient-to-br from-white to-neutral-50/50 border border-neutral-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex items-center gap-2 mb-5 pb-3 border-b border-neutral-100">
+          <div className="p-2 rounded-lg bg-primary-50 text-primary-700">
+            <IconPrice />
+          </div>
+          <span className="text-xs font-bold uppercase tracking-wider text-primary-800">
+            {t("priceAndStock")}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <Field label={t("price")}>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-neutral-400">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-neutral-400">
                 Rp
               </span>
               <input
@@ -343,31 +377,37 @@ export default function ProductForm({
                 min={0}
                 required
                 defaultValue={product?.price}
-                className="input pl-9"
+                className="input pl-10 shadow-sm"
               />
             </div>
           </Field>
-
-
         </div>
-      </Section>
+      </div>
 
       {/* DESKRIPSI */}
-      <Section title={t("description")} icon={<IconNote />}>
+      <div className="bg-gradient-to-br from-white to-neutral-50/50 border border-neutral-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-neutral-100">
+          <div className="p-2 rounded-lg bg-primary-50 text-primary-700">
+            <IconNote />
+          </div>
+          <span className="text-xs font-bold uppercase tracking-wider text-primary-800">
+            {t("description")}
+          </span>
+        </div>
         <textarea
           name="description"
           rows={3}
           defaultValue={product?.description ?? ""}
-          className="input resize-none"
+          className="input resize-none shadow-sm"
         />
-      </Section>
+      </div>
 
       {/* BUTTON */}
-      <div className="flex gap-3 pt-1">
+      <div className="flex gap-3 pt-2">
         <button
           type="submit"
           disabled={isPending}
-          className="bg-primary-700 text-white text-sm px-5 py-2.5 rounded-lg font-medium hover:bg-primary-800 disabled:opacity-50"
+          className="bg-primary-800 text-white text-sm px-6 py-3 rounded-xl font-semibold hover:bg-primary-900 shadow-md shadow-primary-800/10 transition-all disabled:opacity-50"
         >
           {isPending ? "Menyimpan..." : tc("save")}
         </button>
@@ -376,7 +416,7 @@ export default function ProductForm({
           type="button"
           onClick={() => router.back()}
           disabled={isPending}
-          className="border border-neutral-200 text-sm px-5 py-2.5 rounded-lg font-medium hover:bg-neutral-50 disabled:opacity-50"
+          className="border border-neutral-300 bg-white text-neutral-700 text-sm px-6 py-3 rounded-xl font-semibold hover:bg-neutral-50 transition-all shadow-sm disabled:opacity-50"
         >
           {tc("cancel")}
         </button>

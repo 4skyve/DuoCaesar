@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toggleProductStatus } from "@/actions/product";
+import { useToast } from "@/components/pos/ToastProvider";
 
 export default function ProductStatusToggle({
   locale,
@@ -14,6 +15,7 @@ export default function ProductStatusToggle({
   status: "active" | "inactive";
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [isPending, startTransition] = useTransition();
 
   const isActive = status === "active";
@@ -25,9 +27,10 @@ export default function ProductStatusToggle({
       try {
         await toggleProductStatus(locale, id, nextStatus);
         router.refresh();
+        toast.success("Status produk berhasil diubah!");
       } catch (err) {
         console.error(err);
-        alert("Gagal mengubah status produk.");
+        toast.error("Gagal mengubah status produk.");
       }
     });
   }
