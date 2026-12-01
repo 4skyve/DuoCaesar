@@ -1,7 +1,6 @@
 import PortalNavbar from "@/components/portal/Navbar";
 import PortalFooter from "@/components/portal/Footer";
-
-// import CaesAiWidget from "@/components/portal/CaesAiWidget";
+import { prisma } from "@/lib/prisma";
 
 export default async function PortalLayout({
   children,
@@ -11,13 +10,18 @@ export default async function PortalLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  
+  const settings = await prisma.storeSetting.findFirst();
+  const navItems = await prisma.navigation_items.findMany({
+    where: { isActive: true },
+    orderBy: { order: "asc" },
+  });
 
   return (
     <div className="min-h-screen flex flex-col">
-      <PortalNavbar locale={locale} />
+      <PortalNavbar locale={locale} settings={settings} navItems={navItems} />
       <main className="flex-1">{children}</main>
       <PortalFooter locale={locale} />
-      {/* <CaesAiWidget /> */}
     </div>
   );
 }

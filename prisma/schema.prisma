@@ -149,6 +149,8 @@ model StoreSetting {
   storePhone         String?
   storeEmail         String?
   logoUrl            String? @db.LongText
+  showCatalogSearch  Boolean @default(true)
+  showCatalogLanguage Boolean @default(true)
   receiptHeader      String? @db.Text
   lowStockThreshold  Int     @default(5)
   nearExpiredDays    Int     @default(7)
@@ -170,6 +172,26 @@ model StoreSetting {
   facebookUrl        String?
   faviconUrl         String? @db.LongText
   footerDescription  String? @db.Text
+  footerBrand        String? @db.Text
+  footerProductLimit Int     @default(4)
+  footerViewAllId    String?
+  footerViewAllEn    String?
+  footerSubtitle     String? @db.Text
+  footerMiniDescription String? @db.Text
+  footerProduct1Label String?
+  footerProduct1Url   String?
+  footerProduct2Label String?
+  footerProduct2Url   String?
+  footerProduct3Label String?
+  footerProduct3Url   String?
+  footerProduct4Label String?
+  footerProduct4Url   String?
+  contactAddress     String? @db.Text
+  contactPhone       String?
+  contactEmail       String?
+  contactWhatsApp    String?
+  contactHours       String? @db.Text
+  contactMapEmbed    String? @db.Text
   heroImage          String? @db.LongText
   heroSubtitle       String? @db.Text
   heroTitle          String? @db.Text
@@ -393,12 +415,54 @@ model PurchaseReturn {
 
 model navigation_items {
   id        String   @id
-  label     String
+  label_id  String
+  label_en  String
   href      String
   order     Int      @default(0)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
-  updatedAt DateTime
+  updatedAt DateTime @updatedAt
+
+  @@map("navigation_items")
+}
+
+model FooterNavigationItem {
+  id        String   @id @default(cuid())
+  label_id  String
+  label_en  String
+  href      String
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("footer_navigation_items")
+}
+
+model SocialMedia {
+  id        String   @id @default(cuid())
+  platform  String
+  url       String
+  icon      String
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("social_media")
+}
+
+model LegalLink {
+  id        String   @id @default(cuid())
+  title_id  String
+  title_en  String
+  slug      String
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("legal_link")
 }
 
 enum UserRole {
