@@ -37,43 +37,6 @@ export function HalamanWebsiteClient({ locale, tab, initialSettings }: { locale:
     }
   };
 
-  const calculateCompleteness = () => {
-    if (!settings) return { filled: 0, total: 0, percent: 0 };
-    const isId = selectedLanguage === "id";
-    const checks = {
-      beranda: [
-        isId ? settings.heroTitle : settings.heroTitleEn,
-        isId ? settings.heroSubtitle : settings.heroSubtitleEn,
-        settings.heroImage,
-        isId ? settings.aboutTitle : settings.aboutTitleEn,
-        isId ? settings.aboutDescription : settings.aboutDescriptionEn,
-        settings.aboutImage,
-        isId ? settings.ctaTitle : settings.ctaTitleEn,
-        isId ? settings.ctaSubtitle : settings.ctaSubtitleEn,
-        settings.ctaWhatsApp,
-      ],
-      "tentang-kami": [
-        isId ? settings.aboutTitle : settings.aboutTitleEn,
-        isId ? settings.aboutDescription : settings.aboutDescriptionEn,
-        settings.aboutImage,
-      ],
-      kontak: [
-        settings.contactPhone ?? settings.storePhone,
-        settings.contactEmail ?? settings.storeEmail,
-        settings.contactAddress ?? settings.storeAddress,
-        settings.contactWhatsApp ?? settings.ctaWhatsApp,
-        settings.contactHours,
-        settings.ctaTitle ?? settings.ctaTitleEn,
-        settings.ctaSubtitle ?? settings.ctaSubtitleEn,
-      ],
-    } as Record<string, any[]>;
-    const values = checks[tab] ?? [];
-    const filled = values.filter((v) => typeof v === "string" && v.trim().length > 0).length;
-    return { filled, total: values.length, percent: values.length ? Math.round((filled / values.length) * 100) : 0 };
-  };
-
-  const completeness = calculateCompleteness();
-
   const tabs = [
     { key: "beranda", title: "Beranda", icon: Globe },
     { key: "tentang-kami", title: "Tentang Kami", icon: ChevronRight },
@@ -137,9 +100,7 @@ export function HalamanWebsiteClient({ locale, tab, initialSettings }: { locale:
                 <Languages className="w-4 h-4" />
                 {selectedLanguage === "id" ? "English" : "Indonesia"}
               </button>
-              <span className={`px-3 py-2 text-xs font-semibold rounded-lg ${completeness.percent === 100 ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700"}`}>
-                Kelengkapan: {completeness.filled}/{completeness.total} ({completeness.percent}%)
-              </span>
+
               <a href={`/${locale}`} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium shadow-sm">
                 <ExternalLink className="w-4 h-4" />
                 <span>Pratinjau</span>

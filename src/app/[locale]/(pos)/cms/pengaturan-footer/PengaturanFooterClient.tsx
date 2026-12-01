@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Loader2, PlusCircle, Save, Trash2 } from "lucide-react";
 
 type FooterSettings = Record<string, string>;
@@ -49,6 +50,7 @@ function Section({ title, description, action, children }: any) {
 }
 
 export default function PengaturanFooterClient() {
+  const t = useTranslations("cms.footer");
   const [settings, setSettings] = useState<FooterSettings>({});
   const [navItems, setNavItems] = useState<CrmItem[]>([]);
   const [socials, setSocials] = useState<CrmItem[]>([]);
@@ -148,12 +150,12 @@ export default function PengaturanFooterClient() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold">Pengaturan Footer</h1>
-          <p className="text-sm text-neutral-500">Semua teks footer pengunjung memakai kolom ID dan EN.</p>
+          <h1 className="text-lg font-bold">{t("title")}</h1>
+          <p className="text-sm text-neutral-500">{t("subtitle")}</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setPreview(!preview)} className="rounded-lg border px-3 py-2 text-sm font-semibold">{preview ? "Tutup Pratinjau" : "Pratinjau Sebelum Simpan"}</button>
-          <button onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Simpan</button>
+          <button onClick={() => setPreview(!preview)} className="rounded-lg border px-3 py-2 text-sm font-semibold">{preview ? t("closePreview") : t("previewToggle")}</button>
+          <button onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{t("save")}</button>
         </div>
       </div>
       {toast && <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{toast}</div>}

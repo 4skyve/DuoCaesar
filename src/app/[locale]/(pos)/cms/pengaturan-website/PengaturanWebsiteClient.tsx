@@ -1,7 +1,7 @@
-"tsx"
 "use client";
 
 import { useState, useEffect } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Globe,
   Save,
@@ -29,6 +29,7 @@ interface NavItem {
 }
 
 export default function PengaturanWebsiteClient({ locale, initialTab }: { locale: string; initialTab: string }) {
+  const t = useTranslations("cms.settings");
   const [tab, setTab] = useState(initialTab);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -104,7 +105,7 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
       setMessage(null);
       const payload = { ...settings };
       if (typeof payload.logoUrl === "string" && payload.logoUrl.length > 1_000_000) {
-        setMessage({ text: "Logo file terlalu besar (>1MB). Simpan sebagai URL.", type: "error" });
+        setMessage({ text: t("fileTooBig"), type: "error" });
         setSaving(false);
         return;
       }
@@ -115,13 +116,13 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
       });
 
       if (res.ok) {
-        setMessage({ text: "Pengaturan berhasil disimpan!", type: "success" });
+        setMessage({ text: t("saveSuccess"), type: "success" });
       } else {
-        setMessage({ text: "Gagal menyimpan pengaturan.", type: "error" });
+        setMessage({ text: t("saveError"), type: "error" });
       }
     } catch (err) {
       console.error(err);
-      setMessage({ text: "Terjadi kesalahan sistem.", type: "error" });
+      setMessage({ text: t("systemError"), type: "error" });
     } finally {
       setSaving(false);
       setTimeout(() => setMessage(null), 4000);
@@ -176,10 +177,10 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
   };
 
   const tabs = [
-    { key: "identitas", title: "Identitas Website", icon: Globe },
-    { key: "navigasi", title: "Navigasi", icon: ChevronUp },
-    { key: "footer", title: "Footer", icon: Share2 },
-    { key: "seo", title: "SEO & Metadata", icon: Search },
+    { key: "identitas", title: t("tabIdentity"), icon: Globe },
+    { key: "navigasi", title: t("tabNavigation"), icon: ChevronUp },
+    { key: "footer", title: t("tabFooter"), icon: Share2 },
+    { key: "seo", title: t("tabSeo"), icon: Search },
   ];
 
   if (loading) {
@@ -205,8 +206,8 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
       {/* Action Bar */}
       <div className="flex justify-between items-center bg-white p-4 border border-neutral-200 rounded-xl shadow-sm">
         <div>
-          <h2 className="text-base font-bold text-neutral-900">Pengaturan Navbar & Website</h2>
-          <p className="text-xs text-neutral-500">Kelola identitas, navigasi header, footer, dan bilingual ID/EN.</p>
+          <h2 className="text-base font-bold text-neutral-900">{t("pageTitle")}</h2>
+          <p className="text-xs text-neutral-500">{t("pageSubtitle")}</p>
         </div>
         <button
           onClick={handleSaveSettings}
@@ -214,20 +215,20 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1e293b] hover:bg-slate-800 text-white text-sm font-medium shadow transition-all disabled:opacity-50"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          <span>Simpan Pengaturan</span>
+          <span>{t("saveSettings")}</span>
         </button>
       </div>
 
       {/* Tabs Header */}
       <div className="bg-white border border-neutral-200 rounded-xl shadow-sm overflow-hidden">
         <div className="flex items-center gap-1 px-3 py-2 border-b border-neutral-100 overflow-x-auto">
-          {tabs.map((t) => {
-            const Icon = t.icon;
-            const isActive = tab === t.key;
+          {tabs.map((item) => {
+            const Icon = item.icon;
+            const isActive = tab === item.key;
             return (
               <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
+                key={item.key}
+                onClick={() => setTab(item.key)}
                 className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
                   isActive
                     ? "bg-[#1F416B] text-white"
@@ -235,7 +236,7 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                 }`}
               >
                 <Icon className="w-4 h-4" />
-                <span>{t.title}</span>
+                <span>{item.title}</span>
               </button>
             );
           })}
@@ -248,10 +249,10 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7 space-y-6">
                 <div className="bg-white border border-neutral-200 rounded-xl p-6">
-                  <h3 className="font-bold text-neutral-900 text-base mb-4">Identitas & Bahasa Bilingual</h3>
+                  <h3 className="font-bold text-neutral-900 text-base mb-4">{t("identityTitle")}</h3>
                   <div className="space-y-4">
                     <div>
-                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">Nama Brand</label>
+                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("brandName")}</label>
                       <input
                         type="text"
                         value={settings.storeName || ""}
@@ -260,7 +261,7 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">Tagline (English / Bilingual Slogan)</label>
+                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("tagline")}</label>
                       <input
                         type="text"
                         value={settings.sloganEn || ""}
@@ -269,7 +270,7 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">Bahasa Default</label>
+                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("defaultLanguage")}</label>
                       <select
                         value={settings.defaultLanguage || "id"}
                         onChange={(e) => setSettings({ ...settings, defaultLanguage: e.target.value })}
@@ -284,10 +285,10 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
 
                 {/* Logo & Favicon */}
                 <div className="bg-white border border-neutral-200 rounded-xl p-6">
-                  <h3 className="font-bold text-neutral-900 text-base mb-4">Logo & Favicon URLs</h3>
+                  <h3 className="font-bold text-neutral-900 text-base mb-4">{t("logoTitle")}</h3>
                   <div className="space-y-4">
                     <div>
-                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">Logo URL</label>
+                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("logoUrl")}</label>
                       <input
                         type="text"
                         value={settings.logoUrl || ""}
@@ -295,12 +296,12 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                         placeholder="https://..."
                         className="w-full px-3.5 py-2 text-sm border border-neutral-200 rounded-lg"
                       />
-                      <label className="mt-2 block text-xs font-semibold text-neutral-700">Logo file (opsional)</label>
+                      <label className="mt-2 block text-xs font-semibold text-neutral-700">{t("logoFile")}</label>
                       <input type="file" accept="image/*" className="mt-1 w-full text-xs" onChange={(e) => { const file = e.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => setSettings({ ...settings, logoUrl: String(reader.result) }); reader.readAsDataURL(file); }} />
                       {settings.logoUrl && <img src={settings.logoUrl} alt="Logo preview" className="mt-2 h-12 w-12 rounded object-contain" />}
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">Favicon URL</label>
+                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("faviconUrl")}</label>
                       <input
                         type="text"
                         value={settings.faviconUrl || ""}
@@ -310,14 +311,14 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                       />
                     </div>
                     <div className="border-t border-neutral-100 pt-4">
-                      <p className="mb-3 text-xs font-semibold text-neutral-700">Kontrol katalog publik</p>
+                      <p className="mb-3 text-xs font-semibold text-neutral-700">{t("catalogControl")}</p>
                       <label className="flex items-center gap-2 text-sm text-neutral-700">
                         <input type="checkbox" checked={settings.showCatalogSearch !== false} onChange={(e) => setSettings({ ...settings, showCatalogSearch: e.target.checked })} />
-                        Tampilkan tombol pencarian
+                        {t("showSearch")}
                       </label>
                       <label className="mt-2 flex items-center gap-2 text-sm text-neutral-700">
                         <input type="checkbox" checked={settings.showCatalogLanguage !== false} onChange={(e) => setSettings({ ...settings, showCatalogLanguage: e.target.checked })} />
-                        Tampilkan tombol bahasa ID / EN
+                        {t("showLanguage")}
                       </label>
                     </div>
                   </div>
@@ -327,10 +328,10 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
               {/* Kontak */}
               <div className="lg:col-span-5 space-y-6">
                 <div className="bg-white border border-neutral-200 rounded-xl p-6">
-                  <h3 className="font-bold text-neutral-900 text-base mb-4">Kontak & Sosmed</h3>
+                  <h3 className="font-bold text-neutral-900 text-base mb-4">{t("contactTitle")}</h3>
                   <div className="space-y-4">
                     <div>
-                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">WhatsApp</label>
+                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("whatsapp")}</label>
                       <input
                         type="text"
                         value={settings.storePhone || ""}
@@ -339,7 +340,7 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">Email</label>
+                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("email")}</label>
                       <input
                         type="email"
                         value={settings.storeEmail || ""}
@@ -348,7 +349,7 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">Instagram URL</label>
+                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("instagram")}</label>
                       <input
                         type="text"
                         value={settings.instagramUrl || ""}
@@ -357,7 +358,7 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">Facebook URL</label>
+                      <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("facebook")}</label>
                       <input
                         type="text"
                         value={settings.facebookUrl || ""}
@@ -377,15 +378,15 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
               <div className="bg-white border border-neutral-200 rounded-xl p-6">
                 <div className="flex justify-between items-center mb-5">
                   <div>
-                    <h3 className="font-bold text-neutral-900 text-base">Menu Navigasi Header (Bilingual ID / EN)</h3>
-                    <p className="text-xs text-neutral-500">Kelola urutan, label bahasa Indonesia & Inggris, serta status tampil/sembunyi.</p>
+                    <h3 className="font-bold text-neutral-900 text-base">{t("navTitle")}</h3>
+                    <p className="text-xs text-neutral-500">{t("navSubtitle")}</p>
                   </div>
                   <button
                     onClick={handleAddNav}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition"
                   >
                     <PlusCircle className="w-4 h-4" />
-                    Tambah Menu
+                    {t("addMenu")}
                   </button>
                 </div>
 
@@ -463,9 +464,9 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
           {tab === "footer" && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7 bg-white border border-neutral-200 rounded-xl p-6 space-y-4">
-                <h3 className="font-bold text-neutral-900 text-base mb-2">Konten Footer Bilingual</h3>
+                <h3 className="font-bold text-neutral-900 text-base mb-2">{t("footerTitle")}</h3>
                 <div>
-                  <label className="text-xs font-semibold text-neutral-700 mb-1 block">Deskripsi Footer (ID)</label>
+                  <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("footerDescId")}</label>
                   <textarea
                     rows={3}
                     value={settings.footerDescription || ""}
@@ -474,7 +475,7 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-neutral-700 mb-1 block">Footer Description (EN)</label>
+                  <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("footerDescEn")}</label>
                   <textarea
                     rows={3}
                     value={settings.footerDescriptionEn || ""}
@@ -483,11 +484,11 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-neutral-700 mb-1 block">Subjudul Footer</label>
+                  <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("footerSubtitle")}</label>
            <input type="text" value={settings.footerSubtitle || ""} onChange={(e) => setSettings({ ...settings, footerSubtitle: e.target.value })} className="w-full px-3.5 py-2 text-sm border border-neutral-200 rounded-lg" placeholder="Quality Wholesale Snack Center" />
          </div>
          <div className="border-t pt-4">
-           <h4 className="font-bold text-neutral-800 text-sm mb-3">Kontak Footer</h4>
+           <h4 className="font-bold text-neutral-800 text-sm mb-3">{t("footerContact")}</h4>
            <div className="space-y-3">
              <input type="text" value={settings.contactAddress || ""} onChange={(e) => setSettings({ ...settings, contactAddress: e.target.value })} className="w-full px-3.5 py-2 text-sm border border-neutral-200 rounded-lg" placeholder="Alamat" />
              <input type="text" value={settings.contactPhone || ""} onChange={(e) => setSettings({ ...settings, contactPhone: e.target.value })} className="w-full px-3.5 py-2 text-sm border border-neutral-200 rounded-lg" placeholder="Nomor telepon" />
@@ -496,18 +497,18 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
            </div>
          </div>
          <div>
-           <label className="text-xs font-semibold text-neutral-700 mb-1 block">Deskripsi mini footer + navigasi produk
+           <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("footerMini")}
                  <textarea rows={2} value={settings.footerMiniDescription || ""} onChange={(e) => setSettings({ ...settings, footerMiniDescription: e.target.value })} className="w-full px-3.5 py-2 text-sm border border-neutral-200 rounded-lg" placeholder="Main providers of ..." />
                  <div className="border-t pt-4">
-                   <h4 className="font-bold text-neutral-800 text-sm mb-3">Navigasi Produk Footer</h4>
+                   <h4 className="font-bold text-neutral-800 text-sm mb-3">{t("footerNav")}</h4>
                    {[1, 2, 3, 4].map((n) => (
                      <div key={n} className="grid grid-cols-2 gap-2 mb-2">
-                       <input type="text" value={settings[`footerProduct${n}Label` as keyof typeof settings] || ""} onChange={(e) => setSettings({ ...settings, [`footerProduct${n}Label`]: e.target.value })} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg" placeholder={`Nama tombol ${n}`} />
-                       <input type="text" value={settings[`footerProduct${n}Url` as keyof typeof settings] || ""} onChange={(e) => setSettings({ ...settings, [`footerProduct${n}Url`]: e.target.value })} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg font-mono" placeholder="/katalog?category=..." />
+                       <input type="text" value={(settings[`footerProduct${n}Label` as keyof typeof settings] ?? "") as string} onChange={(e) => setSettings({ ...settings, [`footerProduct${n}Label`]: e.target.value })} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg" placeholder={t("footerProductLabel")} />
+                       <input type="text" value={(settings[`footerProduct${n}Url` as keyof typeof settings] ?? "") as string} onChange={(e) => setSettings({ ...settings, [`footerProduct${n}Url`]: e.target.value })} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg font-mono" placeholder={t("footerProductUrl")} />
                      </div>
                    ))}
                  </div>
-                 <label className="text-xs font-semibold text-neutral-700 mb-1 block">Hak Cipta / Copyright (ID)</label></label>
+                 <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("copyrightId")}</label></label>
                   <input
                     type="text"
                     value={settings.rights || ""}
@@ -516,7 +517,7 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-neutral-700 mb-1 block">Copyright (EN)</label>
+                  <label className="text-xs font-semibold text-neutral-700 mb-1 block">{t("copyrightEn")}</label>
                   <input
                     type="text"
                     value={settings.rightsEn || ""}
@@ -527,14 +528,14 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
               </div>
 
               <div className="lg:col-span-5 bg-white border border-neutral-200 rounded-xl p-6">
-                <h3 className="font-bold text-neutral-900 text-base mb-4">Pratinjau Footer</h3>
+                <h3 className="font-bold text-neutral-900 text-base mb-4">{t("preview")}</h3>
                 <div className="bg-[#0b1528] rounded-xl p-5 text-neutral-300 text-xs space-y-4">
                   <div>
-                    <div className="text-white font-bold text-sm mb-1">{settings.storeName || "Duo Caesar"}</div>
-                    <div className="text-neutral-400">{settings.footerDescription || "Pusat Grosir Snack Berkualitas"}</div>
+                    <div className="text-white font-bold text-sm mb-1">{settings.storeName || t("previewBrand")}</div>
+                    <div className="text-neutral-400">{settings.footerDescription || t("previewDefault")}</div>
                   </div>
                   <div className="text-neutral-500 text-[11px]">
-                    © 2026 {settings.storeName || "Duo Caesar"}. {settings.rights || "Seluruh hak cipta dilindungi."}
+                    © {new Date().getFullYear()} {settings.storeName || t("previewBrand")}. {settings.rights || t("previewRights")}
                   </div>
                 </div>
               </div>
@@ -544,10 +545,10 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
           {/* TAB 4: SEO */}
           {tab === "seo" && (
             <div className="bg-white border border-neutral-200 rounded-xl p-6 space-y-4">
-              <h3 className="font-bold text-neutral-900 text-base">SEO & Metadata</h3>
-              <p className="text-xs text-neutral-500">Konfigurasi metadata global situs katalog.</p>
+              <h3 className="font-bold text-neutral-900 text-base">{t("seoTitle")}</h3>
+              <p className="text-xs text-neutral-500">{t("seoSubtitle")}</p>
               <div className="p-4 bg-blue-50/50 rounded-lg border border-blue-100 text-xs text-blue-900">
-                Pengaturan SEO terintegrasi dengan Identitas Website (Nama Brand & Slogan).
+                {t("seoNote")}
               </div>
             </div>
           )}
