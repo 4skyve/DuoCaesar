@@ -274,6 +274,10 @@ model StoreSetting {
   heroBadge3En        String? @db.Text
   aboutDesc           String? @db.Text
   aboutDescEn         String? @db.Text
+  profileDescription  String? @db.Text
+  profileDescriptionEn String? @db.Text
+  profileImage        String? @db.LongText
+  aboutGallery        String? @db.Text
   aboutCtaHref        String? @db.Text
 
   @@map("store_settings")

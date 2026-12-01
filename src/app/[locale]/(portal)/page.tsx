@@ -509,7 +509,7 @@ export default async function LandingPage({
 
         <AnimateOnScroll>
           <h2 className="text-lg font-bold text-[#182235] sm:text-xl">
-            {cmsText(setting?.whyTitleId ?? setting?.whyTitle, setting?.whyTitleEn ?? setting?.whyTitle, t("whyTitle"))}
+            {cmsText(setting?.whyTitleId, setting?.whyTitleEn, t("whyTitle"))}
           </h2>
         </AnimateOnScroll>
 

@@ -229,6 +229,9 @@ export async function updateWebsiteSetting(
     misiDesc?: string;
     valueTitle?: string;
     valueItems?: string;
+    profileDescription?: string;
+    profileImage?: string;
+    aboutGallery?: string;
   }
 ) {
   const existing = await prisma.storeSetting.findFirst();
@@ -240,6 +243,8 @@ export async function updateWebsiteSetting(
   if (data.ctaWhatsApp !== undefined) updateData.ctaWhatsApp = data.ctaWhatsApp;
   if (data.heroImage !== undefined) updateData.heroImage = data.heroImage;
   if (data.aboutImage !== undefined) updateData.aboutImage = data.aboutImage;
+  if (data.profileImage !== undefined) updateData.profileImage = data.profileImage;
+  if (data.aboutGallery !== undefined) updateData.aboutGallery = data.aboutGallery;
   if (data.whyUsItems !== undefined) updateData.whyUsItems = data.whyUsItems;
   if (data.whyTitleId !== undefined) updateData[isEn ? "whyTitleEn" : "whyTitleId"] = data.whyTitleId;
   if (data.heroBadge1 !== undefined) updateData[isEn ? "heroBadge1En" : "heroBadge1"] = data.heroBadge1;
@@ -282,6 +287,7 @@ export async function updateWebsiteSetting(
     ["heroDesc", "heroDesc", "heroDescEn"],
     ["profileBadge", "profileBadge", "profileBadgeEn"],
     ["profileTitle", "profileTitle", "profileTitleEn"],
+    ["profileDescription", "profileDescription", "profileDescriptionEn"],
     ["galleryTitle", "galleryTitle", "galleryTitleEn"],
     ["misiTitle", "misiTitle", "misiTitleEn"],
     ["misiDesc", "misiDesc", "misiDescEn"],

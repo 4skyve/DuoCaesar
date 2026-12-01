@@ -104,9 +104,17 @@ export function HalamanWebsiteClient({ locale, tab, initialSettings }: { locale:
   const selectMedia = (media: MediaItem) => {
     if (showMediaPicker) {
       const field = showMediaPicker.field;
-      // Update form state will be handled by parent
-      handleSave({ [field]: media.url });
-      setSettings((prev: any) => ({ ...prev, [field]: media.url }));
+      if (field.startsWith("aboutGallery")) {
+        const index = Number(field.replace("aboutGallery", ""));
+        const urls = (settings?.aboutGallery || "").split(",");
+        urls[index] = media.url;
+        const aboutGallery = urls.slice(0, 3).join(",");
+        handleSave({ aboutGallery });
+        setSettings((prev: any) => ({ ...prev, aboutGallery }));
+      } else {
+        handleSave({ [field]: media.url });
+        setSettings((prev: any) => ({ ...prev, [field]: media.url }));
+      }
       setShowMediaPicker(null);
     }
   };
@@ -423,8 +431,11 @@ function TentangKamiEditor({ settings, lang, onSave, saving, openMediaPicker }: 
     aboutDescription: pick(settings?.aboutDescription, settings?.aboutDescriptionEn),
     aboutImage: settings?.aboutImage ?? "",
     heroDesc: pick(settings?.heroDesc, settings?.heroDescEn),
-    profileBadge: pick(settings?.profileBadge, settings?.profileBadgeEn),
+    // profileBadge: pick(settings?.profileBadge, settings?.profileBadgeEn),
     profileTitle: pick(settings?.profileTitle, settings?.profileTitleEn),
+    profileDescription: pick(settings?.profileDescription, settings?.profileDescriptionEn),
+    profileImage: settings?.profileImage ?? "",
+    aboutGallery: settings?.aboutGallery ?? "",
     galleryTitle: pick(settings?.galleryTitle, settings?.galleryTitleEn),
     misiTitle: pick(settings?.misiTitle, settings?.misiTitleEn),
     misiDesc: pick(settings?.misiDesc, settings?.misiDescEn),
@@ -437,8 +448,11 @@ function TentangKamiEditor({ settings, lang, onSave, saving, openMediaPicker }: 
       aboutTitle: pick(settings?.aboutTitle, settings?.aboutTitleEn),
       aboutDescription: pick(settings?.aboutDescription, settings?.aboutDescriptionEn),
       aboutImage: settings?.aboutImage ?? "",
+      profileImage: settings?.profileImage ?? "",
+      aboutGallery: settings?.aboutGallery ?? "",
+      profileDescription: pick(settings?.profileDescription, settings?.profileDescriptionEn),
       heroDesc: pick(settings?.heroDesc, settings?.heroDescEn),
-      profileBadge: pick(settings?.profileBadge, settings?.profileBadgeEn),
+      // profileBadge: pick(settings?.profileBadge, settings?.profileBadgeEn),
       profileTitle: pick(settings?.profileTitle, settings?.profileTitleEn),
       galleryTitle: pick(settings?.galleryTitle, settings?.galleryTitleEn),
       misiTitle: pick(settings?.misiTitle, settings?.misiTitleEn),
@@ -495,12 +509,46 @@ function TentangKamiEditor({ settings, lang, onSave, saving, openMediaPicker }: 
       <div className="border-t border-slate-200 pt-4 space-y-3">
         <div className="text-sm font-bold text-slate-900">Profil Perusahaan</div>
         <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">Badge</label>
-          <input type="text" value={form.profileBadge} onChange={(e) => update("profileBadge", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
+
         </div>
         <div>
           <label className="text-xs font-semibold text-slate-700 mb-1 block">Judul Profil</label>
           <input type="text" value={form.profileTitle} onChange={(e) => update("profileTitle", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-slate-700 mb-1 block">Deskripsi Profil</label>
+          <textarea rows={4} value={form.profileDescription} onChange={(e) => update("profileDescription", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg" />
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-slate-700 mb-1 block">Foto di Samping Profil</label>
+          <div className="flex items-center gap-2">
+            <input type="text" value={form.profileImage} onChange={(e) => update("profileImage", e.target.value)} placeholder="URL gambar" className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg font-mono" />
+            <button type="button" onClick={() => openMediaPicker("profileImage", "aboutImage")} className="px-3 py-2 bg-neutral-100 rounded-lg"><ImageIcon className="w-4 h-4" /></button>
+          </div>
+          {form.profileImage && <img src={form.profileImage} alt="" className="mt-2 w-48 h-32 object-cover rounded-lg" />}
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-slate-700 mb-1 block">3 Foto Berjajar</label>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {[0, 1, 2].map((index) => {
+              const galleryUrls = (form.aboutGallery || "").split(",");
+              const value = galleryUrls[index]?.trim() || "";
+              const updateGallery = (nextValue: string) => {
+                const next = [0, 1, 2].map((i) => i === index ? nextValue : (galleryUrls[i]?.trim() || ""));
+                update("aboutGallery", next.join(","));
+              };
+              return (
+                <div key={index} className="space-y-2">
+                  <span className="text-xs font-semibold text-slate-600">Foto {index + 1}</span>
+                  <input type="text" value={value} onChange={(e) => updateGallery(e.target.value)} placeholder="URL gambar" className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg font-mono" />
+                  <button type="button" onClick={() => openMediaPicker(`aboutGallery${index}`, "aboutImage")} className="w-full px-3 py-2 bg-neutral-100 hover:bg-neutral-200 text-xs font-medium rounded-lg flex items-center justify-center gap-1">
+                    <ImageIcon className="w-4 h-4" /> Pilih Media
+                  </button>
+                  {value && <img src={value} alt={`Foto ${index + 1}`} className="w-full h-28 object-cover rounded-lg border border-neutral-200" />}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 

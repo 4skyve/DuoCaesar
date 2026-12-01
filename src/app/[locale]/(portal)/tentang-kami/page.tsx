@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
 import { ClickableImage } from "@/components/portal/clickable-image";
+import { prisma } from "@/lib/prisma";
 
 export default async function TentangKamiPage({
   params,
@@ -10,14 +11,17 @@ export default async function TentangKamiPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
+  const setting = await prisma.storeSetting.findFirst();
+  const en = locale === "en";
+  const text = (id: string | null | undefined, enValue: string | null | undefined, fallback: string) => (en ? enValue : id) || fallback;
 
   const heroImage =
     "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1800&q=85";
 
-  const snackImage =
+  const snackImage = setting?.profileImage ||
     "https://images.unsplash.com/photo-1597757288540-e00dda4014db?q=80&w=1979&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
 
-  const galleryImages = [
+  const defaultGallery = [
     {
       src: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=700&q=85",
       alt: "Gudang penyimpanan snack",
@@ -31,6 +35,15 @@ export default async function TentangKamiPage({
       alt: "Proses pengemasan produk",
     },
   ];
+
+  const parsedGallery = setting?.aboutGallery
+    ? setting.aboutGallery.split(",").map((url: string, idx: number) => ({
+        src: url.trim(),
+        alt: `Gallery image ${idx + 1}`,
+      })).filter((img: any) => img.src)
+    : [];
+
+  const galleryImages = parsedGallery.length > 0 ? parsedGallery : defaultGallery;
 
   return (
     <main className="bg-[#EEF3FF]">
@@ -56,11 +69,12 @@ export default async function TentangKamiPage({
             <div className="mx-auto max-w-[760px] text-white">
 
               <h1 className="text-[clamp(1.5rem,5vw,2.75rem)] font-bold leading-[1.2] tracking-tight">
-                {t("heroTitle")}
+                {text(setting?.aboutTitle, setting?.aboutTitleEn, t("heroTitle"))}
               </h1>
 
               <p className="mx-auto mt-3 max-w-[600px] text-[13px] leading-6 text-white/90 sm:mt-4 sm:text-sm md:text-base">
-                {t("heroDesc")}
+                {text(setting?.heroDesc, setting?.heroDescEn, t("heroDesc"))}
+
               </p>
 
             </div>
@@ -83,11 +97,11 @@ export default async function TentangKamiPage({
               </p>
 
               <h2 className="mt-2 max-w-[500px] text-2xl font-bold leading-tight text-[#0E2F55] sm:text-3xl md:text-[34px]">
-                {t("profileTitle")}
+                {text(setting?.profileTitle, setting?.profileTitleEn, t("profileTitle"))}
               </h2>
 
               <p className="mt-4 max-w-[540px] text-[13px] leading-6 text-[#5F6878] sm:mt-5 sm:text-sm">
-                {t("profileDesc1")}
+                {text(setting?.profileDescription, setting?.profileDescriptionEn, t("profileDesc1"))}
               </p>
 
               <p className="mt-3 max-w-[540px] text-[13px] leading-6 text-[#5F6878] sm:text-sm">
@@ -178,11 +192,11 @@ export default async function TentangKamiPage({
               </div>
 
               <h2 className="relative text-lg font-bold text-[#182235] sm:text-xl md:text-[22px]">
-                {t("misiTitle")}
+                {text(setting?.misiTitle, setting?.misiTitleEn, t("misiTitle"))}
               </h2>
 
               <p className="relative mt-3 max-w-[760px] text-[13px] leading-6 text-[#687182] sm:mt-4 sm:text-sm">
-                {t("misiDesc")}
+                {text(setting?.misiDesc, setting?.misiDescEn, t("misiDesc"))}
               </p>
 
             </div>
@@ -198,12 +212,12 @@ export default async function TentangKamiPage({
               <div className="absolute right-5 top-5 h-1.5 w-1.5 rounded-full bg-[#F4C9B8]" />
 
               <h2 className="relative text-lg font-bold sm:text-xl md:text-[22px]">
-                {t("valueTitle")}
+                {text(setting?.valueTitle, setting?.valueTitleEn, t("valueTitle"))}
               </h2>
 
               <div className="relative mt-4 space-y-3 sm:mt-5 sm:space-y-4">
 
-                {(t.raw("valueItems") as string[]).map((item) => (
+                {(setting ? ((en ? setting.valueItemsEn : setting.valueItems)?.split(",").map((item) => item.trim()).filter(Boolean) ?? []) : (t.raw("valueItems") as string[])).map((item) => (
                   <div
                     key={item}
                     className="flex items-center gap-2.5 text-[13px] text-white/90 transition-transform duration-200 hover:translate-x-1 sm:text-sm"
