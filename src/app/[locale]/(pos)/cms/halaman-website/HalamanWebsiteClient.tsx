@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Upload, X, Image as ImageIcon, ExternalLink, Languages, Save, ChevronRight, MessagesSquare, Mail, Globe } from "lucide-react";
+import { Upload, X, Image as ImageIcon, ExternalLink, Languages, Save, ChevronRight, MessagesSquare, Mail, Globe, Pencil, Trash2, ToggleLeft, ToggleRight } from "lucide-react";
 import PageHeader from "@/components/pos/PageHeader";
 import { updateWebsiteSetting } from "@/actions/cms";
 
@@ -170,7 +170,7 @@ export function HalamanWebsiteClient({ locale, tab, initialSettings }: { locale:
             )}
             {tab === "beranda" && <BerandaEditor settings={settings} lang={selectedLanguage} onSave={handleSave} saving={isSaving} openMediaPicker={openMediaPicker} />}
             {tab === "tentang-kami" && <TentangKamiEditor settings={settings} lang={selectedLanguage} onSave={handleSave} saving={isSaving} openMediaPicker={openMediaPicker} />}
-            {tab === "faq" && <FAQEditor locale={locale} />}
+            {tab === "faq" && <FAQEditor locale={locale} lang={selectedLanguage} />}
             {tab === "kontak" && <KontakEditor settings={settings} lang={selectedLanguage} onSave={handleSave} saving={isSaving} />}
           </div>
         </div>
@@ -593,22 +593,294 @@ function TentangKamiEditor({ settings, lang, onSave, saving, openMediaPicker }: 
   );
 }
 
-function FAQEditor({ locale }: { locale: string }) {
+function FAQEditor({ locale, lang }: { locale: string; lang: "id" | "en" }) {
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+  const showToast = (type: "success" | "error", msg: string) => {
+    setToast({ type, msg });
+    setTimeout(() => setToast(null), 3000);
+  };
+  const [open, setOpen] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [showCatModal, setShowCatModal] = useState<any>(null); // null | { name, nameEn, id? }
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatNameEn, setNewCatNameEn] = useState("");
+
+  const load = async () => { 
+    const r = await fetch('/api/faq/categories?all=true', { cache: 'no-store' }); 
+    if (r.ok) setCategories(await r.json()); 
+    setLoading(false); 
+  };
+  useEffect(() => { load(); }, []);
+
+  const update = (catId: string, id: string, key: string, value: any) => 
+    setCategories(cs => cs.map(c => c.id === catId ? { ...c, faqs: c.faqs.map((q: any) => q.id === id ? { ...q, [key]: value } : q) } : c));
+
+  const add = async (categoryId: string) => { 
+    await fetch('/api/faq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ categoryId, question: '', questionEn: '', answer: '', answerEn: '', order: 0, isActive: true }) }); 
+    load(); 
+  };
+  
+  const handleSaveCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCatName) return;
+    const isEdit = !!showCatModal?.id;
+    const url = isEdit ? `/api/faq/categories/${showCatModal.id}` : '/api/faq/categories';
+    const method = isEdit ? 'PUT' : 'POST';
+    
+    await fetch(url, { 
+      method, 
+      headers: { 'Content-Type': 'application/json' }, 
+      body: JSON.stringify({ 
+        name: newCatName, 
+        nameEn: newCatNameEn || newCatName, 
+        order: isEdit ? showCatModal.order : categories.length + 1,
+        isActive: isEdit ? showCatModal.isActive : true
+      }) 
+    });
+    setNewCatName("");
+    setNewCatNameEn("");
+    setShowCatModal(null);
+    load();
+  };
+
+  const removeCategory = async (id: string) => {
+    if (!confirm('Hapus kategori ini? Seluruh FAQ di dalamnya juga akan terhapus.')) return;
+    await fetch(`/api/faq/categories/${id}`, { method: 'DELETE' });
+    load();
+  };
+
+  const toggleCategory = async (c: any) => {
+    await fetch(`/api/faq/categories/${c.id}`, { 
+      method: 'PUT', 
+      headers: { 'Content-Type': 'application/json' }, 
+      body: JSON.stringify({ ...c, isActive: !c.isActive }) 
+    });
+    load();
+  };
+
+  const remove = async (id: string) => { if (confirm('Hapus FAQ ini?')) { await fetch('/api/faq/' + id, { method: 'DELETE' }); load(); } };
+  const toggle = async (q: any) => { await fetch('/api/faq/' + q.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...q, isActive: !q.isActive }) }); load(); };
+  const save = async () => {
+    setSaving(true);
+    try {
+      const responses = await Promise.all(categories.flatMap(c => c.faqs.map((q: any) => fetch('/api/faq/' + q.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q) }))));
+      if (responses.every(r => r.ok)) {
+        showToast("success", "FAQ berhasil disimpan.");
+      } else {
+        showToast("error", "Gagal menyimpan sebagian FAQ.");
+      }
+    } catch {
+      showToast("error", "Gagal menyimpan FAQ.");
+    } finally {
+      setSaving(false);
+      load();
+    }
+  };
+
+  if (loading) return <div className="text-sm text-slate-500">Memuat FAQ...</div>;
+  const qLabel = lang === "en" ? "questionEn" : "question";
+  const aLabel = lang === "en" ? "answerEn" : "answer";
+
+  return <div className="space-y-5">
+    <div className="flex items-center justify-between">
+      <p className="text-sm text-slate-500">Kelola FAQ berdasarkan kategori.</p>
+      <div className="flex gap-2">
+        <button onClick={() => { setShowCatModal({}); setNewCatName(""); setNewCatNameEn(""); }} className="rounded-lg bg-white border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">+ Kategori</button>
+        <button onClick={save} disabled={saving} className="rounded-lg bg-[#1F416B] px-5 py-2 text-sm font-semibold text-white hover:bg-[#183456]">{saving ? "Menyimpan..." : "Simpan"}</button>
+      </div>
+    </div>
+
+    {showCatModal && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <form onSubmit={handleSaveCategory} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
+          <h3 className="text-lg font-bold text-slate-900">{showCatModal.id ? "Edit Kategori" : "Tambah Kategori FAQ"}</h3>
+          <div>
+            <label className="text-xs font-semibold text-slate-600 block mb-1">Nama Kategori (ID)</label>
+            <input type="text" value={newCatName} onChange={e => setNewCatName(e.target.value)} required className="w-full rounded-lg border border-slate-200 p-2.5 text-sm" placeholder="Contoh: Umum" />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-600 block mb-1">Category Name (EN)</label>
+            <input type="text" value={newCatNameEn} onChange={e => setNewCatNameEn(e.target.value)} className="w-full rounded-lg border border-slate-200 p-2.5 text-sm" placeholder="Example: General" />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setShowCatModal(null)} className="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-600">Batal</button>
+            <button type="submit" className="rounded-lg bg-[#1F416B] px-4 py-2 text-sm font-semibold text-white">Simpan</button>
+          </div>
+        </form>
+      </div>
+    )}
+
+    {categories.map(c => <section key={c.id} className={`rounded-xl border p-4 transition-opacity ${c.isActive ? 'border-slate-200 bg-white' : 'border-dashed border-slate-300 bg-slate-50 opacity-75'}`}>
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className={`font-bold ${c.isActive ? 'text-slate-900' : 'text-slate-500 italic'}`}>
+          {lang === "en" ? c.nameEn : c.name} {!c.isActive && "(Nonaktif)"}
+        </h3>
+        <div className="flex gap-1">
+          <button onClick={() => { setShowCatModal(c); setNewCatName(c.name); setNewCatNameEn(c.nameEn || ""); }} className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-600" title="Edit Kategori"><Pencil className="h-4 w-4" /></button>
+          <button onClick={() => removeCategory(c.id)} className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500" title="Hapus Kategori"><Trash2 className="h-4 w-4" /></button>
+          <button onClick={() => toggleCategory(c)} className="rounded p-1.5 text-slate-400 hover:bg-amber-50 hover:text-amber-600" title={c.isActive ? "Nonaktifkan Kategori" : "Aktifkan Kategori"}>{c.isActive ? <ToggleRight className="h-4 w-4" /> : <ToggleLeft className="h-4 w-4" />}</button>
+        </div>
+      </div>
+      <div className="space-y-2">
+        {c.faqs.map((q: any) => <div key={q.id} className="rounded-lg border border-slate-200 p-3 bg-white">
+          <div className="flex items-center gap-2">
+            <button className="flex-1 text-left text-sm font-medium" onClick={() => { if (editing !== q.id) setOpen(open === q.id ? null : q.id); }}>
+              {q[qLabel] || "(Kosong)"} {!q.isActive && <span className="text-xs text-red-500 ml-2">(Nonaktif)</span>}
+            </button>
+            <div className="flex gap-0.5">
+              <button className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-600" onClick={() => { setEditing(editing === q.id ? null : q.id); setOpen(q.id); }} title="Edit"><Pencil className="h-4 w-4" /></button>
+              <button className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500" onClick={() => remove(q.id)} title="Hapus"><Trash2 className="h-4 w-4" /></button>
+              <button className="rounded p-1.5 text-slate-400 hover:bg-amber-50 hover:text-amber-600" onClick={() => toggle(q)} title={q.isActive ? "Nonaktifkan" : "Aktifkan"}>{q.isActive ? <ToggleRight className="h-4 w-4" /> : <ToggleLeft className="h-4 w-4" />}</button>
+            </div>
+          </div>
+          {(open === q.id || editing === q.id) && <div className="mt-2 border-t pt-2">
+            {editing === q.id ? (
+              <div className="space-y-2">
+                <input value={q[qLabel]} onChange={e => update(c.id, q.id, qLabel, e.target.value)} placeholder="Pertanyaan" className="w-full rounded-lg border p-2 text-sm" />
+                <textarea value={q[aLabel]} onChange={e => update(c.id, q.id, aLabel, e.target.value)} placeholder="Jawaban" className="w-full rounded-lg border p-2 text-sm" rows={2} />
+              </div>
+            ) : <p className="text-sm text-slate-600">{q[aLabel] || "(Jawaban kosong)"}</p>}
+          </div>}
+        </div>)}
+      </div>
+      <button onClick={() => add(c.id)} className="mt-3 text-sm font-medium text-blue-700 hover:underline">+ Tambah pertanyaan</button>
+    </section>)}
+
+    {toast && (
+      <div className={`fixed bottom-6 right-6 z-50 rounded-lg px-5 py-3 text-sm font-medium text-white shadow-lg transition-all ${toast.type === "success" ? "bg-green-600" : "bg-red-600"}`}>
+        {toast.msg}
+      </div>
+    )}
+  </div>;
+}
+
+/*
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const load = async () => {
+    const res = await fetch("/api/faq/categories?all=true", { cache: "no-store" });
+    if (res.ok) setCategories(await res.json());
+    setLoading(false);
+  };
+  useEffect(() => { load(); }, []);
+
+  const updateQuestion = (catId: string, faqId: string, key: string, value: any) => {
+    setCategories((items) =>
+      items.map((c) =>
+        c.id === catId
+          ? { ...c, faqs: c.faqs?.map((q: any) => (q.id === faqId ? { ...q, [key]: value } : q)) }
+          : c
+      )
+    );
+  };
+
+  const saveAll = async () => {
+    setSaving(true);
+    await Promise.all(categories.flatMap((category) => (category.faqs || []).map((q: any) =>
+      fetch(`/api/faq/${q.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(q),
+      })
+    )));
+    setSaving(false);
+    load();
+  };
+
+  const addQuestion = async (catId: string) => {
+    await fetch("/api/faq", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ categoryId: catId, question: "", questionEn: "", answer: "", answerEn: "", order: 0, isActive: true }),
+    });
+    load();
+  };
+
+  const removeQuestion = async (id: string) => {
+    if (!confirm("Hapus pertanyaan ini?")) return;
+    await fetch(`/api/faq/${id}`, { method: "DELETE" });
+    load();
+  };
+
+  const toggleActive = async (q: any) => {
+    await fetch(`/api/faq/${q.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...q, isActive: !q.isActive }),
+    });
+    load();
+  };
+
+  if (loading) return <div className="text-sm text-neutral-500">Memuat FAQ...</div>;
+
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-neutral-600">
-        Kelola FAQ melalui halaman khusus.
-      </p>
-      <a
-        href={`/${locale}/cms/faq`}
-        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1F416B] hover:bg-[#183456] rounded-lg transition-colors"
-      >
-        <MessagesSquare className="w-4 h-4" />
-        Buka Editor FAQ
-      </a>
+    <div className="space-y-6">
+      <p className="text-sm text-neutral-600">Edit FAQ bilingual. Data tersimpan di database.</p>
+      <button onClick={saveAll} disabled={saving} className="rounded bg-[#1F416B] px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        {saving ? "Menyimpan..." : "Simpan Semua FAQ"}
+      </button>
+      {categories.map((category) => (
+        <section key={category.id} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <h3 className="font-bold text-neutral-900">{category.name}</h3>
+          {(category.faqs || []).map((q: any) => (
+            <div key={q.id} className={`space-y-2 rounded-lg border p-3 ${q.isActive ? "border-slate-200" : "border-dashed border-slate-300 opacity-60"}`}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500">{q.isActive ? "Aktif" : "Nonaktif"}</span>
+                <button
+                  onClick={() => toggleActive(q)}
+                  className={`rounded px-2 py-1 text-xs font-medium ${q.isActive ? "bg-amber-50 text-amber-700" : "bg-green-50 text-green-700"}`}
+                >
+                  {q.isActive ? "Nonaktifkan" : "Aktifkan"}
+                </button>
+              </div>
+              <input
+                value={q.question || ""}
+                onChange={(e) => updateQuestion(category.id, q.id, "question", e.target.value)}
+                placeholder="Pertanyaan (ID)"
+                className="w-full rounded border border-slate-200 p-2 text-sm"
+              />
+              <input
+                value={q.questionEn || ""}
+                onChange={(e) => updateQuestion(category.id, q.id, "questionEn", e.target.value)}
+                placeholder="Question (EN)"
+                className="w-full rounded border border-slate-200 p-2 text-sm"
+              />
+              <textarea
+                value={q.answer || ""}
+                onChange={(e) => updateQuestion(category.id, q.id, "answer", e.target.value)}
+                placeholder="Jawaban (ID)"
+                className="w-full rounded border border-slate-200 p-2 text-sm"
+                rows={2}
+              />
+              <textarea
+                value={q.answerEn || ""}
+                onChange={(e) => updateQuestion(category.id, q.id, "answerEn", e.target.value)}
+                placeholder="Answer (EN)"
+                className="w-full rounded border border-slate-200 p-2 text-sm"
+                rows={2}
+              />
+              <div className="flex gap-2">
+                <button onClick={() => removeQuestion(q.id)} className="rounded bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600">
+                  Hapus
+                </button>
+              </div>
+            </div>
+          ))}
+          <button onClick={() => addQuestion(category.id)} className="rounded bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700">
+            + Tambah Pertanyaan
+          </button>
+        </section>
+      ))}
     </div>
   );
 }
+
+*/
 
 function KontakEditor({ settings, lang, onSave, saving }: { settings: any; lang: "id" | "en"; onSave: Function; saving: boolean }) {
   const pick = (idVal: any, enVal: any) => lang === "id" ? (idVal ?? enVal ?? "") : (enVal ?? idVal ?? "");

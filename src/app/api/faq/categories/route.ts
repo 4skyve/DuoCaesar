@@ -4,22 +4,15 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session || session.role !== "admin") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
+    const { searchParams } = new URL(req.url);
+    const all = searchParams.get("all") === "true";
     const categories = await prisma.fAQCategory.findMany({
+      where: all ? {} : { isActive: true },
       orderBy: { order: "asc" },
-      include: {
-        faqs: {
-          orderBy: { order: "asc" },
-        },
-      },
+      include: { faqs: { where: all ? {} : { isActive: true }, orderBy: { order: "asc" } } },
     });
-
     return NextResponse.json(categories);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to fetch FAQ categories" }, { status: 500 });
   }
 }
@@ -27,21 +20,14 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const session = await getSession();
-    if (!session || session.role !== "admin") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    if (!session || session.role !== "admin") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const data = await req.json();
     const category = await prisma.fAQCategory.create({
-      data: {
-        name: data.name,
-        nameEn: data.nameEn,
-        order: data.order || 0,
-      },
+      data: { name: data.name, nameEn: data.nameEn, order: data.order || 0 },
     });
-
     return NextResponse.json({ success: true, category });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to create FAQ category" }, { status: 500 });
   }
 }

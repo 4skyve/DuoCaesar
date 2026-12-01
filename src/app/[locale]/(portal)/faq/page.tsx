@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useState, useEffect } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
 
 type FAQItem = {
@@ -63,22 +63,38 @@ function FAQCard({
 
 export default function FAQPage() {
   const t = useTranslations("faq");
+  const locale = useLocale();
   const [openGeneral, setOpenGeneral] = useState<number | null>(null);
   const [openProduct, setOpenProduct] = useState<number | null>(null);
+  const [openOthers, setOpenOthers] = useState<Record<string, number | null>>({});
 
-  const generalFAQs: FAQItem[] = [
-    { question: t("q1"), answer: t("a1") },
-    { question: t("q2"), answer: t("a2") },
-    { question: t("q3"), answer: t("a3") },
-    { question: t("q4"), answer: t("a4") },
+  const [categories, setCategories] = useState<any[]>([]);
+  useEffect(() => {
+    fetch("/api/faq/categories?all=true").then((r) => r.json()).then(setCategories);
+  }, []);
+
+  const en = locale === "en";
+  const text = (idVal: string | null | undefined, enVal: string | null | undefined, fallback: string) => (en ? enVal : idVal) || fallback;
+
+  const categoryMap = categories.length ? categories : [
+    { id: "general", name: t("generalTitle"), nameEn: t("generalTitle"), faqs: [] },
+    { id: "product", name: t("productTitle"), nameEn: t("productTitle"), faqs: [] },
   ];
 
-  const productFAQs: FAQItem[] = [
-    { question: t("q5"), answer: t("a5") },
-    { question: t("q6"), answer: t("a6") },
-    { question: t("q7"), answer: t("a7") },
-    { question: t("q8"), answer: t("a8") },
-  ];
+  const generalCategory = categoryMap.find((c) => c.id === "general" || c.id === "faqcat_general" || c.name === t("generalTitle")) ?? categoryMap[0];
+  const productCategory = categoryMap.find((c) => c.id === "faqcat_product" || c.name === t("productTitle")) ?? categoryMap[1];
+
+  const generalFAQs: FAQItem[] = (generalCategory?.faqs ?? []).filter((q: any) => q.isActive).map((q: any, i: number) => ({
+    question: text(q.question, q.questionEn, ""),
+    answer: text(q.answer, q.answerEn, ""),
+  }));
+
+  const productFAQs: FAQItem[] = (productCategory?.faqs ?? []).filter((q: any) => q.isActive).map((q: any, i: number) => ({
+    question: text(q.question, q.questionEn, ""),
+    answer: text(q.answer, q.answerEn, ""),
+  }));
+
+  const otherCategories = categoryMap.filter(c => c.id !== generalCategory?.id && c.id !== productCategory?.id);
 
   return (
     <main className="bg-[#EEF3FF]">
@@ -111,7 +127,7 @@ export default function FAQPage() {
 
         <AnimateOnScroll>
           <h2 className="text-center text-xl font-bold text-[#182235] sm:text-2xl md:text-[28px] lg:text-[30px]">
-            {t("generalTitle")}
+            {text(generalCategory?.name, generalCategory?.nameEn, t("generalTitle"))}
           </h2>
         </AnimateOnScroll>
 
@@ -119,7 +135,7 @@ export default function FAQPage() {
 
           {/* LEFT */}
           <div className="space-y-3.5 sm:space-y-4">
-            {generalFAQs.slice(0, 2).map((item, index) => (
+            {generalFAQs.slice(0, Math.ceil(generalFAQs.length / 2)).map((item, index) => (
               <AnimateOnScroll key={`${item.question}-${index}`} delay={index * 80} y={16}>
                 <FAQCard
                   item={item}
@@ -133,11 +149,11 @@ export default function FAQPage() {
 
           {/* RIGHT */}
           <div className="space-y-3.5 sm:space-y-4">
-            {generalFAQs.slice(2, 4).map((item, index) => (
-              <AnimateOnScroll key={`${item.question}-${index + 2}`} delay={80 + index * 80} y={16}>
+            {generalFAQs.slice(Math.ceil(generalFAQs.length / 2)).map((item, index) => (
+              <AnimateOnScroll key={`${item.question}-${index}`} delay={80 + index * 80} y={16}>
                 <FAQCard
                   item={item}
-                  index={index + 2}
+                  index={index + Math.ceil(generalFAQs.length / 2)}
                   openIndex={openGeneral}
                   setOpenIndex={setOpenGeneral}
                 />
@@ -160,7 +176,7 @@ export default function FAQPage() {
 
         <AnimateOnScroll>
           <h2 className="text-center text-xl font-bold text-[#182235] sm:text-2xl md:text-[28px] lg:text-[30px]">
-            {t("productTitle")}
+            {text(productCategory?.name, productCategory?.nameEn, t("productTitle"))}
           </h2>
         </AnimateOnScroll>
 
@@ -168,7 +184,7 @@ export default function FAQPage() {
 
           {/* LEFT */}
           <div className="space-y-3.5 sm:space-y-4">
-            {productFAQs.slice(0, 2).map((item, index) => (
+            {productFAQs.slice(0, Math.ceil(productFAQs.length / 2)).map((item, index) => (
               <AnimateOnScroll key={`${item.question}-${index}`} delay={index * 80} y={16}>
                 <FAQCard
                   item={item}
@@ -182,11 +198,11 @@ export default function FAQPage() {
 
           {/* RIGHT */}
           <div className="space-y-3.5 sm:space-y-4">
-            {productFAQs.slice(2, 4).map((item, index) => (
-              <AnimateOnScroll key={`${item.question}-${index + 2}`} delay={80 + index * 80} y={16}>
+            {productFAQs.slice(Math.ceil(productFAQs.length / 2)).map((item, index) => (
+              <AnimateOnScroll key={`${item.question}-${index}`} delay={80 + index * 80} y={16}>
                 <FAQCard
                   item={item}
-                  index={index + 2}
+                  index={index + Math.ceil(productFAQs.length / 2)}
                   openIndex={openProduct}
                   setOpenIndex={setOpenProduct}
                 />
@@ -196,6 +212,41 @@ export default function FAQPage() {
 
         </div>
       </section>
+
+      {otherCategories.map((category) => {
+        const items = (category.faqs ?? []).filter((q: any) => q.isActive).map((q: any) => ({
+          question: text(q.question, q.questionEn, ""),
+          answer: text(q.answer, q.answerEn, ""),
+        }));
+        return (
+          <div key={category.id}>
+            <div className="mx-auto max-w-[1200px] px-5 md:px-6 lg:px-0"><div className="h-px bg-[#DCE3F0]" /></div>
+            <section className="mx-auto max-w-[1200px] px-5 py-12 sm:py-16 md:px-6 md:py-20 lg:px-0">
+              <AnimateOnScroll>
+                <h2 className="text-center text-xl font-bold text-[#182235] sm:text-2xl md:text-[28px] lg:text-[30px]">
+                  {text(category.name, category.nameEn, "")}
+                </h2>
+              </AnimateOnScroll>
+              <div className="mt-7 grid grid-cols-1 gap-3.5 sm:mt-8 sm:gap-4 md:grid-cols-2">
+                <div className="space-y-3.5 sm:space-y-4">
+                  {items.slice(0, Math.ceil(items.length / 2)).map((item: FAQItem, index: number) => (
+                    <AnimateOnScroll key={`${category.id}-L-${index}`} delay={index * 80} y={16}>
+                      <FAQCard item={item} index={index} openIndex={(openOthers[category.id] as number | null) ?? null} setOpenIndex={(i) => setOpenOthers(prev => ({ ...prev, [category.id]: i }))} />
+                    </AnimateOnScroll>
+                  ))}
+                </div>
+                <div className="space-y-3.5 sm:space-y-4">
+                  {items.slice(Math.ceil(items.length / 2)).map((item: FAQItem, index: number) => (
+                    <AnimateOnScroll key={`${category.id}-R-${index}`} delay={80 + index * 80} y={16}>
+                      <FAQCard item={item} index={index} openIndex={(openOthers[category.id] as number | null) ?? null} setOpenIndex={(i) => setOpenOthers(prev => ({ ...prev, [category.id]: i }))} />
+                    </AnimateOnScroll>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </div>
+        );
+      })}
 
     </main>
   );
