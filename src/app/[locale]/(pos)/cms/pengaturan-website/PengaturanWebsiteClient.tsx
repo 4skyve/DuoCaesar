@@ -102,10 +102,16 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
     try {
       setSaving(true);
       setMessage(null);
+      const payload = { ...settings };
+      if (typeof payload.logoUrl === "string" && payload.logoUrl.length > 1_000_000) {
+        setMessage({ text: "Logo file terlalu besar (>1MB). Simpan sebagai URL.", type: "error" });
+        setSaving(false);
+        return;
+      }
       const res = await fetch("/api/cms/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
+        body: JSON.stringify(payload),
       });
 
       if (res.ok) {
@@ -291,6 +297,7 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                       />
                       <label className="mt-2 block text-xs font-semibold text-neutral-700">Logo file (opsional)</label>
                       <input type="file" accept="image/*" className="mt-1 w-full text-xs" onChange={(e) => { const file = e.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => setSettings({ ...settings, logoUrl: String(reader.result) }); reader.readAsDataURL(file); }} />
+                      {settings.logoUrl && <img src={settings.logoUrl} alt="Logo preview" className="mt-2 h-12 w-12 rounded object-contain" />}
                     </div>
                     <div>
                       <label className="text-xs font-semibold text-neutral-700 mb-1 block">Favicon URL</label>
