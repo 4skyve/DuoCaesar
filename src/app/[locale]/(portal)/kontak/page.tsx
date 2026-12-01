@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
+import { prisma } from "@/lib/prisma";
 
 export default async function KontakPage({
   params,
@@ -9,6 +10,41 @@ export default async function KontakPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contact" });
+
+  const settings = await prisma.storeSetting.findFirst();
+
+  const isEn = locale === "en";
+
+  // Phone / WhatsApp
+  const rawPhone = settings?.contactPhone ?? settings?.storePhone ?? "6281234567890";
+  const phone = rawPhone.startsWith("+") || rawPhone.includes("-") ? rawPhone : `+${rawPhone}`;
+  const waPhoneNum = rawPhone.replace(/[^0-9]/g, "");
+  const waTemplate = isEn
+    ? "Hi Duo Caesar! I would like to make an order. Could you please share the latest product catalog and pricing?"
+    : "Halo Duo Caesar! Saya ingin melakukan pemesanan. Bisa kirimkan katalog dan harga produk terbaru?";
+  const waLink = `https://api.whatsapp.com/send/?phone=${waPhoneNum}&text=${encodeURIComponent(waTemplate)}&type=phone_number&app_absent=0`;
+
+  // Email
+  const email = settings?.contactEmail ?? settings?.storeEmail ?? "duocaesar@gmail.com";
+
+  // Address
+  const address = settings?.contactAddress ?? settings?.storeAddress ?? "Jl. Tanimbar No. 22, Kota Malang";
+
+  // Hours
+  let hours = { monFri: "08.00 - 17.00 WIB", sat: "08.00 - 14.00 WIB", sun: "07.00 - 19.00 WIB" };
+  if (settings?.contactHours) {
+    try {
+      const parsed = JSON.parse(settings.contactHours);
+      if (typeof parsed === "object" && parsed !== null) {
+        hours = { monFri: parsed.monFri ?? hours.monFri, sat: parsed.sat ?? hours.sat, sun: parsed.sun ?? hours.sun };
+      }
+    } catch {}
+  }
+
+  // CTA
+  const ctaTitle = isEn ? settings?.ctaTitleEn ?? t("ctaTitle") : settings?.ctaTitle ?? t("ctaTitle");
+  const ctaSubtitle = isEn ? settings?.ctaSubtitleEn ?? t("ctaSubtitle") : settings?.ctaSubtitle ?? t("ctaSubtitle");
+  const ctaButton = isEn ? settings?.ctaButtonEn ?? t("ctaButton") : settings?.ctaButton ?? t("ctaButton");
 
   return (
     <main className="min-h-screen bg-[#EEF3FF]">
@@ -59,12 +95,12 @@ export default async function KontakPage({
               </h2>
 
               <a
-                href="https://wa.me/6281234567890"
+                href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="relative mt-1 block text-[12.5px] text-[#535C69] transition hover:text-[#149D50] hover:underline"
               >
-                +62 812-3456-7890
+                {phone}
               </a>
 
             </div>
@@ -89,10 +125,10 @@ export default async function KontakPage({
               </h2>
 
               <a
-                href="mailto:sales@snackwholesale.com"
+                href={`mailto:${email}`}
                 className="relative mt-1 block break-all text-[12.5px] text-[#535C69] transition hover:text-[#2563EB] hover:underline"
               >
-                duocaesar@gmail.com
+                {email}
               </a>
 
             </div>
@@ -117,7 +153,7 @@ export default async function KontakPage({
               </h2>
 
               <p className="relative mt-1 text-[12.5px] leading-5 text-[#535C69]">
-                Jl. Tanimbar No. 22, Kota Malang 
+                {address}
               </p>
 
             </div>
@@ -152,17 +188,17 @@ export default async function KontakPage({
               <div className="mt-3">
                 <div className="flex items-center justify-between border-b border-[#DCE2EC] py-2.5 transition-colors duration-200 hover:bg-black/[0.015]">
                   <span className="text-[12.5px] text-[#535C69]">{t("mondayFriday")}</span>
-                  <span className="text-[11px] font-bold text-[#0E2F55] sm:text-xs">08.00 - 17.00 WIB</span>
+                  <span className="text-[11px] font-bold text-[#0E2F55] sm:text-xs">{hours.monFri}</span>
                 </div>
 
                 <div className="flex items-center justify-between border-b border-[#DCE2EC] py-2.5 transition-colors duration-200 hover:bg-black/[0.015]">
                   <span className="text-[12.5px] text-[#535C69]">{t("saturday")}</span>
-                  <span className="text-[11px] font-bold text-[#0E2F55] sm:text-xs">08.00 - 14.00 WIB</span>
+                  <span className="text-[11px] font-bold text-[#0E2F55] sm:text-xs">{hours.sat}</span>
                 </div>
 
                 <div className="flex items-center justify-between py-2.5 transition-colors duration-200 hover:bg-black/[0.015]">
                   <span className="text-[12.5px] text-[#535C69]">{t("sunday")}</span>
-                  <span className="text-[11px] font-bold text-[#0E2F55] sm:text-xs">07.00 - 19.00 WIB</span>
+                  <span className="text-[11px] font-bold text-[#0E2F55] sm:text-xs">{hours.sun}</span>
                 </div>
               </div>
 
@@ -183,15 +219,15 @@ export default async function KontakPage({
               <div className="relative z-10 flex flex-col items-center justify-center">
 
                 <h2 className="text-lg font-bold text-white sm:text-xl">
-                  {t("ctaTitle")}
+                  {ctaTitle}
                 </h2>
 
                 <p className="mt-2.5 max-w-[380px] text-[12.5px] leading-5 text-[#A7BCD9]">
-                  {t("ctaSubtitle")}
+                  {ctaSubtitle}
                 </p>
 
                 <a
-                  href="https://wa.me/6281234567890"
+                  href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#22D56B] px-5 py-2.5 text-[12.5px] font-medium text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:scale-105 hover:bg-[#1FC561] hover:shadow-lg active:scale-95 sm:text-sm"
@@ -200,7 +236,7 @@ export default async function KontakPage({
                     <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.8 8.8 0 0 1-4-.9L3 20l1.1-4.7a8.3 8.3 0 0 1-1-4.1 8.4 8.4 0 0 1 8.4-8.4 8.5 8.5 0 0 1 9.5 8.7Z" />
                     <path d="M8.5 9.5c.2 1.5 2.4 3.7 4 4 1 .2 1.8-.3 2.1-1l-1.2-.8c-.3-.2-.6-.1-.8.2l-.4.5c-.8-.3-1.5-.9-2-1.7l.4-.5c.2-.3.2-.6 0-.8l-.8-1.1c-.3-.3-.7-.2-1 .1-.3.3-.4.7-.3 1.1Z" />
                   </svg>
-                  {t("ctaButton")}
+                  {ctaButton}
                 </a>
 
               </div>

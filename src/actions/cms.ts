@@ -232,6 +232,13 @@ export async function updateWebsiteSetting(
     profileDescription?: string;
     profileImage?: string;
     aboutGallery?: string;
+    // Kontak
+    contactPhone?: string;
+    contactEmail?: string;
+    contactAddress?: string;
+    contactWhatsApp?: string;
+    contactHours?: string;
+    contactMapEmbed?: string;
   }
 ) {
   const existing = await prisma.storeSetting.findFirst();
@@ -246,6 +253,12 @@ export async function updateWebsiteSetting(
   if (data.profileImage !== undefined) updateData.profileImage = data.profileImage;
   if (data.aboutGallery !== undefined) updateData.aboutGallery = data.aboutGallery;
   if (data.whyUsItems !== undefined) updateData.whyUsItems = data.whyUsItems;
+  if (data.contactMapEmbed !== undefined) updateData.contactMapEmbed = data.contactMapEmbed;
+  if (data.contactHours !== undefined) updateData.contactHours = data.contactHours;
+  if (data.contactPhone !== undefined) updateData.contactPhone = data.contactPhone;
+  if (data.contactEmail !== undefined) updateData.contactEmail = data.contactEmail;
+  if (data.contactAddress !== undefined) updateData.contactAddress = data.contactAddress;
+  if (data.contactWhatsApp !== undefined) updateData.contactWhatsApp = data.contactWhatsApp;
   if (data.whyTitleId !== undefined) updateData[isEn ? "whyTitleEn" : "whyTitleId"] = data.whyTitleId;
   if (data.heroBadge1 !== undefined) updateData[isEn ? "heroBadge1En" : "heroBadge1"] = data.heroBadge1;
   if (data.heroBadge2 !== undefined) updateData[isEn ? "heroBadge2En" : "heroBadge2"] = data.heroBadge2;

@@ -58,11 +58,13 @@ export function HalamanWebsiteClient({ locale, tab, initialSettings }: { locale:
         settings.aboutImage,
       ],
       kontak: [
-        isId ? settings.storePhone : settings.storePhoneEn,
-        isId ? settings.storeEmail : settings.storeEmailEn,
-        isId ? settings.storeAddress : settings.storeAddressEn,
-        isId ? settings.catalogDescription : settings.sloganEn,
-        settings.ctaWhatsApp,
+        settings.contactPhone ?? settings.storePhone,
+        settings.contactEmail ?? settings.storeEmail,
+        settings.contactAddress ?? settings.storeAddress,
+        settings.contactWhatsApp ?? settings.ctaWhatsApp,
+        settings.contactHours,
+        settings.ctaTitle ?? settings.ctaTitleEn,
+        settings.ctaSubtitle ?? settings.ctaSubtitleEn,
       ],
     } as Record<string, any[]>;
     const values = checks[tab] ?? [];
@@ -884,24 +886,48 @@ function FAQEditor({ locale, lang }: { locale: string; lang: "id" | "en" }) {
 
 function KontakEditor({ settings, lang, onSave, saving }: { settings: any; lang: "id" | "en"; onSave: Function; saving: boolean }) {
   const pick = (idVal: any, enVal: any) => lang === "id" ? (idVal ?? enVal ?? "") : (enVal ?? idVal ?? "");
+
+  // Parse contactHours: JSON string or raw text "Sen-Jum:08.00-17.00;Sabtu:08.00-14.00;Minggu:07.00-19.00"
+  const parseHours = (raw: string | null | undefined) => {
+    if (!raw) return { monFri: "", sat: "", sun: "" };
+    try {
+      const obj = JSON.parse(raw);
+      if (typeof obj === "object" && obj !== null) return { monFri: obj.monFri ?? "", sat: obj.sat ?? "", sun: obj.sun ?? "" };
+    } catch {}
+    // fallback: raw text like "Sen-Jum:08.00-17.00;Sabtu:08.00-14.00;Minggu:07.00-19.00"
+    const parts = raw.split(";");
+    const get = (label: string) => {
+      const p = parts.find((x: string) => x.trim().startsWith(label));
+      return p ? p.split(":").pop()?.trim() ?? "" : "";
+    };
+    return { monFri: get("Sen") || get("Senin"), sat: get("Sabtu"), sun: get("Minggu") };
+  };
+
+  const hours = parseHours(settings?.contactHours);
+
   const [form, setForm] = useState({
-    storePhone: pick(settings?.storePhone, settings?.storePhoneEn),
-    storeEmail: pick(settings?.storeEmail, settings?.storeEmailEn),
-    storeAddress: pick(settings?.storeAddress, settings?.storeAddressEn),
-    slogan: pick(settings?.catalogDescription, settings?.sloganEn),
-    ctaWhatsApp: settings?.ctaWhatsApp ?? "",
+    contactPhone: settings?.contactPhone ?? settings?.storePhone ?? "",
+    contactEmail: settings?.contactEmail ?? settings?.storeEmail ?? "",
+    contactAddress: settings?.contactAddress ?? settings?.storeAddress ?? "",
+    monFri: hours.monFri,
+    sat: hours.sat,
+    sun: hours.sun,
+    contactMapEmbed: settings?.contactMapEmbed ?? "",
     ctaTitle: pick(settings?.ctaTitle, settings?.ctaTitleEn),
     ctaSubtitle: pick(settings?.ctaSubtitle, settings?.ctaSubtitleEn),
     ctaButton: pick(settings?.ctaButton, settings?.ctaButtonEn),
   });
 
   useEffect(() => {
+    const h = parseHours(settings?.contactHours);
     setForm({
-      storePhone: pick(settings?.storePhone, settings?.storePhoneEn),
-      storeEmail: pick(settings?.storeEmail, settings?.storeEmailEn),
-      storeAddress: pick(settings?.storeAddress, settings?.storeAddressEn),
-      slogan: pick(settings?.catalogDescription, settings?.sloganEn),
-      ctaWhatsApp: settings?.ctaWhatsApp ?? "",
+      contactPhone: settings?.contactPhone ?? settings?.storePhone ?? "",
+      contactEmail: settings?.contactEmail ?? settings?.storeEmail ?? "",
+      contactAddress: settings?.contactAddress ?? settings?.storeAddress ?? "",
+      monFri: h.monFri,
+      sat: h.sat,
+      sun: h.sun,
+      contactMapEmbed: settings?.contactMapEmbed ?? "",
       ctaTitle: pick(settings?.ctaTitle, settings?.ctaTitleEn),
       ctaSubtitle: pick(settings?.ctaSubtitle, settings?.ctaSubtitleEn),
       ctaButton: pick(settings?.ctaButton, settings?.ctaButtonEn),
@@ -910,46 +936,80 @@ function KontakEditor({ settings, lang, onSave, saving }: { settings: any; lang:
 
   const update = (key: string, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
+  const onLocalSave = () => {
+    onSave({
+      ...form,
+      storePhone: form.contactPhone,
+      contactWhatsApp: form.contactPhone,
+      ctaWhatsApp: form.contactPhone,
+      contactHours: JSON.stringify({ monFri: form.monFri, sat: form.sat, sun: form.sun }),
+    });
+  };
+
   return (
     <div className="space-y-4">
       <div>
-        <label className="text-xs font-semibold text-slate-700 mb-1 block">Nomor WhatsApp</label>
-        <input type="text" value={form.storePhone} onChange={(e) => update("storePhone", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
+        <h3 className="text-base font-bold text-neutral-900">Informasi Kontak</h3>
+        <p className="text-xs text-neutral-500 mt-0.5">Data yang tampil di halaman kontak publik.</p>
       </div>
 
       <div>
         <label className="text-xs font-semibold text-slate-700 mb-1 block">Email</label>
-        <input type="email" value={form.storeEmail} onChange={(e) => update("storeEmail", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
+        <input type="email" value={form.contactEmail} onChange={(e) => update("contactEmail", e.target.value)} placeholder="duocaesar@gmail.com" className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
       </div>
 
       <div>
         <label className="text-xs font-semibold text-slate-700 mb-1 block">Alamat</label>
-        <textarea rows={2} value={form.storeAddress} onChange={(e) => update("storeAddress", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700" />
+        <textarea rows={2} value={form.contactAddress} onChange={(e) => update("contactAddress", e.target.value)} placeholder="Jl. Tanimbar No. 22, Kota Malang" className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700" />
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-slate-700 mb-1 block">Slogan / Deskripsi Singkat</label>
-        <textarea rows={2} value={form.slogan} onChange={(e) => update("slogan", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700" />
+        <label className="text-xs font-semibold text-slate-700 mb-1 block">Nomor WhatsApp / Telepon</label>
+        <div className="space-y-1">
+          <input type="text" value={form.contactPhone} onChange={(e) => update("contactPhone", e.target.value)} placeholder="Contoh: 6281234567890" className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
+          <p className="text-[10px] text-slate-400">Gunakan format angka (misal: 62812...). Otomatis digunakan untuk semua link chat.</p>
+        </div>
       </div>
 
-      <div>
-        <label className="text-xs font-semibold text-slate-700 mb-1 block">Link WhatsApp</label>
-        <input type="text" value={form.ctaWhatsApp} onChange={(e) => update("ctaWhatsApp", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
+      <div className="border-t border-slate-200 pt-4 space-y-3">
+        <div className="text-sm font-bold text-slate-900">Jam Operasional</div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label className="text-xs font-semibold text-slate-700 mb-1 block">Senin - Jumat</label>
+            <input type="text" value={form.monFri} onChange={(e) => update("monFri", e.target.value)} placeholder="08.00 - 17.00 WIB" className="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-700 mb-1 block">Sabtu</label>
+            <input type="text" value={form.sat} onChange={(e) => update("sat", e.target.value)} placeholder="08.00 - 14.00 WIB" className="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-700 mb-1 block">Minggu</label>
+            <input type="text" value={form.sun} onChange={(e) => update("sun", e.target.value)} placeholder="07.00 - 19.00 WIB" className="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-slate-200 pt-4 space-y-3">
+        <div className="text-sm font-bold text-slate-900">Peta (opsional)</div>
+        <div>
+          <label className="text-xs font-semibold text-slate-700 mb-1 block">Embed Peta (iframe src / URL)</label>
+          <textarea rows={2} value={form.contactMapEmbed} onChange={(e) => update("contactMapEmbed", e.target.value)} placeholder="https://maps.google.com/..." className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
+        </div>
       </div>
 
       <div className="border-t border-slate-200 pt-4 space-y-3">
         <div className="text-sm font-bold text-slate-900">CTA Section</div>
         <div>
           <label className="text-xs font-semibold text-slate-700 mb-1 block">Judul CTA</label>
-          <input type="text" value={form.ctaTitle} onChange={(e) => update("ctaTitle", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
+          <input type="text" value={form.ctaTitle} onChange={(e) => update("ctaTitle", e.target.value)} placeholder="Butuh Snack untuk Usaha Anda?" className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
         </div>
         <div>
           <label className="text-xs font-semibold text-slate-700 mb-1 block">Deskripsi CTA</label>
-          <textarea rows={2} value={form.ctaSubtitle} onChange={(e) => update("ctaSubtitle", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700" />
+          <textarea rows={2} value={form.ctaSubtitle} onChange={(e) => update("ctaSubtitle", e.target.value)} placeholder="Hubungi kami via WhatsApp..." className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">Teks Tombol</label>
-          <input type="text" value={form.ctaButton} onChange={(e) => update("ctaButton", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
+          <label className="text-xs font-semibold text-slate-700 mb-1 block">Teks Tombol CTA</label>
+          <input type="text" value={form.ctaButton} onChange={(e) => update("ctaButton", e.target.value)} placeholder="Hubungi Kami" className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
         </div>
       </div>
 
@@ -957,7 +1017,7 @@ function KontakEditor({ settings, lang, onSave, saving }: { settings: any; lang:
         <button className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition" disabled={saving}>
           Batal
         </button>
-        <button className="flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-[#1e293b] hover:bg-slate-800 rounded-lg shadow transition" onClick={() => onSave(form)} disabled={saving}>
+        <button className="flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-[#1e293b] hover:bg-slate-800 rounded-lg shadow transition" onClick={onLocalSave} disabled={saving}>
           <Save className="w-4 h-4" />
           {saving ? "Menyimpan..." : "Simpan & Terapkan Perubahan"}
         </button>
