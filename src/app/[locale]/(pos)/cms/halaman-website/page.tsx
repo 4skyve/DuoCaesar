@@ -1,6 +1,8 @@
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import PageHeader from "@/components/pos/PageHeader";
+import { getWebsiteSettings } from "@/actions/cms";
+import { HalamanWebsiteClient } from "./HalamanWebsiteClient";
 import {
   Globe,
   Save,
@@ -668,5 +670,7 @@ export default async function HalamanWebsitePage({
     redirect(`/${locale}/dashboard`);
   }
 
-  return <HalamanWebsitePageInner locale={locale} tab={tab} />;
+  const initialSettings = await getWebsiteSettings();
+
+  return <HalamanWebsiteClient locale={locale} tab={tab} initialSettings={initialSettings} />;
 }

@@ -262,6 +262,19 @@ model StoreSetting {
   valueTitleEn        String? @db.Text
   valueItems          String? @db.Text
   valueItemsEn        String? @db.Text
+  whyUsItems          String? @db.Text
+  whyTitleId          String? @db.Text
+  whyTitleEn          String? @db.Text
+  heroBadgesId        String? @db.Text
+  heroBadge1          String? @db.Text
+  heroBadge1En        String? @db.Text
+  heroBadge2          String? @db.Text
+  heroBadge2En        String? @db.Text
+  heroBadge3          String? @db.Text
+  heroBadge3En        String? @db.Text
+  aboutDesc           String? @db.Text
+  aboutDescEn         String? @db.Text
+  aboutCtaHref        String? @db.Text
 
   @@map("store_settings")
 }

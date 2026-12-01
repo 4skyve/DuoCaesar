@@ -193,6 +193,15 @@ export async function updateWebsiteSetting(
     ctaSubtitle?: string;
     ctaWhatsApp?: string;
     ctaButton?: string;
+    whyUsItems?: string;
+    whyTitleId?: string;
+    whyTitleEn?: string;
+    heroBadge1?: string;
+    heroBadge1En?: string;
+    heroBadge2?: string;
+    heroBadge2En?: string;
+    heroBadge3?: string;
+    heroBadge3En?: string;
     // Why Us
     why1Title?: string;
     why1Desc?: string;
@@ -231,6 +240,11 @@ export async function updateWebsiteSetting(
   if (data.ctaWhatsApp !== undefined) updateData.ctaWhatsApp = data.ctaWhatsApp;
   if (data.heroImage !== undefined) updateData.heroImage = data.heroImage;
   if (data.aboutImage !== undefined) updateData.aboutImage = data.aboutImage;
+  if (data.whyUsItems !== undefined) updateData.whyUsItems = data.whyUsItems;
+  if (data.whyTitleId !== undefined) updateData[isEn ? "whyTitleEn" : "whyTitleId"] = data.whyTitleId;
+  if (data.heroBadge1 !== undefined) updateData[isEn ? "heroBadge1En" : "heroBadge1"] = data.heroBadge1;
+  if (data.heroBadge2 !== undefined) updateData[isEn ? "heroBadge2En" : "heroBadge2"] = data.heroBadge2;
+  if (data.heroBadge3 !== undefined) updateData[isEn ? "heroBadge3En" : "heroBadge3"] = data.heroBadge3;
 
   const bilingualMap: [keyof typeof data, string, string][] = [
     ["storePhone", "storePhone", "storePhoneEn"],

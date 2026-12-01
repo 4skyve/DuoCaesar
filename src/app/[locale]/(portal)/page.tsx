@@ -4,6 +4,7 @@ import { getActiveProducts, getCategories, getTopSellingProducts } from "@/actio
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
 import { ClickableImage } from "@/components/portal/clickable-image";
 import { TypewriterHeading } from "@/components/portal/typewriter-heading";
+import { prisma } from "@/lib/prisma";
 
 /* MANUAL ICONS  */
 function IconPackage({ className }: { className?: string }) {
@@ -117,6 +118,11 @@ export default async function LandingPage({
     namespace: "portalNav",
   });
 
+  const setting = await prisma.storeSetting.findFirst();
+  const isEn = locale === "en";
+  const cmsText = (id: string | null | undefined, en: string | null | undefined, fallback: string) =>
+    (isEn ? en : id) || fallback;
+
   const [products, categories, topSellingData] = await Promise.all([
     getActiveProducts(),
     getCategories(),
@@ -126,10 +132,10 @@ export default async function LandingPage({
   const topSellingIds = new Set(topSellingData.map((item) => item.productId));
   const featured = products.filter((p) => topSellingIds.has(p.id)).slice(0, 5);
 
-  const heroImage =
+  const heroImage = setting?.heroImage ||
     "https://images.unsplash.com/photo-1620766958102-af71b50639cf?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
 
-  const aboutImage =
+  const aboutImage = setting?.aboutImage ||
     "https://images.unsplash.com/photo-1554702309-b733f9d3a552?q=80&w=1065&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
 
   const categoryImages = [
@@ -146,33 +152,16 @@ export default async function LandingPage({
     "https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=700&q=85",
   ];
 
-  const whyUsItems = [
-    {
-      icon: IconPackage,
-      title: t("why1Title"),
-      desc: t("why1Desc"),
-    },
-    {
-      icon: IconPercent,
-      title: t("why2Title"),
-      desc: t("why2Desc"),
-    },
-    {
-      icon: IconBoxes,
-      title: t("why3Title"),
-      desc: t("why3Desc"),
-    },
-    {
-      icon: IconZap,
-      title: t("why4Title"),
-      desc: t("why4Desc"),
-    },
-    {
-      icon: IconSmile,
-      title: t("why5Title"),
-      desc: t("why5Desc"),
-    },
-  ];
+  const whyIcons = [IconPackage, IconPercent, IconBoxes, IconZap, IconSmile];
+  let cmsWhy: any[] = [];
+  try { cmsWhy = setting?.whyUsItems ? JSON.parse(setting.whyUsItems) : []; } catch {}
+  const whyUsItems = (cmsWhy.length ? cmsWhy : [1, 2, 3, 4, 5].map((n) => ({
+    title: t(`why${n}Title`), desc: t(`why${n}Desc`), icon: n - 1,
+  }))).map((item: any, index: number) => ({
+    icon: whyIcons[index % whyIcons.length],
+    title: item.title || cmsText(item.titleId, item.titleEn, t(`why${index + 1}Title`)),
+    desc: item.desc || cmsText(item.descId, item.descEn, t(`why${index + 1}Desc`)),
+  }));
 
   // Gambar kategori: ambil random dari salah satu produk yang ada di kategori tsb
   const categoryImageMap = new Map<string, string>();
@@ -200,14 +189,14 @@ export default async function LandingPage({
           <div>
             <AnimateOnScroll y={16}>
               <TypewriterHeading
-                lines={[t("heroTitle")]}
+                lines={[cmsText(setting?.heroTitle, setting?.heroTitleEn, t("heroTitle"))]}
                 className="max-w-[560px] text-[clamp(1.6rem,4.8vw,2.75rem)] font-bold leading-[1.15] tracking-tight"
               />
             </AnimateOnScroll>
 
             <AnimateOnScroll delay={90} y={14}>
               <p className="mt-3 max-w-[500px] text-[13px] leading-6 text-white/75 sm:mt-4 sm:text-sm md:text-[14px]">
-                {t("landingSubtitle")}
+                {cmsText(setting?.heroSubtitle, setting?.heroSubtitleEn, t("landingSubtitle"))}
               </p>
             </AnimateOnScroll>
 
@@ -234,13 +223,13 @@ export default async function LandingPage({
             <AnimateOnScroll delay={270} y={10}>
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-white/75 sm:mt-6 sm:gap-x-6 sm:gap-y-3 sm:text-xs">
                 <span className="flex items-center gap-1.5">
-                  <IconPackage className="h-3.5 w-3.5" /> {t("heroBadge1")}
+                  <IconPackage className="h-3.5 w-3.5" /> {cmsText(setting?.heroBadge1, setting?.heroBadge1En, t("heroBadge1"))}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <IconPercent className="h-3.5 w-3.5" /> {t("heroBadge2")}
+                  <IconPercent className="h-3.5 w-3.5" /> {cmsText(setting?.heroBadge2, setting?.heroBadge2En, t("heroBadge2"))}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <IconBoxes className="h-3.5 w-3.5" /> {t("heroBadge3")}
+                  <IconBoxes className="h-3.5 w-3.5" /> {cmsText(setting?.heroBadge3, setting?.heroBadge3En, t("heroBadge3"))}
                 </span>
               </div>
             </AnimateOnScroll>
@@ -373,13 +362,13 @@ export default async function LandingPage({
 
             <AnimateOnScroll delay={130} y={16}>
               <h2 className="mt-2 max-w-[470px] text-2xl font-bold leading-tight text-[#182235] sm:text-3xl md:text-[34px]">
-                {t("aboutTitle")}
+                {cmsText(setting?.aboutTitle, setting?.aboutTitleEn, t("aboutTitle"))}
               </h2>
             </AnimateOnScroll>
 
             <AnimateOnScroll delay={200} y={14}>
               <p className="mt-3 max-w-[500px] text-[13px] leading-6 text-[#667085] sm:mt-4 sm:text-sm">
-                {t("aboutDesc")}
+                {cmsText(setting?.aboutDesc ?? setting?.aboutDescription, setting?.aboutDescEn ?? setting?.aboutDescriptionEn, t("aboutDesc"))}
               </p>
             </AnimateOnScroll>
 
@@ -520,7 +509,7 @@ export default async function LandingPage({
 
         <AnimateOnScroll>
           <h2 className="text-lg font-bold text-[#182235] sm:text-xl">
-            {t("whyTitle")}
+            {cmsText(setting?.whyTitleId ?? setting?.whyTitle, setting?.whyTitleEn ?? setting?.whyTitle, t("whyTitle"))}
           </h2>
         </AnimateOnScroll>
 

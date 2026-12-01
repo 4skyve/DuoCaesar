@@ -218,17 +218,6 @@ function BerandaEditor({ settings, lang, onSave, saving, openMediaPicker }: { se
     ctaSubtitle: pick(settings?.ctaSubtitle, settings?.ctaSubtitleEn),
     ctaWhatsApp: settings?.ctaWhatsApp ?? "",
     ctaButton: pick(settings?.ctaButton, settings?.ctaButtonEn),
-    // Why Us
-    why1Title: pick(settings?.why1Title, settings?.why1TitleEn),
-    why1Desc: pick(settings?.why1Desc, settings?.why1DescEn),
-    why2Title: pick(settings?.why2Title, settings?.why2TitleEn),
-    why2Desc: pick(settings?.why2Desc, settings?.why2DescEn),
-    why3Title: pick(settings?.why3Title, settings?.why3TitleEn),
-    why3Desc: pick(settings?.why3Desc, settings?.why3DescEn),
-    why4Title: pick(settings?.why4Title, settings?.why4TitleEn),
-    why4Desc: pick(settings?.why4Desc, settings?.why4DescEn),
-    why5Title: pick(settings?.why5Title, settings?.why5TitleEn),
-    why5Desc: pick(settings?.why5Desc, settings?.why5DescEn),
     // Sections
     categoryTitle: pick(settings?.categoryTitle, settings?.categoryTitleEn),
     featuredTitle: pick(settings?.featuredTitle, settings?.featuredTitleEn),
@@ -237,6 +226,10 @@ function BerandaEditor({ settings, lang, onSave, saving, openMediaPicker }: { se
     aboutBadge: pick(settings?.aboutBadge, settings?.aboutBadgeEn),
     aboutCta: pick(settings?.aboutCta, settings?.aboutCtaEn),
   });
+
+  const [whyUs, setWhyUs] = useState<any[]>([]);
+  const [heroBadges, setHeroBadges] = useState<string[]>([]);
+  const [whyTitle, setWhyTitle] = useState(pick(settings?.whyTitleId, settings?.whyTitleEn) || "");
 
   useEffect(() => {
     setForm({
@@ -250,17 +243,6 @@ function BerandaEditor({ settings, lang, onSave, saving, openMediaPicker }: { se
       ctaSubtitle: pick(settings?.ctaSubtitle, settings?.ctaSubtitleEn),
       ctaWhatsApp: settings?.ctaWhatsApp ?? "",
       ctaButton: pick(settings?.ctaButton, settings?.ctaButtonEn),
-      // Why Us
-      why1Title: pick(settings?.why1Title, settings?.why1TitleEn),
-      why1Desc: pick(settings?.why1Desc, settings?.why1DescEn),
-      why2Title: pick(settings?.why2Title, settings?.why2TitleEn),
-      why2Desc: pick(settings?.why2Desc, settings?.why2DescEn),
-      why3Title: pick(settings?.why3Title, settings?.why3TitleEn),
-      why3Desc: pick(settings?.why3Desc, settings?.why3DescEn),
-      why4Title: pick(settings?.why4Title, settings?.why4TitleEn),
-      why4Desc: pick(settings?.why4Desc, settings?.why4DescEn),
-      why5Title: pick(settings?.why5Title, settings?.why5TitleEn),
-      why5Desc: pick(settings?.why5Desc, settings?.why5DescEn),
       // Sections
       categoryTitle: pick(settings?.categoryTitle, settings?.categoryTitleEn),
       featuredTitle: pick(settings?.featuredTitle, settings?.featuredTitleEn),
@@ -269,9 +251,56 @@ function BerandaEditor({ settings, lang, onSave, saving, openMediaPicker }: { se
       aboutBadge: pick(settings?.aboutBadge, settings?.aboutBadgeEn),
       aboutCta: pick(settings?.aboutCta, settings?.aboutCtaEn),
     });
+
+    setWhyTitle(pick(settings?.whyTitleId, settings?.whyTitleEn) || "");
+
+    try {
+      setWhyUs(settings?.whyUsItems ? JSON.parse(settings.whyUsItems) : []);
+    } catch (e) {
+      console.error("Parse error", e);
+    }
+
+    setHeroBadges([
+      pick(settings?.heroBadge1, settings?.heroBadge1En) || "",
+      pick(settings?.heroBadge2, settings?.heroBadge2En) || "",
+      pick(settings?.heroBadge3, settings?.heroBadge3En) || "",
+    ]);
   }, [lang, settings]);
 
   const update = (key: string, value: string) => setForm((f) => ({ ...f, [key]: value }));
+
+  const handleWhyChange = (index: number, field: string, val: string) => {
+    const updated = [...whyUs];
+    updated[index] = { ...updated[index], [field]: val };
+    setWhyUs(updated);
+  };
+
+  const addWhy = () => setWhyUs([...whyUs, { titleId: "", titleEn: "", descId: "", descEn: "", icon: "Star" }]);
+  const removeWhy = (index: number) => setWhyUs(whyUs.filter((_, i) => i !== index));
+
+  const handleBadgeChange = (index: number, val: string) => {
+    const updated = [...heroBadges];
+    updated[index] = val;
+    setHeroBadges(updated);
+  };
+
+  const onLocalSave = () => {
+    onSave({
+      ...form,
+      whyUsItems: JSON.stringify(whyUs),
+      ...(lang === "id" ? {
+        whyTitleId: whyTitle,
+        heroBadge1: heroBadges[0] ?? "",
+        heroBadge2: heroBadges[1] ?? "",
+        heroBadge3: heroBadges[2] ?? "",
+      } : {
+        whyTitleEn: whyTitle,
+        heroBadge1En: heroBadges[0] ?? "",
+        heroBadge2En: heroBadges[1] ?? "",
+        heroBadge3En: heroBadges[2] ?? "",
+      }),
+    });
+  };
 
   const ImageField = (props: { label: string; value: string; fieldName: string; imageType: "heroImage" | "aboutImage" }) => {
     const { label, value, fieldName, imageType } = props;
@@ -325,6 +354,21 @@ function BerandaEditor({ settings, lang, onSave, saving, openMediaPicker }: { se
       </div>
 
       <div className="border-t border-slate-200 pt-4 space-y-3">
+        <div className="text-sm font-bold text-slate-900">Badge Hero</div>
+        {heroBadges.map((badge, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500 w-6">{i + 1}.</span>
+            <input type="text" value={badge} onChange={(e) => handleBadgeChange(i, e.target.value)} className="flex-1 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg" placeholder={`Badge Hero ${i + 1}`} />
+          </div>
+        ))}
+      </div>
+
+      <div className="border-t border-slate-200 pt-4 space-y-3">
+        <div className="text-sm font-bold text-slate-900">Judul Why Choose Us</div>
+        <input type="text" value={whyTitle} onChange={(e) => setWhyTitle(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg" placeholder="Kenapa Memilih Kami?" />
+      </div>
+
+      <div className="border-t border-slate-200 pt-4 space-y-3">
         <div className="text-sm font-bold text-slate-900">Partner Terbaik</div>
         <div>
           <label className="text-xs font-semibold text-slate-700 mb-1 block">Judul</label>
@@ -337,69 +381,27 @@ function BerandaEditor({ settings, lang, onSave, saving, openMediaPicker }: { se
         {ImageField({ label: "Gambar Partner", value: form.aboutImage, fieldName: "aboutImage", imageType: "aboutImage" })}
       </div>
 
-      <div className="border-t border-slate-200 pt-4 space-y-3">
-        <div className="text-sm font-bold text-slate-900">CTA WhatsApp</div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">Judul</label>
-          <input type="text" value={form.ctaTitle} onChange={(e) => update("ctaTitle", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">Deskripsi</label>
-          <textarea rows={2} value={form.ctaSubtitle} onChange={(e) => update("ctaSubtitle", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">Link WhatsApp</label>
-          <input type="text" value={form.ctaWhatsApp} onChange={(e) => update("ctaWhatsApp", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">Button</label>
-          <input type="text" value={form.ctaButton} onChange={(e) => update("ctaButton", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
-        </div>
-      </div>
 
       <div className="border-t border-slate-200 pt-4 space-y-3">
-        <div className="text-sm font-bold text-slate-900">Kenapa Memilih Kami (Why Us)</div>
-        {[1, 2, 3, 4, 5].map((i) => (
-          <div key={`why${i}`}>
-            <div>
-              <label className="text-xs font-semibold text-slate-700 mb-1 block">Title</label>
-              <input type="text" value={form[`why${i}Title` as keyof typeof form]} onChange={(e) => update(`why${i}Title`, e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-bold text-slate-900">Kenapa Memilih Kami (Why Us)</div>
+          <button type="button" onClick={addWhy} className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-xs font-semibold rounded-lg">
+            + Tambah Item
+          </button>
+        </div>
+        {whyUs.map((item, i) => (
+          <div key={i} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2 relative">
+            <button type="button" onClick={() => removeWhy(i)} className="absolute top-2 right-2 text-red-500 hover:text-red-700 text-xs font-bold">Hapus</button>
+            <div className="grid grid-cols-2 gap-2">
+              <input type="text" value={lang === "id" ? (item.titleId ?? "") : (item.titleEn ?? item.titleId ?? "")} onChange={(e) => handleWhyChange(i, lang === "id" ? "titleId" : "titleEn", e.target.value)} placeholder="Judul" className="px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg" />
+              <input type="text" value={item.icon ?? ""} onChange={(e) => handleWhyChange(i, "icon", e.target.value)} placeholder="Icon (mis. Star)" className="px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg font-mono" />
             </div>
-            <div>
-              <label className="text-xs font-semibold text-slate-700 mb-1 block">Deskripsi</label>
-              <textarea rows={2} value={form[`why${i}Desc` as keyof typeof form]} onChange={(e) => update(`why${i}Desc`, e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-700" />
-            </div>
+            <textarea rows={2} value={lang === "id" ? (item.descId ?? "") : (item.descEn ?? item.descId ?? "")} onChange={(e) => handleWhyChange(i, lang === "id" ? "descId" : "descEn", e.target.value)} placeholder="Deskripsi" className="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg" />
           </div>
         ))}
       </div>
 
-      <div className="border-t border-slate-200 pt-4 space-y-3">
-        <div className="text-sm font-bold text-slate-900">Bagian Lain</div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">Category Title</label>
-          <input type="text" value={form.categoryTitle} onChange={(e) => update("categoryTitle", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">Featured Title</label>
-          <input type="text" value={form.featuredTitle} onChange={(e) => update("featuredTitle", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800 font-medium" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">Laris</label>
-          <input type="text" value={form.laris} onChange={(e) => update("laris", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">More Categories</label>
-          <input type="text" value={form.moreCategories} onChange={(e) => update("moreCategories", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">About Badge</label>
-          <input type="text" value={form.aboutBadge} onChange={(e) => update("aboutBadge", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-700 mb-1 block">About CTA</label>
-          <input type="text" value={form.aboutCta} onChange={(e) => update("aboutCta", e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-600 font-mono" />
-        </div>
-      </div>
+
 
       <div className="flex items-center gap-3 pt-4 border-t border-slate-200">
         <button className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition" disabled={saving}>
