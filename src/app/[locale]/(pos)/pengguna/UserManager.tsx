@@ -24,10 +24,14 @@ export default function UserManager({
   locale,
   users,
   currentUserId,
+  searchQuery,
+  roleFilter,
 }: {
   locale: string;
   users: UserRow[];
   currentUserId: string;
+  searchQuery?: string;
+  roleFilter?: string;
 }) {
   const router = useRouter();
   const t = useTranslations("pengguna");
@@ -45,8 +49,51 @@ export default function UserManager({
   const [role, setRole] =
     useState<"admin" | "kasir">("kasir");
 
-  const [error, setError] =
-    useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // search/sort/pagination
+  const [sortKey, setSortKey] = useState<"username" | "role" | "isActive">("username");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [page, setPage] = useState(1);
+  const perPage = 10;
+  const query = searchQuery ?? "";
+  const activeRole = roleFilter ?? "";
+
+  const filtered = users.filter((u) => {
+    const matchQuery = !query || u.username.toLowerCase().includes(query.toLowerCase());
+    const matchRole = !activeRole || u.role === activeRole;
+    return matchQuery && matchRole;
+  });
+  const sorted = [...filtered].sort((a, b) => {
+    const av = a[sortKey];
+    const bv = b[sortKey];
+    if (av === bv) return 0;
+    const cmp = String(av).localeCompare(String(bv));
+    return sortDir === "asc" ? cmp : -cmp;
+  });
+  const totalPages = Math.max(1, Math.ceil(sorted.length / perPage));
+  const currentPage = Math.min(page, totalPages);
+  const paged = sorted.slice((currentPage - 1) * perPage, currentPage * perPage);
+
+  function toggleSort(key: typeof sortKey) {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(key); setSortDir("asc"); }
+  }
+
+  function setRoleFilter(value: string) {
+    const params = new URLSearchParams();
+    if (searchQuery) params.set("q", searchQuery);
+    if (value) params.set("role", value);
+    const qs = params.toString();
+    const basePath = window.location.pathname;
+    router.push(qs ? `${basePath}?${qs}` : basePath);
+  }
+
+  const roleOptions = [
+    { value: "", label: "Semua" },
+    { value: "admin", label: "Admin" },
+    { value: "kasir", label: "Kasir" },
+  ];
 
   const totalUsers = users.length;
   const totalAdmin = users.filter(
@@ -176,30 +223,6 @@ export default function UserManager({
       }
     });
   }
-
-  function handleDelete(
-    id: string,
-    name: string
-  ) {
-    if (id === currentUserId) return;
-
-    const confirmed = window.confirm(
-      t("confirmDelete", { name })
-    );
-
-    if (!confirmed) return;
-
-    startTransition(async () => {
-      try {
-        await deleteUser(locale, id);
-        router.refresh();
-      } catch (error) {
-        console.error(error);
-        alert(t("deleteFailed"));
-      }
-    });
-  }
-
   return (
     <div className="space-y-5">
 
@@ -411,27 +434,45 @@ export default function UserManager({
         </div>
       )}
 
-      <div className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
+
+      <div className="flex items-center gap-1">
+        {roleOptions.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => setRoleFilter(opt.value)}
+            className={`px-3 py-1.5 text-xs font-medium rounded-full border transition ${
+              activeRole === opt.value
+                ? "bg-primary-700 border-primary-700 text-white"
+                : "bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mx-auto w-full bg-white border border-neutral-200 rounded-xl overflow-x-auto">
 
         <table className="w-full text-sm">
 
           <thead className="bg-primary-50 border-b border-neutral-200">
             <tr>
 
-              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500 w-10">
+              <th className="px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wide text-neutral-500 w-10">
                 #
               </th>
 
-              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-                {t("username")}
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500 cursor-pointer" onClick={() => toggleSort("username")}>
+                {t("username")} {sortKey === "username" ? (sortDir === "asc" ? "↑" : "↓") : ""}
               </th>
 
-              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-                {t("role")}
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500 cursor-pointer" onClick={() => toggleSort("role")}>
+                {t("role")} {sortKey === "role" ? (sortDir === "asc" ? "↑" : "↓") : ""}
               </th>
 
-              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-                {t("status")}
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500 cursor-pointer" onClick={() => toggleSort("isActive")}>
+                {t("status")} {sortKey === "isActive" ? (sortDir === "asc" ? "↑" : "↓") : ""}
               </th>
 
               <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
@@ -443,7 +484,7 @@ export default function UserManager({
 
           <tbody>
 
-            {users.map((u, index) => {
+            {paged.map((u, index) => {
               const isMe =
                 u.id === currentUserId;
 
@@ -454,7 +495,7 @@ export default function UserManager({
                 >
 
                   <td className="px-4 py-3 text-center text-xs font-medium text-neutral-400">
-                    {index + 1}
+                    {(currentPage - 1) * perPage + index + 1}
                   </td>
 
                   <td className="px-4 py-3">
@@ -537,10 +578,9 @@ export default function UserManager({
 
                   </td>
 
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-right">
 
                     <div className="flex items-center justify-end gap-1.5">
-
                       <button
                         type="button"
                         onClick={() =>
@@ -565,45 +605,6 @@ export default function UserManager({
                         </svg>
                       </button>
 
-                      <button
-                        type="button"
-                        disabled={
-                          isMe || isPending
-                        }
-                        onClick={() =>
-                          handleDelete(
-                            u.id,
-                            u.username
-                          )
-                        }
-                        title={
-                          isMe
-                            ? t("cannotDeleteSelf")
-                            : tc("delete")
-                        }
-                        className={`h-8 w-8 flex items-center justify-center rounded-lg transition disabled:opacity-40 ${isMe
-                            ? "text-neutral-300 cursor-not-allowed"
-                            : "text-red-500 hover:text-red-700 hover:bg-red-50"
-                          }`}
-                      >
-                        <svg
-                          width="15"
-                          height="15"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M3 6h18" />
-                          <path d="M8 6V4h8v2" />
-                          <path d="M19 6l-1 14H6L5 6" />
-                          <path d="M10 11v5" />
-                          <path d="M14 11v5" />
-                        </svg>
-                      </button>
-
                     </div>
 
                   </td>
@@ -616,15 +617,13 @@ export default function UserManager({
 
         </table>
 
-        {users.length === 0 && (
-          <div className="py-10 text-center text-xs text-neutral-400">
-            {t("emptyUsers")}
+        <div className="flex items-center justify-between px-4 py-3 border-t border-neutral-100 text-xs text-neutral-500">
+          <span>{sorted.length} items</span>
+          <div className="flex gap-2">
+            <button disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1 border rounded disabled:opacity-40">Prev</button>
+            <span>{currentPage}/{totalPages}</span>
+            <button disabled={currentPage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1 border rounded disabled:opacity-40">Next</button>
           </div>
-        )}
-
-        <div className="px-4 py-2.5 border-t border-neutral-100 text-xs text-neutral-500">
-          {t("showing")} 1-{users.length} {t("fromText")}{" "}
-          {users.length} {t("usersSuffix")}
         </div>
 
       </div>

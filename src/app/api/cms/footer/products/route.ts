@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   const products = await prisma.product.findMany({
     where: { status: "active" },
     take: limit,
-    orderBy: { order: "asc" },
+    orderBy: { createdAt: "asc" },
     select: { id: true, name: true, imageUrl: true, unit: true, price: true, category: { select: { name: true } } },
   });
   return NextResponse.json({ products, viewAllLabelId: "Lihat Semua Produk", viewAllLabelEn: "View All Products" });

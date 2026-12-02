@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 
 import { getCategories } from "@/actions/product";
 import { getSession } from "@/lib/auth";
+import PageHeader from "@/components/pos/PageHeader";
+import { PackagePlus } from "lucide-react";
 
 import ProductForm from "./ProductForm";
 
@@ -28,21 +30,17 @@ export default async function NewProductPage({
     namespace: "produk",
   });
 
-  const categories = await getCategories();
+  const categories = (await getCategories()).items;
 
   return (
-    <div className="max-w-2xl space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-primary-700">
-          {t("addProduct")}
-        </h1>
+    <div className="w-full">
+      <PageHeader
+        title={t("addProduct")}
+        subtitle={t("addProductDesc")}
+        icon={<PackagePlus className="w-7 h-7 text-[#182235]" />}
+      />
 
-        <p className="text-sm text-neutral-400 mt-1">
-          {t("addProductDesc")}
-        </p>
-      </div>
-
-      <div className="bg-white border border-neutral-200 rounded-xl p-6">
+      <div className="mt-5">
         <ProductForm
           locale={locale}
           categories={categories}

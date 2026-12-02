@@ -106,6 +106,15 @@ const fallback: WebsiteContent = {
   valueItems: ["Kualitas", "Kepercayaan", "Kepuasan Pelanggan"],
 };
 
+export async function getWhatsAppLink(locale: string, text?: string): Promise<string> {
+  const isEn = locale === "en";
+  const setting = await prisma.storeSetting.findFirst();
+  const rawPhone = (isEn ? setting?.storePhoneEn ?? setting?.storePhone : setting?.storePhone ?? setting?.storePhoneEn) ?? "6281234567890";
+  const digits = String(rawPhone).replace(/[^0-9]/g, "");
+  const suffix = text ? `?text=${encodeURIComponent(text)}` : "";
+  return `https://wa.me/${digits}${suffix}`;
+}
+
 export async function getWebsiteContent(locale: string): Promise<WebsiteContent> {
   const isEn = locale === "en";
 
@@ -140,7 +149,7 @@ export async function getWebsiteContent(locale: string): Promise<WebsiteContent>
 
     ctaTitle: pick(setting?.ctaTitle, setting?.ctaTitleEn, fallback.ctaTitle),
     ctaSubtitle: pick(setting?.ctaSubtitle, setting?.ctaSubtitleEn, fallback.ctaSubtitle),
-    ctaWhatsApp: setting?.ctaWhatsApp ?? fallback.ctaWhatsApp,
+    ctaWhatsApp: await getWhatsAppLink(locale),
 
     // Beranda - Why Us
     why1Title: pick(setting?.why1Title, setting?.why1TitleEn, fallback.why1Title),
@@ -192,7 +201,7 @@ export async function getWebsiteFooterContent(locale: string) {
     description: isEn ? (setting?.footerDescriptionEn ?? setting?.footerDescription ?? "") : setting?.footerDescription ?? "",
     navigation: navItems.map((n) => ({
       id: n.id,
-      label: isEn ? ((n as any).labelEn ?? n.label) : n.label,
+      label: isEn ? n.label_en : n.label_id,
       href: n.href,
     })),
     storeAddress: isEn ? (setting?.storeAddressEn ?? setting?.storeAddress ?? "") : setting?.storeAddress ?? "",

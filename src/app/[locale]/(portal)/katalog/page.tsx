@@ -91,7 +91,7 @@ export default async function KatalogPage({
     ...(q ? { name: { contains: q } } : {}),
   };
 
-  const [productsRaw, totalCount, categories] = await Promise.all([
+  const [productsRaw, totalCount, categoriesData] = await Promise.all([
     prisma.product.findMany({
       where,
       include: { category: true, batches: true },
@@ -102,6 +102,7 @@ export default async function KatalogPage({
     prisma.product.count({ where }),
     getCategories(),
   ]);
+  const categories = (categoriesData as { items: any[] }).items;
 
   const products = productsRaw.map((p) => ({
     ...p,

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, X, ChevronDown, Building2 } from "lucide-react";
+import { Plus, X, ChevronDown, Check } from "lucide-react";
 import { createSupplier } from "@/actions/supplier";
 import type { Supplier, SupplierType } from "@prisma/client";
 
@@ -23,6 +23,8 @@ export default function SupplierSelector({ suppliers, selected, onSelect }: Supp
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [search, setSearch] = useState("");
+  const pickerRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -32,6 +34,23 @@ export default function SupplierSelector({ suppliers, selected, onSelect }: Supp
   });
 
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filteredSuppliers = suppliers.filter(
+    (s) =>
+      s.name.toLowerCase().includes(search.toLowerCase()) ||
+      s.type.toLowerCase().includes(search.toLowerCase()) ||
+      (s.phone ?? "").toLowerCase().includes(search.toLowerCase())
+  );
 
   function handleAddSupplier() {
     setError(null);
@@ -46,6 +65,7 @@ export default function SupplierSelector({ suppliers, selected, onSelect }: Supp
         onSelect(newSupplier);
         setFormData({ name: "", type: "PT", phone: "", address: "" });
         setShowModal(false);
+        setSearch("");
       } catch (err) {
         setError("Gagal menambah supplier");
       }
@@ -53,77 +73,83 @@ export default function SupplierSelector({ suppliers, selected, onSelect }: Supp
   }
 
   return (
-    <div className="relative">
-      <div className="flex items-stretch gap-3">
-        <div className="flex-1">
-          <button
-            type="button"
-            onClick={() => setOpen(!open)}
-            className="w-full text-left px-4 py-3 border border-neutral-300 rounded-lg hover:border-primary-400 transition outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 bg-white"
-          >
-            {selected ? (
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-primary-100 rounded-lg">
-                  <Building2 className="text-primary-600" width={18} height={18} />
-                </div>
-                <div className="flex-1">
-                  <div className="font-semibold text-primary-800">{selected.name}</div>
-                  <div className="text-xs text-neutral-500 mt-0.5">{selected.type}</div>
-                </div>
-                <ChevronDown className={`text-neutral-400 transition ${open ? "rotate-180" : ""}`} width={18} height={18} />
+    <div className="relative" ref={pickerRef}>
+      <input
+        type="text"
+        placeholder="Pilih supplier..."
+        value={open ? search : (selected?.name ?? "")}
+        onChange={(e) => setSearch(e.target.value)}
+        onFocus={() => {
+          setOpen(true);
+          setSearch("");
+        }}
+        onBlur={() => {
+          setTimeout(() => setOpen(false), 150);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setOpen(false);
+          }
+        }}
+        className="w-full px-3 py-2.5 pr-9 border border-neutral-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+      />
+      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
+
+      {open && (
+        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-neutral-300 rounded-lg shadow-xl z-50 max-h-[260px] overflow-hidden flex flex-col">
+          <div className="flex-1 overflow-y-auto p-1">
+            {filteredSuppliers.length === 0 ? (
+              <div className="px-3 py-3 text-center text-sm text-neutral-500">
+                {search ? "Supplier tidak ditemukan" : "Belum ada supplier"}
               </div>
             ) : (
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-400">Pilih supplier...</span>
-                <ChevronDown className={`text-neutral-400 transition ${open ? "rotate-180" : ""}`} width={18} height={18} />
-              </div>
+              filteredSuppliers.map((supplier) => (
+                <button
+                  key={supplier.id}
+                  type="button"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    onSelect(supplier);
+                    setOpen(false);
+                    setSearch("");
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-1.5 text-sm rounded-md transition-colors ${
+                    selected?.id === supplier.id
+                      ? "bg-primary-800 text-white font-medium"
+                      : "text-neutral-700 hover:bg-neutral-50"
+                  }`}
+                >
+                  <div className="flex flex-col items-start min-w-0">
+                    <span className="truncate max-w-full">{supplier.name}</span>
+                    <span
+                      className={`text-[11px] ${
+                        selected?.id === supplier.id ? "text-white/70" : "text-neutral-400"
+                      }`}
+                    >
+                      {supplier.type}
+                      {supplier.phone ? ` · ${supplier.phone}` : ""}
+                    </span>
+                  </div>
+                  {selected?.id === supplier.id && <Check className="w-3.5 h-3.5 shrink-0" />}
+                </button>
+              ))
             )}
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowModal(true)}
-          className="px-4 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition flex items-center gap-2 font-medium whitespace-nowrap shadow-sm"
-          title="Tambah Supplier Baru"
-        >
-          <Plus width={18} height={18} />
-          <span className="hidden sm:inline">Tambah</span>
-        </button>
-      </div>
-
-      {/* Dropdown */}
-      {open && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-neutral-200 rounded-xl shadow-xl z-50 overflow-hidden">
-            <div className="max-h-72 overflow-y-auto">
-              {suppliers.length === 0 ? (
-                <div className="p-4 text-sm text-neutral-500 text-center">Belum ada supplier</div>
-              ) : (
-                suppliers.map((supplier) => (
-                  <button
-                    key={supplier.id}
-                    type="button"
-                    onClick={() => {
-                      onSelect(supplier);
-                      setOpen(false);
-                    }}
-                    className={`w-full text-left px-4 py-3 border-b border-neutral-100 hover:bg-primary-50 transition ${
-                      selected?.id === supplier.id ? "bg-primary-50 border-l-4 border-l-primary-600" : ""
-                    }`}
-                  >
-                    <div className="font-medium text-primary-800">{supplier.name}</div>
-                    <div className="text-xs text-neutral-500 mt-0.5 flex items-center gap-3">
-                      <span className="px-1.5 py-0.5 bg-neutral-100 rounded text-[10px] font-medium">{supplier.type}</span>
-                      {supplier.phone && <span>{supplier.phone}</span>}
-                    </div>
-                  </button>
-                ))
-              )}
-            </div>
           </div>
-        </>
+          <div className="border-t border-neutral-100 p-1 bg-neutral-50/50 sticky bottom-0">
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                setShowModal(true);
+                setOpen(false);
+              }}
+              className="w-full flex items-center justify-center gap-2 px-3 py-1.5 text-sm text-primary-700 bg-white border border-neutral-200 rounded-md hover:bg-primary-50 transition-colors font-semibold"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Tambah supplier baru
+            </button>
+          </div>
+        </div>
       )}
 
       {/* Modal Tambah Supplier */}

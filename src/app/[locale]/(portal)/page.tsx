@@ -5,6 +5,7 @@ import { AnimateOnScroll } from "@/components/animate-on-scroll";
 import { ClickableImage } from "@/components/portal/clickable-image";
 import { TypewriterHeading } from "@/components/portal/typewriter-heading";
 import { prisma } from "@/lib/prisma";
+import { getWhatsAppLink } from "@/lib/website-content";
 
 /* MANUAL ICONS  */
 function IconPackage({ className }: { className?: string }) {
@@ -122,12 +123,14 @@ export default async function LandingPage({
   const isEn = locale === "en";
   const cmsText = (id: string | null | undefined, en: string | null | undefined, fallback: string) =>
     (isEn ? en : id) || fallback;
+  const waHref = await getWhatsAppLink(locale);
 
-  const [products, categories, topSellingData] = await Promise.all([
+  const [products, categoriesData, topSellingData] = await Promise.all([
     getActiveProducts(),
     getCategories(),
     getTopSellingProducts(5),
   ]);
+  const categories = (categoriesData as { items: any[] }).items;
 
   const topSellingIds = new Set(topSellingData.map((item) => item.productId));
   const featured = products.filter((p) => topSellingIds.has(p.id)).slice(0, 5);
@@ -487,7 +490,7 @@ export default async function LandingPage({
 
             <AnimateOnScroll delay={180} y={10}>
               <a
-                href="https://wa.me/6281234567890"
+                href={waHref}
                 className="mt-6 inline-flex items-center rounded-full bg-white px-5 py-3 text-xs font-bold text-[#182235] transition hover:scale-105 hover:bg-neutral-100 active:scale-95"
               >
                 <span className="relative mr-2 flex h-5 w-5 items-center justify-center rounded-full bg-green-500 text-white">

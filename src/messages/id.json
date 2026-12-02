@@ -47,6 +47,7 @@
     "pengaturan": "Pengaturan",
     "support": "Support",
     "logout": "Keluar",
+    "viewCatalog": "Lihat Katalog",
     "myProfile": "Profil Saya",
     "sectionMain": "MENU UTAMA",
     "sectionInventori": "INVENTORI",
@@ -192,6 +193,10 @@
   "kategori": {
     "title": "Kategori",
     "subtitle": "Kelola kategori produk yang tampil di POS dan katalog publik",
+    "sortNameAsc": "Nama (A-Z)",
+    "sortNameDesc": "Nama (Z-A)",
+    "sortProductsAsc": "Produk (Banyak ke Sedikit)",
+    "sortProductsDesc": "Produk (Sedikit ke Banyak)",
     "newCategoryPlaceholder": "Nama kategori baru...",
     "productsCount": "produk",
     "cannotDelete": "Tidak dapat dihapus, masih ada produk di kategori ini",

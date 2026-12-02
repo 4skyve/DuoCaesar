@@ -51,6 +51,7 @@
     "websiteCMS": "Website & CMS",
     "support": "Support",
     "logout": "Log out",
+    "viewCatalog": "View Catalog",
     "myProfile": "My Profile",
     "sectionMain": "MAIN",
     "sectionInventori": "INVENTORY",
@@ -193,6 +194,10 @@
   "kategori": {
     "title": "Categories",
     "subtitle": "Manage product categories shown in POS and the public catalog",
+    "sortNameAsc": "Name (A-Z)",
+    "sortNameDesc": "Name (Z-A)",
+    "sortProductsAsc": "Products (Most to Least)",
+    "sortProductsDesc": "Products (Least to Most)",
     "newCategoryPlaceholder": "New category name...",
     "productsCount": "products",
     "cannotDelete": "Cannot delete, this category still has products",

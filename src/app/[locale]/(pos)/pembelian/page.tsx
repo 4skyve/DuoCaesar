@@ -28,7 +28,7 @@ export default async function PembelianPage({
 
   const t = await getTranslations({ locale, namespace: "pembelian" });
 
-  const [suppliers, products, categories] = await Promise.all([
+  const [suppliers, products, categoriesResult] = await Promise.all([
     getActiveSuppliers(),
     getAllProducts({ perPage: 500 }),
     getCategories(),
@@ -58,7 +58,7 @@ export default async function PembelianPage({
         <PurchaseForm
           locale={locale}
           suppliers={suppliers}
-          categories={categories}
+          categories={categoriesResult.items}
           products={products.items}
         />
       </div>

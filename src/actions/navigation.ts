@@ -13,12 +13,13 @@ export async function getNavigationItems() {
 
 export async function createNavigationItem(
   locale: string,
-  data: { label: string; href: string; order?: number }
+  data: { label: string; labelEn?: string; href: string; order?: number }
 ) {
   await prisma.navigation_items.create({
     data: {
       id: crypto.randomUUID(),
-      label: data.label,
+      label_id: data.label,
+      label_en: data.labelEn ?? data.label,
       href: data.href,
       order: data.order ?? 0,
       updatedAt: new Date(),
@@ -30,11 +31,18 @@ export async function createNavigationItem(
 export async function updateNavigationItem(
   locale: string,
   id: string,
-  data: { label: string; href: string; order?: number; isActive?: boolean }
+  data: { label?: string; labelEn?: string; href?: string; order?: number; isActive?: boolean }
 ) {
+  const updateData: Record<string, unknown> = {};
+  if (data.label !== undefined) updateData.label_id = data.label;
+  if (data.labelEn !== undefined) updateData.label_en = data.labelEn;
+  if (data.href !== undefined) updateData.href = data.href;
+  if (data.order !== undefined) updateData.order = data.order;
+  if (data.isActive !== undefined) updateData.isActive = data.isActive;
+
   await prisma.navigation_items.update({
     where: { id },
-    data,
+    data: updateData,
   });
   revalidatePath(`/${locale}`);
 }

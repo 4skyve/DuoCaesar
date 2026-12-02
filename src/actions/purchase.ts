@@ -19,6 +19,8 @@ export async function getPurchases(opts: {
   startDate?: string; 
   endDate?: string;
   status?: string;
+  q?: string;
+  sort?: string;
 }) {
   const page = opts.page ?? 1;
   const perPage = opts.perPage ?? 20;
@@ -41,6 +43,20 @@ export async function getPurchases(opts: {
     }
   }
 
+  if (opts.q) {
+    where.OR = [
+      { purchaseNumber: { contains: opts.q, mode: "insensitive" } },
+      { supplier: { name: { contains: opts.q, mode: "insensitive" } } },
+    ];
+  }
+
+  const sort = opts.sort ?? "date-desc";
+  const orderBy: any =
+    sort === "date-asc" ? { createdAt: "asc" }
+    : sort === "total-desc" ? { total: "desc" }
+    : sort === "total-asc" ? { total: "asc" }
+    : { createdAt: "desc" };
+
   const [items, total, stats] = await Promise.all([
     prisma.purchase.findMany({
       where,
@@ -54,7 +70,7 @@ export async function getPurchases(opts: {
           },
         },
       },
-      orderBy: { createdAt: "desc" },
+      orderBy,
       skip: (page - 1) * perPage,
       take: perPage,
     }),

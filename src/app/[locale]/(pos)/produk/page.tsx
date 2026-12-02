@@ -68,7 +68,7 @@ export default async function ProdukPage({
     namespace: "common",
   });
 
-  const [result, categories] = await Promise.all([
+  const [result, categoriesResult] = await Promise.all([
     getAllProducts({
       q,
       categoryId: category,
@@ -197,7 +197,7 @@ export default async function ProdukPage({
 
         {/* CATEGORY PILLS */}
         <CategoryFilter
-          categories={categories}
+          categories={categoriesResult.items}
           currentCategory={category}
         />
 

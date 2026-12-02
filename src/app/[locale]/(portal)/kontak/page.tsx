@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
 import { prisma } from "@/lib/prisma";
+import { getWhatsAppLink } from "@/lib/website-content";
 
 export default async function KontakPage({
   params,
@@ -18,11 +19,10 @@ export default async function KontakPage({
   // Phone / WhatsApp
   const rawPhone = settings?.contactPhone ?? settings?.storePhone ?? "6281234567890";
   const phone = rawPhone.startsWith("+") || rawPhone.includes("-") ? rawPhone : `+${rawPhone}`;
-  const waPhoneNum = rawPhone.replace(/[^0-9]/g, "");
   const waTemplate = isEn
     ? "Hi Duo Caesar! I would like to make an order. Could you please share the latest product catalog and pricing?"
     : "Halo Duo Caesar! Saya ingin melakukan pemesanan. Bisa kirimkan katalog dan harga produk terbaru?";
-  const waLink = `https://api.whatsapp.com/send/?phone=${waPhoneNum}&text=${encodeURIComponent(waTemplate)}&type=phone_number&app_absent=0`;
+  const waLink = await getWhatsAppLink(locale, waTemplate);
 
   // Email
   const email = settings?.contactEmail ?? settings?.storeEmail ?? "duocaesar@gmail.com";

@@ -24,9 +24,13 @@ type FormMode = "create" | "edit" | null;
 export default function SupplierManager({
   suppliers,
   isAdmin,
+  searchQuery,
+  typeFilter,
 }: {
   suppliers: SupplierRow[];
   isAdmin: boolean;
+  searchQuery?: string;
+  typeFilter?: string;
 }) {
   const router = useRouter();
   const t = useTranslations("common");
@@ -41,6 +45,55 @@ export default function SupplierManager({
   const [address, setAddress] = useState("");
 
   const [error, setError] = useState<string | null>(null);
+
+  // sort/pagination (search via navbar ?q=)
+  const [sortKey, setSortKey] = useState<"name" | "type" | "isActive">("name");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [page, setPage] = useState(1);
+  const perPage = 10;
+  const query = searchQuery ?? "";
+  const activeType = typeFilter ?? "";
+
+  const filtered = suppliers.filter((s) => {
+    const matchQuery =
+      !query ||
+      s.name.toLowerCase().includes(query.toLowerCase()) ||
+      (s.phone || "").toLowerCase().includes(query.toLowerCase()) ||
+      (s.address || "").toLowerCase().includes(query.toLowerCase());
+    const matchType = !activeType || s.type === activeType;
+    return matchQuery && matchType;
+  });
+  const sorted = [...filtered].sort((a, b) => {
+    const av = a[sortKey];
+    const bv = b[sortKey];
+    if (av === bv) return 0;
+    const cmp = String(av).localeCompare(String(bv));
+    return sortDir === "asc" ? cmp : -cmp;
+  });
+  const totalPages = Math.max(1, Math.ceil(sorted.length / perPage));
+  const currentPage = Math.min(page, totalPages);
+  const paged = sorted.slice((currentPage - 1) * perPage, currentPage * perPage);
+
+  function toggleSort(key: typeof sortKey) {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(key); setSortDir("asc"); }
+  }
+
+  function setFilter(value: string) {
+    const params = new URLSearchParams();
+    if (searchQuery) params.set("q", searchQuery);
+    if (value) params.set("type", value);
+    const qs = params.toString();
+    const basePath = window.location.pathname;
+    router.push(qs ? `${basePath}?${qs}` : basePath);
+  }
+
+  const typeOptions = [
+    { value: "", label: "Semua" },
+    { value: "TOKO", label: "Toko" },
+    { value: "PT", label: "PT" },
+    { value: "CV", label: "CV" },
+  ];
 
   const totalSuppliers = suppliers.length;
   const totalActive = suppliers.filter((s) => s.isActive).length;
@@ -244,22 +297,41 @@ export default function SupplierManager({
         </div>
       )}
 
-      <div className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          {typeOptions.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setFilter(opt.value)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-full border transition ${
+                activeType === opt.value
+                  ? "bg-primary-700 border-primary-700 text-white"
+                  : "bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mx-auto w-full bg-white border border-neutral-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-primary-50 border-b border-neutral-200">
             <tr>
               <th className="px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wide text-neutral-500 w-10">No</th>
-              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Supplier</th>
-              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Type</th>
-              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Status</th>
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500 cursor-pointer" onClick={() => toggleSort("name")}>Supplier {sortKey === "name" ? (sortDir === "asc" ? "↑" : "↓") : ""}</th>
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500 cursor-pointer" onClick={() => toggleSort("type")}>Type {sortKey === "type" ? (sortDir === "asc" ? "↑" : "↓") : ""}</th>
+              <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-neutral-500 cursor-pointer" onClick={() => toggleSort("isActive")}>Status {sortKey === "isActive" ? (sortDir === "asc" ? "↑" : "↓") : ""}</th>
               {isAdmin && <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Actions</th>}
             </tr>
           </thead>
 
           <tbody>
-            {suppliers.map((s, index) => (
+            {paged.map((s, index) => (
               <tr key={s.id} className="border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50/50 transition">
-                <td className="px-4 py-3 text-center text-xs font-medium text-neutral-400">{index + 1}</td>
+                <td className="px-4 py-3 text-center text-xs font-medium text-neutral-400">{(currentPage - 1) * perPage + index + 1}</td>
 
                 <td className="px-4 py-3">
                   <p className="text-sm font-medium text-primary-800">{s.name}</p>
@@ -284,7 +356,7 @@ export default function SupplierManager({
                 </td>
 
                 {isAdmin && (
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-right">
                     <button
                       type="button"
                       onClick={() => openEdit(s)}
@@ -299,6 +371,14 @@ export default function SupplierManager({
             ))}
           </tbody>
         </table>
+        <div className="flex items-center justify-between px-4 py-3 border-t border-neutral-100 text-xs text-neutral-500">
+          <span>{sorted.length} items</span>
+          <div className="flex gap-2">
+            <button disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1 border rounded disabled:opacity-40">Prev</button>
+            <span>{currentPage}/{totalPages}</span>
+            <button disabled={currentPage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1 border rounded disabled:opacity-40">Next</button>
+          </div>
+        </div>
       </div>
     </div>
   );

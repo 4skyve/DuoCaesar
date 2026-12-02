@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-const SEARCHABLE_PATHS = ["kasir", "produk", "kategori", "riwayat"];
+const SEARCHABLE_PATHS = ["kasir", "produk", "kategori", "riwayat", "supplier", "pengguna"];
 
 export default function NavSearch() {
   const t = useTranslations("common");

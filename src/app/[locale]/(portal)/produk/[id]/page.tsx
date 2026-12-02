@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import { getWhatsAppLink } from "@/lib/website-content";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
 
 export async function generateStaticParams() {
@@ -13,8 +14,6 @@ export async function generateStaticParams() {
 
   return products.map((p) => ({ id: p.id }));
 }
-
-const ADMIN_WHATSAPP_NUMBER = "6281234567890";
 
 const placeholderImage =
   "https://images.unsplash.com/photo-1621939514649-280e2aa55345?auto=format&fit=crop&w=800&q=80";
@@ -75,10 +74,7 @@ export default async function ProductDetailPage({
   const isOut = product.stock <= 0;
   const isLow = !isOut && product.stock <= 10;
 
-  const waMessage = encodeURIComponent(
-    `Halo, saya mau tanya-tanya soal produk "${product.name}" (${tc("currencyPrefix")}${product.price.toLocaleString("id-ID")} / ${unit}).`
-  );
-  const waHref = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${waMessage}`;
+  const waHref = await getWhatsAppLink(locale, `Halo, saya mau tanya-tanya soal produk "${product.name}" (${tc("currencyPrefix")}${product.price.toLocaleString("id-ID")} / ${unit}).`);
 
   const relatedProducts = await prisma.product.findMany({
     where: {

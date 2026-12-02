@@ -10,7 +10,6 @@ import {
   Phone,
   Camera,
   Share2,
-  Search,
   ChevronUp,
   GripVertical,
   Eye,
@@ -180,7 +179,6 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
     { key: "identitas", title: t("tabIdentity"), icon: Globe },
     { key: "navigasi", title: t("tabNavigation"), icon: ChevronUp },
     { key: "footer", title: t("tabFooter"), icon: Share2 },
-    { key: "seo", title: t("tabSeo"), icon: Search },
   ];
 
   if (loading) {
@@ -204,10 +202,15 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
       )}
 
       {/* Action Bar */}
-      <div className="flex justify-between items-center bg-white p-4 border border-neutral-200 rounded-xl shadow-sm">
-        <div>
-          <h2 className="text-base font-bold text-neutral-900">{t("pageTitle")}</h2>
-          <p className="text-xs text-neutral-500">{t("pageSubtitle")}</p>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl border border-neutral-200 bg-white shadow-sm flex items-center justify-center shrink-0">
+            <Globe className="w-7 h-7 text-[#182235]" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#182235]">{t("pageTitle")}</h2>
+            <p className="text-sm text-neutral-500">{t("pageSubtitle")}</p>
+          </div>
         </div>
         <button
           onClick={handleSaveSettings}
@@ -538,17 +541,6 @@ export default function PengaturanWebsiteClient({ locale, initialTab }: { locale
                     © {new Date().getFullYear()} {settings.storeName || t("previewBrand")}. {settings.rights || t("previewRights")}
                   </div>
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: SEO */}
-          {tab === "seo" && (
-            <div className="bg-white border border-neutral-200 rounded-xl p-6 space-y-4">
-              <h3 className="font-bold text-neutral-900 text-base">{t("seoTitle")}</h3>
-              <p className="text-xs text-neutral-500">{t("seoSubtitle")}</p>
-              <div className="p-4 bg-blue-50/50 rounded-lg border border-blue-100 text-xs text-blue-900">
-                {t("seoNote")}
               </div>
             </div>
           )}

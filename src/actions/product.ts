@@ -99,41 +99,71 @@ export async function getAllProducts(opts?: {
   };
 }
 
-export async function getCategories() {
-  const categories = await prisma.category.findMany({
-    include: {
-      _count: {
-        select: {
-          products: true,
-        },
-      },
-      products: {
-        select: {
-          id: true,
-          name: true,
-          barcode: true,
-          price: true,
-          imageUrl: true,
-          batches: true,
-        },
-        orderBy: {
-          name: "asc",
-        },
-      },
-    },
-    orderBy: {
-      name: "asc",
-    },
-  });
+export async function getCategories(opts?: {
+  q?: string;
+  sort?: string;
+  page?: number;
+  perPage?: number;
+}) {
+  const page = opts?.page ?? 1;
+  const perPage = opts?.perPage ?? 100;
 
-  return categories.map((category) => ({
-    ...category,
-    products: category.products.map((product) => ({
-      ...product,
-      price: Number(product.price),
-      stock: product.batches.reduce((sum, batch) => sum + batch.qty, 0),
+  const where: any = {};
+  if (opts?.q) {
+    where.name = { contains: opts.q, mode: "insensitive" };
+  }
+
+  const sort = opts?.sort ?? "name-asc";
+  const orderBy: any =
+    sort === "name-desc" ? { name: "desc" }
+    : sort === "products-desc" ? { _count: { products: "desc" } }
+    : sort === "products-asc" ? { _count: { products: "asc" } }
+    : { name: "asc" };
+
+  const [items, total] = await Promise.all([
+    prisma.category.findMany({
+      where,
+      include: {
+        _count: {
+          select: {
+            products: true,
+          },
+        },
+        products: {
+          select: {
+            id: true,
+            name: true,
+            barcode: true,
+            price: true,
+            imageUrl: true,
+            batches: true,
+          },
+          orderBy: {
+            name: "asc",
+          },
+        },
+      },
+      orderBy,
+      skip: (page - 1) * perPage,
+      take: perPage,
+    }),
+    prisma.category.count({ where }),
+  ]);
+
+  return {
+    items: items.map((category) => ({
+      ...category,
+      products: category.products.map((product) => ({
+        ...product,
+        price: Number(product.price),
+        stock: product.batches.reduce((sum, batch) => sum + batch.qty, 0),
+      })),
     })),
-  }));
+    total,
+    page,
+    perPage,
+    totalPages: Math.max(1, Math.ceil(total / perPage)),
+  };
 }
 
 export async function createCategory(

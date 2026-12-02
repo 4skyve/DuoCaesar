@@ -31,10 +31,16 @@ type Category = {
 export default function CategoryManager({
   locale,
   categories,
+  total,
+  page,
+  totalPages,
   isAdmin = true,
 }: {
   locale: string;
   categories: Category[];
+  total: number;
+  page: number;
+  totalPages: number;
   isAdmin?: boolean;
 }) {
   const t = useTranslations("kategori");
@@ -42,21 +48,23 @@ export default function CategoryManager({
   const router = useRouter();
 
   const [newName, setNewName] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
-  const [editingId, setEditingId] =
-    useState<string | null>(null);
+  /* NEW: Search/Sort state */
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState("name-asc");
 
-  const [editingName, setEditingName] =
-    useState("");
-
-  const [selectedCategoryId, setSelectedCategoryId] =
-    useState<string | null>(null);
-
-  const [error, setError] =
-    useState<string | null>(null);
-
-  const [isPending, startTransition] =
-    useTransition();
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (sort) params.set("sort", sort);
+    router.push(`?${params.toString()}`);
+  }
 
   /* Ambil kategori yang sedang dipilih */
   const selectedCategory =

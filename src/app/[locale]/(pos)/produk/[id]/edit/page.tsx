@@ -7,6 +7,8 @@ import {
 } from "@/actions/product";
 
 import { getSession } from "@/lib/auth";
+import PageHeader from "@/components/pos/PageHeader";
+import { PackageX } from "lucide-react";
 
 import ProductForm from "../../baru/ProductForm";
 
@@ -30,7 +32,7 @@ export default async function EditProductPage({
     redirect(`/${locale}/produk`);
   }
 
-  const [t, categories, product] =
+  const [t, categoriesResult, product] =
     await Promise.all([
       getTranslations({
         locale,
@@ -39,24 +41,21 @@ export default async function EditProductPage({
       getCategories(),
       getProductById(id),
     ]);
+  const categories = categoriesResult.items;
 
   if (!product) {
     notFound();
   }
 
   return (
-    <div className="max-w-2xl space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-primary-800">
-          {t("editProduct")}
-        </h1>
+    <div className="w-full">
+      <PageHeader
+        title={t("editProduct")}
+        subtitle={t("editProductDesc")}
+        icon={<PackageX className="w-7 h-7 text-[#182235]" />}
+      />
 
-        <p className="text-sm text-neutral-400 mt-1">
-          {t("editProductDesc")}
-        </p>
-      </div>
-
-      <div className="bg-white border border-neutral-200 rounded-xl p-6">
+      <div className="mt-5">
         <ProductForm
           locale={locale}
           categories={categories}

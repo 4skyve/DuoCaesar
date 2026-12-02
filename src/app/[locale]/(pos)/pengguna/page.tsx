@@ -8,10 +8,13 @@ import { Users } from "lucide-react";
 
 export default async function PenggunaPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ q?: string; role?: string }>;
 }) {
   const { locale } = await params;
+  const { q, role } = await searchParams;
 
   const session = await getSession();
 
@@ -27,7 +30,7 @@ export default async function PenggunaPage({
   const users = await getUsers();
 
   return (
-    <div className="space-y-4 max-w-4xl">
+    <div className="space-y-4 w-full">
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
@@ -38,6 +41,8 @@ export default async function PenggunaPage({
         locale={locale}
         users={users}
         currentUserId={session.userId}
+        searchQuery={q}
+        roleFilter={role}
       />
     </div>
   );

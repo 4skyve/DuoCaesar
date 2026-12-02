@@ -9,10 +9,10 @@ export default async function KategoriPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; sort?: string; page?: string }>;
 }) {
   const { locale } = await params;
-  const { q } = await searchParams;
+  const { q, sort, page } = await searchParams;
 
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
@@ -24,23 +24,20 @@ export default async function KategoriPage({
     namespace: "kategori",
   });
 
-  // Semua kategori diambil langsung dri db
-  const allCategories = await getCategories();
-
-  // Search berdasarkan data db
-  const categories = q
-    ? allCategories.filter((category) =>
-        category.name
-          .toLowerCase()
-          .includes(q.toLowerCase())
-      )
-    : allCategories;
+  const result = await getCategories({
+    q,
+    sort,
+    page: Number(page) || 1,
+  });
 
   return (
     <div className="min-h-full">
       <CategoryManager
         locale={locale}
-        categories={categories}
+        categories={result.items}
+        total={result.total}
+        page={result.page}
+        totalPages={result.totalPages}
         isAdmin={isAdmin}
       />
     </div>

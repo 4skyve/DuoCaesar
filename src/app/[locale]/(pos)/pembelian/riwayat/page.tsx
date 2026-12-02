@@ -12,7 +12,7 @@ export default async function RiwayatPembelianPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams?: Promise<{ page?: string; startDate?: string; endDate?: string; status?: string }>;
+  searchParams?: Promise<{ page?: string; startDate?: string; endDate?: string; status?: string; sort?: string; q?: string }>;
 }) {
   const { locale } = await params;
   const sp = await searchParams;
@@ -30,13 +30,17 @@ export default async function RiwayatPembelianPage({
   const startDate = sp?.startDate;
   const endDate = sp?.endDate;
   const status = sp?.status;
+  const sort = sp?.sort;
+  const q = sp?.q;
 
   const purchases = await getPurchases({ 
     page, 
     perPage: 20, 
     startDate, 
     endDate,
-    status 
+    status,
+    sort,
+    q,
   });
 
   return (
@@ -61,7 +65,8 @@ export default async function RiwayatPembelianPage({
         <PurchaseHistoryTable
           purchases={purchases}
           locale={locale}
-          filters={{ startDate, endDate }}
+          filters={{ startDate, endDate, status, q }}
+          sort={sort}
         />
       </div>
     </div>

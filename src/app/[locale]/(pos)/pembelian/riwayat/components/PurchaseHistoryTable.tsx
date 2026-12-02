@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, RotateCcw, Search, Calendar, RefreshCcw, Filter, ShoppingCart, CheckCircle2, AlertCircle, XCircle, ChevronLeft, ChevronRight } from "lucide-react";
+import { Eye, RotateCcw, Search, Calendar, RefreshCcw, Filter, ShoppingCart, CheckCircle2, AlertCircle, XCircle, ChevronLeft, ChevronRight, ArrowUpDown } from "lucide-react";
 import { cancelPurchase } from "@/actions/purchase";
 
 interface Purchase {
@@ -33,15 +33,37 @@ interface PurchaseHistoryTableProps {
     };
   };
   locale: string;
-  filters?: { startDate?: string; endDate?: string; status?: string };
+  filters?: { startDate?: string; endDate?: string; status?: string; q?: string };
+  sort?: string;
 }
 
-export default function PurchaseHistoryTable({ purchases, locale, filters }: PurchaseHistoryTableProps) {
+export default function PurchaseHistoryTable({ purchases, locale, filters, sort }: PurchaseHistoryTableProps) {
   const router = useRouter();
   const [isRefunding, setIsRefunding] = useState<string | null>(null);
   const [status, setStatus] = useState(filters?.status || "Semua Status");
   const [startDate, setStartDate] = useState(filters?.startDate || "");
   const [endDate, setEndDate] = useState(filters?.endDate || "");
+  const [q, setQ] = useState(filters?.q || "");
+  const [sortVal, setSortVal] = useState(sort || "date-desc");
+
+  const sortOptions = [
+    { value: "date-desc", label: "Terbaru" },
+    { value: "date-asc", label: "Terlama" },
+    { value: "total-desc", label: "Total Tertinggi" },
+    { value: "total-asc", label: "Total Terendah" },
+  ];
+
+  function buildQuery(overrides: Record<string, string | undefined>) {
+    const params = new URLSearchParams();
+    const all = { startDate, endDate, status, q, sort: sortVal, ...overrides };
+    Object.entries(all).forEach(([key, value]) => {
+      if (value && !(key === "status" && value === "Semua Status") && !(key === "sort" && value === "date-desc")) {
+        params.set(key, value);
+      }
+    });
+    const qs = params.toString();
+    return qs ? `?${qs}` : "";
+  }
 
   function formatRupiah(amount: number) {
     return new Intl.NumberFormat("id-ID").format(amount);
@@ -70,17 +92,15 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
   }
 
   function applyFilters() {
-    const params = new URLSearchParams();
-    if (startDate) params.set("startDate", startDate);
-    if (endDate) params.set("endDate", endDate);
-    if (status !== "Semua Status") params.set("status", status);
-    router.push(`?${params.toString()}`);
+    router.push(buildQuery({ page: "1" }));
   }
 
   function resetFilters() {
     setStartDate("");
     setEndDate("");
     setStatus("Semua Status");
+    setQ("");
+    setSortVal("date-desc");
     router.push(`/${locale}/pembelian/riwayat`);
   }
 
@@ -157,6 +177,19 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
           </select>
         </div>
 
+        <div className="flex items-center gap-2 bg-white border border-neutral-200 rounded-xl px-3 py-1.5">
+          <ArrowUpDown className="text-neutral-400" width={16} height={16} />
+          <select
+            value={sortVal}
+            onChange={(e) => setSortVal(e.target.value)}
+            className="bg-transparent text-sm font-medium outline-none text-neutral-700"
+          >
+            {sortOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+
         <div className="flex items-center gap-2 bg-[#fcfcfc] border border-neutral-200 rounded-xl px-4 py-2">
           <Calendar className="text-neutral-400" width={16} height={16} />
           <div className="flex items-center gap-2 text-sm font-medium">
@@ -174,6 +207,17 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
               className="bg-transparent outline-none"
             />
           </div>
+        </div>
+
+        <div className="relative flex-1 min-w-[180px]">
+          <input
+            type="text"
+            placeholder="Cari No. PO / Supplier..."
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            className="w-full bg-white border border-neutral-200 rounded-xl pl-4 pr-10 py-2 text-sm outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+          />
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400" width={16} height={16} />
         </div>
 
         <button 
@@ -226,7 +270,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
                 return (
                   <tr key={purchase.id} className="hover:bg-neutral-50/30 transition group">
                     <td className="px-4 py-5 text-center text-neutral-400 font-medium text-xs align-top">
-                      {(purchases.page - 1) * 15 + index + 1}
+                      {(purchases.page - 1) * purchases.perPage + index + 1}
                     </td>
                     <td className="px-6 py-5 text-primary-900 font-medium align-top">
                       {purchase.purchaseNumber}
@@ -305,7 +349,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
           
           <div className="flex items-center gap-2">
             <Link
-              href={purchases.page > 1 ? `?page=${purchases.page - 1}${startDate ? `&startDate=${startDate}` : ''}${endDate ? `&endDate=${endDate}` : ''}` : '#'}
+              href={purchases.page > 1 ? buildQuery({ page: String(purchases.page - 1) }) : '#'}
               className={`p-2 border border-neutral-200 rounded-lg transition ${purchases.page > 1 ? 'hover:bg-neutral-50 text-neutral-600' : 'text-neutral-200 cursor-not-allowed'}`}
             >
               <ChevronLeft width={16} height={16} />
@@ -314,7 +358,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
             {[...Array(purchases.totalPages)].map((_, i) => (
               <Link
                 key={i + 1}
-                href={`?page=${i + 1}${startDate ? `&startDate=${startDate}` : ''}${endDate ? `&endDate=${endDate}` : ''}`}
+                href={buildQuery({ page: String(i + 1) })}
                 className={`w-9 h-9 flex items-center justify-center rounded-lg text-xs font-bold transition ${
                   purchases.page === i + 1
                     ? "bg-primary-900 text-white shadow-md shadow-primary-100"
@@ -326,7 +370,7 @@ export default function PurchaseHistoryTable({ purchases, locale, filters }: Pur
             ))}
 
             <Link
-              href={purchases.page < purchases.totalPages ? `?page=${purchases.page + 1}${startDate ? `&startDate=${startDate}` : ''}${endDate ? `&endDate=${endDate}` : ''}` : '#'}
+              href={purchases.page < purchases.totalPages ? buildQuery({ page: String(purchases.page + 1) }) : '#'}
               className={`p-2 border border-neutral-200 rounded-lg transition ${purchases.page < purchases.totalPages ? 'hover:bg-neutral-50 text-neutral-600' : 'text-neutral-200 cursor-not-allowed'}`}
             >
               <ChevronRight width={16} height={16} />
