@@ -38,3 +38,10 @@ prisma_push.log
 
 # TypeScript cache
 *.tsbuildinfo
+
+# SQL backup & temporary exports
+backup.sql
+cms-beranda.sql
+cms-faq.sql
+cms-tentang-kami.sql
+cms-tentang-kami-final*.sql
