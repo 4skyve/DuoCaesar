@@ -22,3 +22,19 @@ pnpm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# Temporary scripts
+add_footer_fields.py
+fix_footer_social.py
+fix_footer.js
+insert_footer.py
+test-client2.js
+test-db.js
+verify-schema.js
+
+# Temporary output & logs
+out.txt
+prisma_push.log
+
+# TypeScript cache
+*.tsbuildinfo
