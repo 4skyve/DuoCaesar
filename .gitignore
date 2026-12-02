@@ -45,3 +45,6 @@ cms-beranda.sql
 cms-faq.sql
 cms-tentang-kami.sql
 cms-tentang-kami-final*.sql
+
+# Seed & temporary scripts
+seed.js
